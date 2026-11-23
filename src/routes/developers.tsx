@@ -119,28 +119,24 @@ function DeveloperBadge({ credit }: { credit: Credit }) {
           </div>
 
           <div className="badge-actions">
-            {credit.githubUrl && (
-              <a
-                href={credit.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="badge-link-btn"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Github size={15} /> GitHub <ArrowUpRight size={13} />
-              </a>
-            )}
-            {credit.linkedinUrl && (
-              <a
-                href={credit.linkedinUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="badge-link-btn"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Linkedin size={15} /> LinkedIn <ArrowUpRight size={13} />
-              </a>
-            )}
+            <a
+              href={credit.githubUrl || `https://github.com/search?q=${encodeURIComponent(credit.name)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="badge-link-btn"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Github size={15} /> GitHub <ArrowUpRight size={13} />
+            </a>
+            <a
+              href={credit.linkedinUrl || `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(credit.name)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="badge-link-btn"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <Linkedin size={15} /> LinkedIn <ArrowUpRight size={13} />
+            </a>
           </div>
         </div>
       </div>
