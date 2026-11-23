@@ -1,0 +1,127 @@
+.party-chamber {
+  display: none;
+}
+@media (min-width: 880px) {
+  .party-chamber {
+    display: grid;
+    grid-template-columns: minmax(0, 1.88fr) minmax(0, 1fr);
+    margin-bottom: 4.4rem;
+    border: 1px solid var(--rule);
+  }
+  .chamber-plan {
+    background: var(--deep);
+    color: var(--ivory);
+    min-width: 0;
+    padding: clamp(1.2rem, 3.2vw, 2.6rem) 0.65rem 0.55rem;
+  }
+  .chamber-plan header {
+    padding-inline: 1.35rem;
+  }
+  .chamber-plan header h2 {
+    font-size: clamp(2.5rem, 4vw, 4rem);
+  }
+  .chamber-plan header p {
+    color: #d4c5ad;
+    margin-top: 0.4rem;
+  }
+  .chamber-benches {
+    position: relative;
+    min-height: 390px;
+    height: clamp(390px, 41vw, 565px);
+    isolation: isolate;
+  }
+  .chamber-arch {
+    position: absolute;
+    left: 50%;
+    bottom: 12%;
+    translate: -50% 0;
+    border: 1px solid #b9985a4f;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    border-bottom: 0;
+    z-index: -1;
+  }
+  .chamber-arch-outer {
+    width: 92%;
+    height: 75%;
+  }
+  .chamber-arch-middle {
+    width: 72%;
+    height: 55%;
+  }
+  .chamber-arch-inner {
+    width: 53%;
+    height: 37%;
+  }
+  .chamber-dais {
+    position: absolute;
+    bottom: 11%;
+    left: 50%;
+    translate: -50% 0;
+    border: 1px solid #bd9b644f;
+    color: #e3c591;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.73rem;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+  }
+  .chamber-party {
+    position: absolute;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: clamp(39px, 4.1vw, 56px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: #e3c28a;
+    border: 1px solid #c3a36a;
+    background: #2e3738;
+    padding: 3px;
+    cursor: pointer;
+  }
+  .chamber-party img {
+    border-radius: inherit;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .chamber-party:is(:hover, :focus-visible, [aria-pressed="true"]) {
+    z-index: 1;
+    background: #e3c28a;
+    color: var(--deep);
+    box-shadow:
+      0 0 0 2px #e3c28a,
+      0 0 19px #ffd69266;
+    outline-color: #f4d69d;
+  }
+  .chamber-docket {
+    background: #eae0cc;
+    padding: clamp(1rem, 3vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 30rem;
+  }
+  .docket-emblem {
+    width: clamp(82px, 10vw, 132px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    background: #f4ecdc;
+    border: 1px solid var(--rule);
+    padding: 7px;
+    margin-bottom: 1.3rem;
+  }
+  .docket-emblem img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .chamber-docket h2 {
+    font: 500 clamp(2.45rem, 4.1vw, 4.9rem)/0.9 var(--serif);
+    margin-block: 0.48rem 0.8rem;
+  }
+  .chamber-docket > .docket-cta {
+    margin-top: 1.35rem;
+  }
+}
