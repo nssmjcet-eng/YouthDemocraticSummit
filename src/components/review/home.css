@@ -260,3 +260,14 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Keep the chamber frame continuous under the navigation at the handoff. */
+.summit-home > .summit-header {
+  margin-bottom: -72px;
+}
+
+@media (max-width: 640px) {
+  .summit-home > .summit-header {
+    margin-bottom: -60px;
+  }
+}

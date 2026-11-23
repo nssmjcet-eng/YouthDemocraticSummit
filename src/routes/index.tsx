@@ -92,4 +92,3 @@ function Journey() {
     </div>
   </section>;
 }
-
