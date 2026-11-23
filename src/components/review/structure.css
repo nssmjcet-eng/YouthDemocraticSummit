@@ -1,0 +1,200 @@
+.order-index {
+  z-index: 20;
+  position: sticky;
+  top: 72px;
+  background: #dfd4c1;
+  border-bottom: 1px solid var(--rule);
+}
+.order-index .summit-width {
+  display: flex;
+  gap: 0.25rem clamp(0.5rem, 3vw, 2rem);
+  flex-wrap: wrap;
+  padding-block: 0.35rem;
+}
+.order-index a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  padding-inline: 0.35rem;
+  font-size: 0.86rem;
+}
+.order-index a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-decoration-color: #8e6230;
+}
+.bill-section {
+  background: var(--deep);
+  color: var(--ivory);
+  padding-block: clamp(3rem, 7vw, 6rem);
+}
+.bill-section .summit-label {
+  color: var(--bright-brass);
+}
+.bill-section h2 {
+  font: 500 clamp(3.1rem, 7vw, 7rem)/0.9 var(--serif);
+  margin: 0.7rem 0 1rem;
+}
+.bill-section h2 em {
+  color: var(--bright-brass);
+  font-weight: 400;
+}
+.bill-section h2 + p {
+  color: #e3d9c5;
+  font-size: 0.86rem;
+  letter-spacing: 0.075em;
+}
+.bill-map {
+  margin-block: 2.5rem 1.25rem;
+}
+.bill-track {
+  height: 42px;
+  position: relative;
+  margin-inline: calc(100% / 6);
+}
+.bill-track::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #b29460;
+}
+.bill-track span {
+  position: absolute;
+  top: 0;
+  left: calc(var(--stage) * 50%);
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: var(--deep);
+  background: var(--bright-brass);
+  border-radius: 50%;
+}
+.bill-stages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+}
+.bill-stages button {
+  color: #f0e5d2;
+  border-bottom: 1px solid #9c865d88;
+  min-height: 52px;
+  padding: 0.4rem;
+  cursor: pointer;
+}
+.bill-stages button[aria-pressed="true"],
+.bill-stages button:hover {
+  border-bottom-color: var(--bright-brass);
+  color: var(--bright-brass);
+  background: #e3c28a13;
+}
+.bill-paper {
+  background: #e8deca;
+  color: var(--ink);
+  padding: clamp(1.2rem, 4vw, 2.6rem);
+  border-left: 5px solid var(--brass);
+  min-height: 13rem;
+}
+.bill-paper .summit-label {
+  color: #76542e;
+}
+.bill-paper h3,
+.order-paper h3 {
+  font: 500 clamp(2rem, 4.4vw, 3.75rem)/0.95 var(--serif);
+  margin: 0.55rem 0 0.8rem;
+}
+.bill-paper p:not(.summit-label) {
+  max-width: 70ch;
+}
+.bill-paper a {
+  display: inline-block;
+  margin-top: 0.9rem;
+}
+.order-section {
+  scroll-margin-top: 190px;
+}
+.order-notice {
+  margin: 1.15rem 0;
+  max-width: 65ch;
+  color: var(--secondary-ink);
+}
+.order-paper {
+  border-top: 1px solid var(--rule);
+  margin-top: 1.65rem;
+  display: grid;
+  grid-template-columns: minmax(114px, 0.45fr) 1.55fr;
+  scroll-margin-top: 188px;
+}
+.order-margin {
+  padding: 1.4rem clamp(0.7rem, 3vw, 2rem);
+  background: #e7dcc7;
+  border-left: 3px solid var(--brass);
+}
+.order-margin p {
+  margin-top: 0.4rem;
+}
+.order-proceedings {
+  padding: clamp(1rem, 3vw, 2rem);
+  background: #faf6ed;
+}
+.order-meta {
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+  color: #685134;
+}
+.order-proceedings ol,
+.order-detail ol {
+  list-style: decimal;
+  padding-left: 1.45rem;
+}
+.order-proceedings li,
+.order-detail li {
+  padding: 0.48rem 0.4rem;
+  border-top: 1px solid var(--rule);
+}
+.order-detail {
+  border-bottom: 1px solid var(--rule);
+  margin-top: 1.15rem;
+  padding: 0.4rem 0;
+}
+.order-detail summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding-block: 0.65rem;
+  font-weight: 700;
+}
+.order-detail summary:hover {
+  text-decoration: underline;
+}
+.order-detail p {
+  margin-bottom: 0.65rem;
+}
+.order-disclaimer {
+  margin-top: 2rem;
+  color: var(--secondary-ink);
+}
+@media (max-width: 660px) {
+  .order-index {
+    position: static;
+  }
+  .order-index .summit-width {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .order-paper {
+    grid-template-columns: 1fr;
+    scroll-margin-top: 78px;
+  }
+  .order-margin {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.65rem 0.9rem;
+  }
+  .order-margin p {
+    margin-top: 0;
+  }
+}

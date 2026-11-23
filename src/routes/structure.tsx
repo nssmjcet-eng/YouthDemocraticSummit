@@ -1,179 +1,202 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowLeft, ArrowRight, Users, Scale, Landmark, FileText, CheckCircle2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { ParliamentaryJourney } from '@/components/ParliamentaryJourney';
-import logo from '@/assets/nss-logo.png';
-import { YDS_CONFIG } from '@/config/yds';
+import { createFileRoute } from "@tanstack/react-router";
+import { FileText } from "lucide-react";
+import { useState } from "react";
+import { PARLIAMENTARY_JOURNEY_CONFIG as journey } from "@/config/parliamentaryJourney";
+import { PageIntro, ReviewShell } from "@/components/review/ReviewShell";
+import { useEvent } from "@/components/review/event-data";
+import "@/components/review/structure.css";
 
-export const Route = createFileRoute('/structure')({
-  head: () => ({
-    meta: [
-      { title: 'YDS Structure — Parliamentary Journey & Procedure | YDS 2026' },
-      {
-        name: 'description',
-        content:
-          'Complete parliamentary architecture and 3-day legislative structure of Youth Democratic Summit 2026 by NSS MJCET. Explore Lok Sabha and Rajya Sabha sitting flows, the Central Youth Employment Bill, and the simulated Joint Sitting.',
-      },
-      { property: 'og:title', content: 'YDS Structure — Parliamentary Journey & Procedure | YDS 2026' },
-      {
-        property: 'og:description',
-        content:
-          'Three Days. Two Houses. One Legislative Journey. Detailed parliamentary order of business for 125 MPs across 25 political parties at YDS 2026.',
-      },
-      { property: 'og:type', content: 'website' },
-      { property: 'og:url', content: 'https://www.ydsnssmjcet.in/structure' },
-      { property: 'og:image', content: 'https://www.ydsnssmjcet.in/yds-logo.png' },
-      { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:title', content: 'YDS Structure — Parliamentary Journey & Procedure' },
-      {
-        name: 'twitter:description',
-        content: 'Official bicameral parliamentary simulation architecture of YDS 2026 organised by NSS MJCET.',
-      },
-      { name: 'twitter:image', content: 'https://www.ydsnssmjcet.in/yds-logo.png' },
-    ],
-    links: [{ rel: 'canonical', href: 'https://www.ydsnssmjcet.in/structure' }],
-  }),
-  component: StructurePage,
+export const Route = createFileRoute("/structure")({
+  head: () => ({ meta: [{ title: "Summit Structure & Proceedings | Youth Democratic Summit" }] }),
+  component: Structure,
 });
 
-function StructurePage() {
-  const quickLinks = [
-    { label: '3-Day Overview', href: '#journey' },
-    { label: 'Lok Sabha', href: '#lok-sabha' },
-    { label: 'Rajya Sabha', href: '#rajya-sabha' },
-    { label: 'The Central Bill', href: '#legislative-journey' },
-    { label: 'The House Officers', href: '#the-house' },
-  ];
+const days = [
+  { id: "formation", house: "All delegates", title: "Oath & government formation" },
+  { id: "lok-sabha", house: "Lok Sabha", title: "Lok Sabha sitting" },
+  { id: "rajya-sabha", house: "Rajya Sabha", title: "Rajya Sabha scrutiny" },
+] as const;
 
+const billStages = [
+  {
+    house: "Lok Sabha",
+    title: "Introduce, debate and vote",
+    text: "The Minister introduces the bill. MPs debate its clauses and may move admissible amendments. The bill advances to the Rajya Sabha only if the Lok Sabha passes it.",
+    link: "lok-sabha",
+  },
+  {
+    house: "Rajya Sabha",
+    title: "Scrutinise the same bill",
+    text: "The second House considers the text passed by the Lok Sabha. MPs examine its effects, debate changes and vote. Agreement by both Houses completes the passage.",
+    link: "rajya-sabha",
+  },
+  {
+    house: "Joint Sitting",
+    title: "Resolve a qualifying deadlock",
+    text: journey.jointSitting.triggerRule,
+    link: "joint-sitting",
+  },
+] as const;
+
+function BillJourney() {
+  const [active, setActive] = useState(0);
+  const stage = billStages[active] ?? billStages[0];
   return (
-    <div className="structure-page-wrapper">
-      {/* Top Header with Back to YDS Navigation */}
-      <header className="structure-page-header">
-        <div className="section-inner structure-header-inner">
-          <Link to="/" className="back-to-yds-btn" aria-label="Return to Youth Democratic Summit Homepage">
-            <ArrowLeft size={16} />
-            <span>BACK TO YDS</span>
-          </Link>
-
-          <Link to="/" className="wordmark" aria-label="YDS Homepage">
-            <img className="brand-logo" src={logo} alt="NSS MJCET Logo" width={38} height={38} />
-            <span className="wordmark-title hidden sm:inline-block">
-              YDS 2026<br />
-              BY NSS MJCET
+    <section className="bill-section" id="bill" aria-labelledby="bill-title">
+      <div className="summit-width">
+        <p className="summit-label">Legislative journey</p>
+        <h2 id="bill-title">
+          Follow the <em>bill.</em>
+        </h2>
+        <p>{journey.centralBill.officialTitle}</p>
+        <div className="bill-map" style={{ "--stage": active } as React.CSSProperties}>
+          <div className="bill-track" aria-hidden="true">
+            <span>
+              <FileText size={23} />
             </span>
-          </Link>
-
-          <div className="hidden md:flex items-center gap-3">
-            <Button asChild variant="outline" size="sm" className="header-cta" style={{ color: 'oklch(0.72 0.081 78)' }}>
-              <Link to="/register">
-                REGISTER TEAM <ArrowRight size={14} />
-              </Link>
-            </Button>
           </div>
-        </div>
-      </header>
-
-      {/* Hero Banner for YDS Structure */}
-      <section className="structure-hero-section">
-        <div className="section-inner">
-          <div className="section-topline">
-            <span>OFFICIAL ARCHITECTURE · YDS 2026</span>
-            <span>THREE DAYS · TWO HOUSES · ONE LEGISLATIVE JOURNEY</span>
-          </div>
-
-          <div className="structure-hero-body">
-            <span className="eyebrow">PARLIAMENTARY FRAMEWORK</span>
-            <h1 className="structure-hero-title">
-              YDS Structure
-              <br />
-              <em>&amp; Parliamentary Procedure.</em>
-            </h1>
-            <p className="structure-hero-desc">
-              Youth Democratic Summit 2026 is structured as a bicameral parliamentary simulation adapted from Indian
-              parliamentary practice. From Day 1 Oath and Government Formation to Lok Sabha debates, Rajya Sabha scrutiny,
-              and a qualifying Joint Sitting, experience democratic representation in action.
-            </p>
-
-            {/* Quick Metrics Badges */}
-            <div className="structure-metrics-pills">
-              <span className="struct-metric-badge">
-                <Users size={14} className="text-gold" />
-                125 Members of Parliament
-              </span>
-              <span className="struct-metric-badge">
-                <Landmark size={14} className="text-gold" />
-                25 Fictional Parties
-              </span>
-              <span className="struct-metric-badge">
-                <Scale size={14} className="text-gold" />
-                75 Lok Sabha + 50 Rajya Sabha MPs
-              </span>
-              <span className="struct-metric-badge">
-                <FileText size={14} className="text-gold" />
-                1 Central Youth Employment Bill
-              </span>
-              <span className="struct-metric-badge">
-                <CheckCircle2 size={14} className="text-gold" />
-                Joint Sitting Contingency
-              </span>
-            </div>
-          </div>
-
-          {/* In-page Sticky Quick Navigation */}
-          <nav className="structure-quick-nav" aria-label="Page Sections Navigation">
-            {quickLinks.map((item) => (
-              <a key={item.label} href={item.href} className="struct-nav-link">
-                {item.label}
-              </a>
+          <div className="bill-stages" role="group" aria-label="Bill stages">
+            {billStages.map((entry, index) => (
+              <button
+                key={entry.house}
+                type="button"
+                aria-pressed={active === index}
+                aria-controls="active-bill-stage"
+                onClick={() => setActive(index)}
+              >
+                {entry.house}
+              </button>
             ))}
-          </nav>
-        </div>
-      </section>
-
-      {/* The Complete Parliamentary Journey & Procedure Components */}
-      <main>
-        <ParliamentaryJourney />
-      </main>
-
-      {/* Bottom CTA Card */}
-      <section className="structure-bottom-cta">
-        <div className="section-inner text-center">
-          <span className="eyebrow" style={{ color: 'oklch(0.72 0.081 78)' }}>JOIN THE PARLIAMENT</span>
-          <h2 className="structure-cta-heading" style={{ color: 'oklch(0.965 0.013 82)' }}>
-            Step onto the floor of the House.<br />
-            <em style={{ color: 'oklch(0.72 0.081 78)' }}>Register your 5-member delegation.</em>
-          </h2>
-          <p className="structure-cta-sub" style={{ color: 'oklch(0.82 0.015 83)' }}>
-            Participation is free and awarded strictly through competitive team selection.
-          </p>
-          <div className="mt-8 flex justify-center gap-4 flex-wrap">
-            <Link
-              to="/register"
-              className="struct-primary-btn"
-              style={{ color: '#0f172a', background: 'oklch(0.72 0.081 78)', textDecoration: 'none' }}
-            >
-              REGISTER YOUR TEAM <ArrowRight size={16} />
-            </Link>
-            <Link
-              to="/"
-              className="struct-outline-btn"
-              style={{ color: 'oklch(0.965 0.013 82)', textDecoration: 'none' }}
-            >
-              RETURN TO HOMEPAGE
-            </Link>
           </div>
         </div>
-      </section>
-
-      {/* Footer */}
-      <footer className="site-footer">
-        <div className="section-inner footer-bottom-inner">
-          <span>© 2026 YOUTH DEMOCRATIC SUMMIT · NSS MJCET</span>
-          <Link to="/" className="text-gold text-xs font-bold tracking-widest hover:underline">
-            RETURN TO HOMEPAGE ↑
-          </Link>
+        <div className="bill-paper" id="active-bill-stage" aria-live="polite">
+          <p className="summit-label">{stage.house}</p>
+          <h3>{stage.title}</h3>
+          <p>{stage.text}</p>
+          <a className="summit-text-link" href={`#${stage.link}`}>
+            Read the session order
+          </a>
         </div>
-      </footer>
-    </div>
+        <details className="order-detail">
+          <summary>Bill agenda and policy priorities</summary>
+          <p>{journey.centralBill.centralQuestion}</p>
+          <ul>
+            {journey.centralBill.pillars.map((pillar) => (
+              <li key={pillar.title}>
+                <strong>{pillar.title}</strong> {pillar.desc}
+              </li>
+            ))}
+          </ul>
+          <p>{journey.centralBill.legalPanel.description}</p>
+        </details>
+      </div>
+    </section>
+  );
+}
+
+function Structure() {
+  const event = useEvent();
+  const showOriginalSchedule = !event.postponed && !event.record?.revisedDates;
+  return (
+    <ReviewShell name="structure-page">
+      <PageIntro
+        label="Parliamentary procedure"
+        title={
+          <>
+            How the <em>House sits.</em>
+          </>
+        }
+        description="Follow the Youth Employment, Skills & Opportunities Bill from its introduction to the final vote."
+      />
+      <nav className="order-index" aria-label="Jump to a day or session">
+        <div className="summit-width">
+          {days.map((day, i) => (
+            <a key={day.id} href={`#${day.id}`}>
+              Day {i + 1} · {day.house}
+            </a>
+          ))}
+          <a href="#joint-sitting">Joint Sitting</a>
+        </div>
+      </nav>
+      <BillJourney />
+      <section className="summit-width summit-content order-section" id="days">
+        <p className="summit-label">Delegate schedule</p>
+        <h2>Order of business</h2>
+        {event.postponed && (
+          <p className="order-notice">
+            The October 2026 schedule was postponed. Use the order below to prepare while NSS MJCET
+            confirms revised dates, timings and venues.
+          </p>
+        )}
+        {!event.postponed && event.record?.revisedDates && (
+          <p className="order-notice">
+            Revised summit dates: {event.record.revisedDates}. Check the organiser’s notice for
+            session timings.
+          </p>
+        )}
+        {days.map((heading, index) => {
+          const day = journey.threeDays[index];
+          if (!day) return null;
+          const procedure =
+            index === 1
+              ? journey.lokSabhaProcedure.flow
+              : index === 2
+                ? journey.rajyaSabhaProcedure.flow
+                : null;
+          return (
+            <article key={heading.id} className="order-paper" id={heading.id}>
+              <div className="order-margin">
+                <span className="summit-label">Day {index + 1}</span>
+                <p>{heading.house}</p>
+              </div>
+              <div className="order-proceedings">
+                <h3>{heading.title}</h3>
+                <p className="order-meta">
+                  {day.mpsCount}
+                  {showOriginalSchedule ? ` · ${day.date} · ${day.time} · ${day.venue}` : ""}
+                </p>
+                <ol>
+                  {day.mainActivities.map((activity) => (
+                    <li key={activity}>{activity}</li>
+                  ))}
+                </ol>
+                {procedure && (
+                  <details className="order-detail">
+                    <summary>Full procedural order</summary>
+                    <ol>
+                      {procedure.map(({ title, desc }) => (
+                        <li key={title}>
+                          <strong>{title}</strong> {desc}
+                        </li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
+              </div>
+            </article>
+          );
+        })}
+        <article className="order-paper" id="joint-sitting">
+          <div className="order-margin">
+            <span className="summit-label">If required</span>
+            <p>Both Houses</p>
+          </div>
+          <div className="order-proceedings">
+            <h3>Simulated Joint Sitting</h3>
+            <p className="order-meta">{journey.jointSitting.composition}</p>
+            <p>{journey.jointSitting.triggerRule}</p>
+            <details className="order-detail">
+              <summary>Joint Sitting order of business</summary>
+              <ol>
+                {journey.jointSitting.sequence.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ol>
+            </details>
+          </div>
+        </article>
+        <p className="order-disclaimer">{journey.proceduralDisclaimer}</p>
+      </section>
+    </ReviewShell>
   );
 }

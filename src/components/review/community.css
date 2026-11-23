@@ -1,0 +1,240 @@
+.committee-list,
+.partner-roll,
+.developer-ledger,
+.summit-contact-sheet {
+  margin-top: 1.6rem;
+}
+.committee-list li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: clamp(105px, 23vw, 230px) 1fr;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  gap: clamp(1rem, 4vw, 4rem);
+  padding-block: 1.45rem;
+}
+.committee-image {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #decfb5;
+}
+.committee-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.committee-list h3,
+.partner-roll h3 {
+  font: 500 clamp(2rem, 4vw, 3.5rem)/0.95 var(--serif);
+  margin-block: 0.5rem 0.9rem;
+}
+.committee-contact {
+  margin-top: 2.1rem;
+}
+.committee-contact a {
+  overflow-wrap: anywhere;
+  display: inline-block;
+  margin-top: 0.7rem;
+}
+.developer-page .summit-intro {
+  color: var(--ivory);
+  background: var(--deep);
+}
+.developer-page .summit-intro .summit-label,
+.developer-page .summit-intro h1 em {
+  color: var(--bright-brass);
+}
+.developer-page .summit-intro-description {
+  color: #e0d7c5;
+}
+.developer-ledger {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(1.25rem, 5vw, 5rem);
+}
+.developer-ledger li {
+  background: #e8decb;
+  border-bottom: 2px solid var(--brass);
+}
+.developer-portrait {
+  overflow: hidden;
+  aspect-ratio: 1.45;
+  display: grid;
+  place-items: center;
+  color: #e3c28a;
+  background: radial-gradient(ellipse at 50% 80%, #493a28, #14212a 75%);
+}
+.developer-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+.developer-portrait span {
+  display: grid;
+  place-items: center;
+  width: 60%;
+  aspect-ratio: 1;
+  border: 1px solid #e3c28a65;
+  outline: 1px solid #e3c28a32;
+  outline-offset: 10px;
+  border-radius: 50%;
+  font: 400 clamp(3rem, 11vw, 9rem)/1 var(--serif);
+}
+.developer-caption {
+  padding: clamp(1.1rem, 4vw, 2.4rem);
+}
+.developer-caption h2 {
+  margin-block: 0.6rem 0.5rem;
+}
+.developer-profiles {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 0.9rem;
+  gap: 1rem;
+}
+.developer-profiles a {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: 44px;
+}
+.partner-roll {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.partner-roll article {
+  padding: clamp(1rem, 4vw, 3rem);
+}
+.partner-roll article:nth-child(even) {
+  border-left: 1px solid var(--rule);
+}
+.partner-roll img,
+.partner-roll svg {
+  object-fit: contain;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 1rem;
+}
+.partner-roll svg {
+  color: #8a6539;
+  stroke-width: 1.15;
+}
+.partner-heading {
+  margin: 2.75rem 0 1rem;
+}
+.summit-contact-sheet {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(0.8rem, 2.4vw, 2rem);
+}
+.summit-contact-sheet button {
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  cursor: zoom-in;
+}
+.summit-contact-sheet button:is(:hover, :focus-visible) {
+  color: #76542e;
+  border-color: #76542e;
+}
+.summit-contact-sheet img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  height: auto;
+  object-fit: cover;
+}
+.summit-contact-sheet span {
+  display: block;
+  padding: 0.7rem 0.15rem;
+  font-weight: 700;
+}
+.gallery-note {
+  margin-top: 2.2rem;
+}
+.summit-lightbox {
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: var(--ivory);
+  padding: 0;
+}
+.summit-lightbox::backdrop {
+  background: #0a141bf5;
+}
+.summit-lightbox[open] {
+  display: grid;
+  place-items: center;
+}
+.summit-lightbox-inner {
+  width: min(1100px, 100% - 2rem);
+}
+.summit-lightbox-inner img {
+  display: block;
+  width: 100%;
+  height: min(73dvh, 780px);
+  object-fit: contain;
+  touch-action: pan-y;
+}
+.summit-lightbox-bar {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.summit-lightbox-bar button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  border: 1px solid #c5ad81;
+}
+.summit-lightbox-bar button:hover {
+  background: #76542e;
+}
+.result-notice h2 {
+  margin-bottom: 0.8rem;
+}
+.result-notice p {
+  max-width: 62ch;
+  margin-bottom: 1rem;
+}
+.result-roll {
+  margin-top: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.result-roll li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem;
+  border-top: 1px solid var(--rule);
+  padding: 1rem 0.3rem;
+}
+.result-roll h3 {
+  font: 600 1.85rem/1 var(--serif);
+}
+@media (max-width: 600px) {
+  .developer-ledger,
+  .partner-roll,
+  .summit-contact-sheet {
+    grid-template-columns: 1fr;
+  }
+  .partner-roll article:nth-child(even) {
+    border-left: 0;
+  }
+  .partner-roll article + article {
+    border-top: 1px solid var(--rule);
+  }
+  .committee-list li {
+    align-items: start;
+  }
+}

@@ -89,6 +89,9 @@ export async function fetchPublicData(bypassCache = false) {
       name: d['name'] as string,
       githubUrl: (d['githubUrl'] as string) || null,
       linkedinUrl: (d['linkedinUrl'] as string) || null,
+      role: (d['role'] as string) || null,
+      contribution: (d['contribution'] as string) || null,
+      photoId: (d['photoId'] as string) || null,
       displayOrder: (d['displayOrder'] as number) ?? 99,
     })),
   };
