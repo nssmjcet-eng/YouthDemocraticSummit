@@ -117,7 +117,9 @@ function AuthPage() {
   const [deniedEmail, setDeniedEmail] = useState('');
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(firebaseAuth, async (user) => {
+    const auth = firebaseAuth;
+    if (!auth) return;
+    const unsub = onAuthStateChanged(auth, async (user) => {
       if (user) {
         try {
           const idToken = await user.getIdToken();
@@ -125,12 +127,12 @@ function AuthPage() {
           if (ok) {
             navigate({ to: '/admin', replace: true });
           } else {
-            await fbSignOut(firebaseAuth);
+            await fbSignOut(auth);
             setDeniedEmail(user.email ?? '');
             setDenied(true);
           }
         } catch {
-          await fbSignOut(firebaseAuth);
+          await fbSignOut(auth);
           setDeniedEmail(user.email ?? '');
           setDenied(true);
         }
@@ -140,16 +142,18 @@ function AuthPage() {
   }, [navigate]);
 
   const doSignIn = async () => {
+    const auth = firebaseAuth;
+    if (!auth) return;
     setBusy(true);
     setDenied(false);
     try {
-      const result = await signInWithPopup(firebaseAuth, googleProvider);
+      const result = await signInWithPopup(auth, googleProvider);
       const idToken = await result.user.getIdToken();
       const ok = await isAuthorisedAdmin(idToken);
       if (ok) {
         navigate({ to: '/admin', replace: true });
       } else {
-        await fbSignOut(firebaseAuth);
+        await fbSignOut(auth);
         setDeniedEmail(result.user.email ?? '');
         setDenied(true);
       }
@@ -310,8 +314,8 @@ function AuthPage() {
 
               <button
                 style={{ ...ORANGE_BTN, marginBottom: '0.75rem', opacity: busy ? 0.7 : 1 }}
-                disabled={busy}
-                onClick={doSignIn}
+                disabled={busy || !firebaseAuth}
+                onClick={doSignIn} aria-label={firebaseAuth ? undefined : "Google sign-in unavailable in this preview"}
               >
                 <GoogleG />
                 {busy ? 'Redirecting…' : 'Sign in with another account'}
@@ -370,8 +374,8 @@ function AuthPage() {
 
               <button
                 style={{ ...GOOGLE_BTN, opacity: busy ? 0.7 : 1, marginBottom: '1rem' }}
-                disabled={busy}
-                onClick={doSignIn}
+                disabled={busy || !firebaseAuth}
+                onClick={doSignIn} aria-label={firebaseAuth ? undefined : "Google sign-in unavailable in this preview"}
                 onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 2px 8px rgba(0,0,0,0.15)'; }}
                 onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 1px 3px rgba(0,0,0,0.08)'; }}
               >
