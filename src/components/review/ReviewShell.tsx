@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { YDS_CONFIG } from "@/config/yds";
 import { useEvent } from "./event-data";
 import "./review.css";
+import "./motion.css";
 
 const nav = [
   ["/parties", "Parties"],

@@ -1,0 +1,67 @@
+@media (prefers-reduced-motion: no-preference) {
+  .summit-payoff .summit-seat {
+    filter: brightness(0.55) saturate(0.6);
+    box-shadow: 0 0 0 transparent;
+    transition:
+      filter 0.85s ease-out,
+      box-shadow 1.05s ease-out;
+  }
+  .summit-payoff[data-lit="true"] .summit-seat {
+    filter: brightness(1.12);
+    box-shadow: 0 0 36px #e8b56d99;
+  }
+  .summit-payoff[data-lit="true"] .summit-seat-group:nth-child(2) .summit-seat {
+    box-shadow: 0 0 36px #c7806699;
+  }
+  .bill-track span {
+    transition: left 0.5s cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+  .chamber-party {
+    transition:
+      box-shadow 0.18s,
+      background-color 0.18s;
+  }
+  .party-list a:focus [data-party-emblem],
+  .dossier-emblem,
+  .party-chamber:not(:has(~ .party-list a:focus)) [data-docket-emblem] {
+    view-transition-name: dossier-emblem;
+  }
+  ::view-transition-group(dossier-emblem) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.23, 0.8, 0.26, 1);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.24s;
+  }
+  .summit-button,
+  .summit-contact-sheet button {
+    transition:
+      background-color 0.16s,
+      color 0.16s,
+      border-color 0.16s;
+  }
+  .summit-lightbox[open] .summit-lightbox-inner {
+    animation: gallery-open 0.2s ease-out both;
+  }
+  @keyframes gallery-open {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
