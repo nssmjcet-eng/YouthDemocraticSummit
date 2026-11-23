@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DevelopersRouteImport } from './routes/developers'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as OrganisersRouteImport } from './routes/organisers'
+import { Route as OrganizersRouteImport } from './routes/organizers'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultsRouteImport } from './routes/results'
 import { Route as SponsorsRouteImport } from './routes/sponsors'
@@ -50,6 +51,11 @@ const GalleryRoute = GalleryRouteImport.update({
 const OrganisersRoute = OrganisersRouteImport.update({
   id: '/organisers',
   path: '/organisers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizersRoute = OrganizersRouteImport.update({
+  id: '/organizers',
+  path: '/organizers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/developers': typeof DevelopersRoute
   '/gallery': typeof GalleryRoute
   '/organisers': typeof OrganisersRoute
+  '/organizers': typeof OrganizersRoute
   '/register': typeof RegisterRoute
   '/results': typeof ResultsRoute
   '/sponsors': typeof SponsorsRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/developers': typeof DevelopersRoute
   '/gallery': typeof GalleryRoute
   '/organisers': typeof OrganisersRoute
+  '/organizers': typeof OrganizersRoute
   '/register': typeof RegisterRoute
   '/results': typeof ResultsRoute
   '/sponsors': typeof SponsorsRoute
@@ -124,6 +132,7 @@ export interface FileRoutesById {
   '/developers': typeof DevelopersRoute
   '/gallery': typeof GalleryRoute
   '/organisers': typeof OrganisersRoute
+  '/organizers': typeof OrganizersRoute
   '/register': typeof RegisterRoute
   '/results': typeof ResultsRoute
   '/sponsors': typeof SponsorsRoute
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
     | '/developers'
     | '/gallery'
     | '/organisers'
+    | '/organizers'
     | '/register'
     | '/results'
     | '/sponsors'
@@ -154,6 +164,7 @@ export interface FileRouteTypes {
     | '/developers'
     | '/gallery'
     | '/organisers'
+    | '/organizers'
     | '/register'
     | '/results'
     | '/sponsors'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '/developers'
     | '/gallery'
     | '/organisers'
+    | '/organizers'
     | '/register'
     | '/results'
     | '/sponsors'
@@ -185,6 +197,7 @@ export interface RootRouteChildren {
   DevelopersRoute: typeof DevelopersRoute
   GalleryRoute: typeof GalleryRoute
   OrganisersRoute: typeof OrganisersRoute
+  OrganizersRoute: typeof OrganizersRoute
   RegisterRoute: typeof RegisterRoute
   ResultsRoute: typeof ResultsRoute
   SponsorsRoute: typeof SponsorsRoute
@@ -235,6 +248,13 @@ declare module '@tanstack/react-router' {
       path: '/organisers'
       fullPath: '/organisers'
       preLoaderRoute: typeof OrganisersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizers': {
+      id: '/organizers'
+      path: '/organizers'
+      fullPath: '/organizers'
+      preLoaderRoute: typeof OrganizersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -307,6 +327,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevelopersRoute: DevelopersRoute,
   GalleryRoute: GalleryRoute,
   OrganisersRoute: OrganisersRoute,
+  OrganizersRoute: OrganizersRoute,
   RegisterRoute: RegisterRoute,
   ResultsRoute: ResultsRoute,
   SponsorsRoute: SponsorsRoute,

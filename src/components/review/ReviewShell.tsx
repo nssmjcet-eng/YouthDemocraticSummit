@@ -1,8 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
-import { YDS_CONFIG } from "@/config/yds";
 import { useEvent } from "./event-data";
+import { DatanyxParticleFooter } from "./DatanyxParticleFooter";
+import { CustomCursor } from "./CustomCursor";
 import "./review.css";
 import "./motion.css";
 
@@ -66,53 +67,13 @@ export function SummitHeader() {
 }
 
 export function SummitFooter() {
-  return (
-    <footer className="summit-footer">
-      <div className="summit-width">
-        <div className="summit-footer-grid">
-          <div>
-            <Link to="/" className="summit-footer-title">
-              Youth Democratic
-              <br />
-              Summit.
-            </Link>
-            <p>
-              A student parliamentary simulation
-              <br />
-              by NSS MJCET, Hyderabad.
-            </p>
-          </div>
-          <nav aria-label="Summit pages">
-            {nav.map(([to, label]) => (
-              <Link key={to} to={to}>
-                {label}
-              </Link>
-            ))}
-            <Link to="/register">Registration</Link>
-          </nav>
-          <div>
-            <span className="summit-label">NSS MJCET</span>
-            <p>
-              Mount Pleasant, Road No. 3<br />
-              Banjara Hills, Hyderabad
-            </p>
-            <a href={YDS_CONFIG.instagramUrl}>Instagram</a>
-            <br />
-            <a href="mailto:nssmjcet@mjcollege.ac.in">Email the organisers</a>
-          </div>
-        </div>
-        <div className="summit-footer-end">
-          <span>© 2026 Youth Democratic Summit</span>
-          <a href="#site-top">Back to top</a>
-        </div>
-      </div>
-    </footer>
-  );
+  return <DatanyxParticleFooter />;
 }
 
 export function ReviewShell({ children, name = "" }: { children: ReactNode; name?: string }) {
   return (
     <div className={`summit-shell ${name}`} id="site-top">
+      <CustomCursor />
       <a href="#site-main" className="summit-skip">
         Skip to content
       </a>

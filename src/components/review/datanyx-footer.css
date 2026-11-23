@@ -1,0 +1,210 @@
+/* Datanyx-inspired Footer carrying YDS Background Seamlessly */
+.datanyx-footer-wrap {
+  position: relative;
+  width: 100%;
+  background: var(--deep, #0a1118);
+  color: #f1ede4;
+  padding-top: clamp(4rem, 8vw, 7.5rem);
+  padding-bottom: 2rem;
+  border-top: 1px solid rgba(227, 194, 138, 0.2);
+  overflow: hidden;
+  font-family: 'Poppins', -apple-system, sans-serif;
+}
+
+.datanyx-footer-container {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+/* Top Headline & Link Columns */
+.datanyx-footer-top {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.datanyx-footer-tag {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f59e0b; /* Amber Gold */
+  margin-bottom: 1.2rem;
+}
+
+.datanyx-footer-claim {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin: 0 0 1.5rem 0;
+}
+
+.datanyx-footer-claim em {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+  color: #e3c28a;
+}
+
+.datanyx-footer-desc {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #a8b3be;
+  max-width: 48ch;
+  margin: 0;
+}
+
+/* 3-Column Navigation Grid */
+.datanyx-footer-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.8rem;
+}
+
+.datanyx-col-title {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #e3c28a;
+  margin-bottom: 1.1rem;
+}
+
+.datanyx-col-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.datanyx-col-links a {
+  font-size: 0.88rem;
+  color: #c9d2db;
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.datanyx-col-links a:hover {
+  color: #f59e0b;
+  transform: translateX(3px);
+}
+
+.datanyx-col-links .inline-icon {
+  opacity: 0.7;
+}
+
+.datanyx-venue-line {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #8b99a7;
+  margin-top: 0.4rem;
+}
+
+/* Oversized Particle Wordmark */
+.datanyx-wordmark-container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 180px;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.datanyx-particle-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  cursor: crosshair;
+}
+
+/* Static Fallback for Touch / Reduced Motion */
+.datanyx-wordmark-static {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 900;
+  font-size: clamp(4.5rem, 16vw, 13rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  user-select: none;
+}
+
+.datanyx-wordmark-static .char-y { color: #f97316; }
+.datanyx-wordmark-static .char-d { color: #f59e0b; }
+.datanyx-wordmark-static .char-s { color: #eab308; }
+.datanyx-wordmark-static .char-quote { color: #ec4899; }
+.datanyx-wordmark-static .char-2 { color: #a855f7; }
+.datanyx-wordmark-static .char-6 { color: #38bdf8; }
+
+/* Bottom Bar */
+.datanyx-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1.8rem;
+  border-top: 1px solid rgba(227, 194, 138, 0.15);
+  font-size: 0.82rem;
+  color: #8b99a7;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.datanyx-bottom-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.datanyx-dev-credit {
+  color: #e3c28a;
+  font-size: 0.76rem;
+}
+
+.datanyx-back-to-top {
+  color: #c9d2db;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.datanyx-back-to-top:hover {
+  color: #f59e0b;
+}
+
+@media (max-width: 960px) {
+  .datanyx-footer-top {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .datanyx-footer-nav-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 1.5rem;
+  }
+
+  .datanyx-footer-claim {
+    font-size: 1.9rem;
+  }
+
+  .datanyx-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

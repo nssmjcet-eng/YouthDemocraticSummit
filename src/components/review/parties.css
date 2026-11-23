@@ -1,173 +1,283 @@
-.party-search {
-  display: grid;
-  gap: 0.4rem;
-  max-width: 32rem;
-  color: var(--ink);
-  font-weight: 700;
-  margin-top: 1.25rem;
+/* Parliamentary Desk Placards & Party Directory */
+.party-directory-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
 }
-.party-search > span:last-child {
+
+.party-directory-subtitle {
+  font-size: 1rem;
+  color: var(--secondary-ink, #555);
+  margin-top: 0.5rem;
+  max-width: 50ch;
+}
+
+.party-search-box {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  border: 1px solid #9d8d76;
-  background: #faf7f0;
-  padding: 0.2rem 0.8rem;
+  gap: 0.75rem;
+  border: 1.5px solid rgba(175, 137, 80, 0.4);
+  background: #ffffff;
+  padding: 0.3rem 0.9rem;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  min-width: 280px;
 }
-.party-search input {
-  min-width: 0;
+
+.party-search-box input {
+  border: none;
+  background: transparent;
   width: 100%;
-  min-height: 44px;
-  font-weight: 400;
+  min-height: 40px;
+  font-size: 0.92rem;
+  color: var(--ink, #111f27);
+  outline: none;
 }
-.party-search svg {
-  width: 18px;
-}
+
 .party-count {
-  color: var(--secondary-ink);
-  margin-block: 0.7rem;
-  font-size: 0.87rem;
-}
-.party-list ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 2rem;
-  border-top: 1px solid var(--rule);
-}
-.party-list li {
-  border-bottom: 1px solid var(--rule);
-  min-width: 0;
-}
-.party-list li a {
-  min-height: 81px;
-  display: grid;
-  align-items: center;
-  grid-template-columns: 50px 1fr auto;
-  gap: 0.8rem;
-  padding: 0.6rem;
-}
-.party-list li a:is(:hover, :focus-visible) {
-  background: #e8deca;
-}
-.party-list-emblem {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  aspect-ratio: 1;
-}
-.party-list-emblem img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.party-list strong,
-.party-list small {
-  display: block;
-}
-.party-list small {
-  color: var(--secondary-ink);
-  font-size: 0.84rem;
-}
-.party-list-action {
-  font-size: 0.82rem;
-  text-decoration: underline;
-  text-decoration-color: var(--brass);
-}
-.dossier-cover {
-  background: #e8dfcf;
-  padding-block: 1.5rem clamp(2.5rem, 6vw, 6rem);
-  border-bottom: 1px solid var(--rule);
-}
-.dossier-back {
-  display: inline-block;
-  margin-block: 0.8rem 1.7rem;
-}
-.dossier-cover-grid {
-  display: grid;
-  grid-template-columns: minmax(100px, 0.55fr) 1.45fr;
-  gap: clamp(1.3rem, 6vw, 6rem);
-  align-items: center;
-}
-.dossier-emblem {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  margin: auto;
-  width: min(100%, 285px);
-  padding: 1rem;
-  background: #f5f0e5;
-  border: 1px solid var(--rule);
-  outline: 1px solid var(--rule);
-  outline-offset: 7px;
-}
-.dossier-emblem img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-.dossier-cover h1 {
-  font: 500 clamp(3rem, 8.4vw, 8rem)/0.86 var(--serif);
-  letter-spacing: -0.035em;
-  margin: 0.6rem 0 1.15rem;
-}
-.dossier-body {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: clamp(2rem, 7vw, 6rem);
-}
-.dossier-body h2 {
-  margin-block: 0.4rem 1rem;
-}
-.dossier-history {
-  white-space: pre-line;
-  line-height: 1.85;
-  margin-block: 0.8rem 1.2rem;
-  max-width: 70ch;
-}
-.dossier-founded {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   color: #73552d;
+  margin-bottom: 1.5rem;
+}
+
+/* 3D Placard Grid */
+.party-placard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2rem;
+  perspective: 1200px;
+}
+
+.party-placard {
+  position: relative;
+  height: 380px;
+  perspective: 1200px;
+  cursor: pointer;
+  outline: none;
+}
+
+.party-placard:focus-visible .placard-inner {
+  box-shadow: 0 0 0 3px #af8950;
+}
+
+.placard-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-style: preserve-3d;
+  border-radius: 8px;
+}
+
+/* Flip trigger on desktop hover or focus */
+.party-placard:hover .placard-inner,
+.party-placard:focus-within .placard-inner,
+.party-placard.is-touch-flipped .placard-inner {
+  transform: rotateY(180deg);
+}
+
+/* Faces */
+.placard-front,
+.placard-back {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Front Face: Desk Placard Appearance */
+.placard-front {
+  background: linear-gradient(175deg, #fdfbf7 0%, #f4eee2 100%);
+  border: 1px solid rgba(175, 137, 80, 0.35);
+  box-shadow: 0 10px 25px -5px rgba(25, 20, 15, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+  padding: 1.25rem 1.5rem 1.5rem;
+  justify-content: space-between;
+}
+
+.placard-brass-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(175, 137, 80, 0.25);
+}
+
+.placard-screws {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e3c28a 30%, #af8950 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.placard-bloc-badge {
+  font-size: 0.68rem;
   font-weight: 700;
-  font-size: 0.95rem;
-}
-.dossier-body aside section {
-  padding: 1.2rem;
-  border-top: 1px solid var(--rule);
-  background: #ece4d6;
-}
-.dossier-body aside section + section {
-  margin-top: 1rem;
-}
-.dossier-body ul li {
-  padding: 0.45rem 0;
-  border-bottom: 1px solid var(--rule);
-}
-.dossier-body aside a {
-  display: inline-block;
-  margin-top: 0.8rem;
-}
-@media (max-width: 720px) {
-  .party-list ul,
-  .dossier-body {
-    grid-template-columns: 1fr;
-  }
-  .dossier-cover-grid {
-    grid-template-columns: 1fr;
-  }
-  .dossier-emblem {
-    margin: 0;
-    width: 96px;
-    padding: 0.35rem;
-  }
-  .dossier-cover h1 {
-    font-size: clamp(3rem, 13vw, 5.5rem);
-  }
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #73552d;
 }
 
-/* Let the chamber and the mobile search begin within the first screen. */
-.summit-shell:has(.party-list) .summit-intro {
-  padding-block: clamp(2rem, 4vw, 3.25rem) clamp(1.8rem, 3vw, 2.6rem);
+.placard-emblem-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem 0;
 }
 
-.summit-shell:has(.party-list) .summit-content {
-  padding-top: clamp(1.5rem, 3vw, 2.8rem);
+.placard-emblem-wrap img {
+  max-width: 130px;
+  max-height: 130px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+  transition: transform 0.3s ease;
+}
+
+.party-placard:hover .placard-emblem-wrap img {
+  transform: scale(1.05);
+}
+
+.placard-nameplate {
+  padding-top: 1rem;
+  border-top: 1px solid rgba(175, 137, 80, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.placard-abbr {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #af8950;
+}
+
+.placard-party-name {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: #111f27;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Back Face: Detailed Parliamentary Brief */
+.placard-back {
+  background: #0d1a24;
+  color: #f1ede4;
+  border: 1px solid rgba(227, 194, 138, 0.4);
+  box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.35);
+  transform: rotateY(180deg);
+  padding: 1.5rem;
+  text-align: left;
+  justify-content: space-between;
+}
+
+.placard-back-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e3c28a;
+  margin-bottom: 0.75rem;
+}
+
+.placard-back-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.25;
+  color: #ffffff;
+  margin: 0 0 0.75rem 0;
+}
+
+.placard-back-desc {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #c5d0dc;
+  margin: 0 0 0.75rem 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.placard-back-ideology {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #a8b8c8;
+}
+
+.placard-back-ideology strong {
+  color: #e3c28a;
+}
+
+.placard-back-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(227, 194, 138, 0.2);
+}
+
+.placard-brief-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: #e3c28a;
+  color: #0d1a24;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  padding: 0.5rem 0.85rem;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.placard-brief-cta:hover {
+  background: #fdf0d5;
+  transform: translateY(-1px);
+}
+
+/* Reduced Motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  .placard-inner {
+    transition: none;
+  }
+  .party-placard:hover .placard-front,
+  .party-placard:focus-within .placard-front {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .party-placard:hover .placard-back,
+  .party-placard:focus-within .placard-back {
+    opacity: 1;
+    transform: none;
+  }
+  .placard-back {
+    opacity: 0;
+    transform: none;
+  }
 }
