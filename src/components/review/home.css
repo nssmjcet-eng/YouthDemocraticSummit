@@ -152,9 +152,221 @@
 .summit-seat-group:nth-child(2) .summit-seat i {
   background: #b07b64;
 }
-.summit-note,
-.summit-nss {
-  padding-block: clamp(3.5rem, 8vw, 7rem);
+/* ======================================================== */
+/* DATANYX-STYLE ANIMATED HOME SECTIONS & BENTO GRID       */
+/* ======================================================== */
+
+.summit-ticker-bar {
+  background: #060c14;
+  border-top: 1px solid rgba(175, 137, 80, 0.25);
+  border-bottom: 1px solid rgba(175, 137, 80, 0.25);
+  padding: 1.25rem 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.ticker-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.ticker-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+}
+
+.ticker-val {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 1.6rem;
+  color: #f59e0b;
+  letter-spacing: -0.02em;
+}
+
+.ticker-label {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #8b99a7;
+}
+
+.ticker-divider {
+  color: rgba(175, 137, 80, 0.3);
+  font-weight: 300;
+  font-size: 1.2rem;
+}
+
+/* Bento Section */
+.summit-bento-section {
+  padding-block: clamp(4rem, 8vw, 7rem);
+  background: radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.05) 0%, transparent 60%), #0a111a;
+}
+
+.bento-section-head {
+  margin-bottom: 2.75rem;
+}
+
+.bento-headline {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1.1;
+  color: #ffffff;
+  margin: 0.6rem 0 1rem;
+  letter-spacing: -0.03em;
+}
+
+.bento-subtitle {
+  font-size: 1.05rem;
+  line-height: 1.65;
+  color: #8b99a7;
+  max-width: 62ch;
+  margin: 0;
+}
+
+.postponed-glow-banner {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.35);
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+  box-shadow: 0 4px 20px rgba(245, 158, 11, 0.1);
+}
+
+.postponed-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 10px #f59e0b;
+  margin-top: 0.35rem;
+  flex-shrink: 0;
+}
+
+.postponed-text strong {
+  font-family: 'Poppins', sans-serif;
+  color: #f59e0b;
+  font-size: 0.95rem;
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.postponed-text p {
+  color: #c9d2db;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Bento Grid */
+.bento-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.75rem;
+  margin-bottom: 2.5rem;
+}
+
+.bento-card {
+  background: #070e17;
+  border: 1px solid rgba(175, 137, 80, 0.25);
+  border-radius: 12px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.bento-card:hover {
+  transform: translateY(-4px);
+  border-color: #f59e0b;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(245, 158, 11, 0.15);
+}
+
+.bento-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bento-icon-pill {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgba(227, 194, 138, 0.1);
+  border: 1px solid rgba(227, 194, 138, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e3c28a;
+}
+
+.bento-badge {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #af8950;
+}
+
+.bento-card-title {
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #8b99a7;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+.bento-card-val {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.bento-card-sub {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #8b99a7;
+  margin: 0;
+}
+
+.bento-cta-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.bento-primary-cta {
+  gap: 0.65rem;
+  padding: 0.85rem 1.75rem;
+  font-size: 0.95rem;
+  border-radius: 6px;
+}
+
+@media (max-width: 768px) {
+  .ticker-inner {
+    justify-content: flex-start;
+  }
+  .ticker-divider {
+    display: none;
+  }
 }
 .summit-note-grid,
 .summit-nss-inner {

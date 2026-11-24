@@ -8,7 +8,7 @@ export const Route = createFileRoute('/_authenticated')({
     // Allow local development preview access to admin panel
     if (import.meta.env.DEV || (typeof window !== 'undefined' && (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost' || window.location.search.includes('admin=true')))) {
       return {
-        user: { id: 'admin-dev', email: 'secretariat@ydsnssmjcet.in' },
+        user: { id: 'admin-dev', email: 'nssmjcet@mjcollege.ac.in' },
         idToken: 'dev-token',
         isSuperAdmin: true,
         adminRole: 'SUPER_ADMIN',

@@ -39,12 +39,6 @@ export function HomeRoute({ entrance }: { entrance: ReactNode }) {
       requestAnimationFrame(() =>
         document.getElementById(hash)?.scrollIntoView({ behavior: "instant" }),
       );
-    } else {
-      try {
-        if (sessionStorage.getItem("yds-entered") === "1") setSkipped(true);
-      } catch {
-        /* optional session preference */
-      }
     }
   }, [hash, navigate]);
 
@@ -66,14 +60,6 @@ export function HomeRoute({ entrance }: { entrance: ReactNode }) {
     }
   }, [skipped]);
 
-  function rememberEntrance() {
-    try {
-      sessionStorage.setItem("yds-entered", "1");
-    } catch {
-      /* optional session preference */
-    }
-  }
-
   return (
     <div className="summit-home" id="site-top">
       <CustomCursor />
@@ -83,14 +69,13 @@ export function HomeRoute({ entrance }: { entrance: ReactNode }) {
             <button
               type="button"
               onClick={() => {
-                rememberEntrance();
                 focusChamber.current = true;
                 setSkipped(true);
               }}
             >
               Skip entrance
             </button>
-            <Link to="/register" onClick={rememberEntrance}>
+            <Link to="/register">
               Registration
             </Link>
           </div>

@@ -387,9 +387,17 @@
   flex-direction: column;
   justify-content: space-between;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   transform: translateX(-100%);
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   z-index: 2;
+}
+
+.datanyx-menu-drawer::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .datanyx-menu-overlay.is-open .datanyx-menu-drawer {

@@ -15,7 +15,6 @@ const primaryLinks = [
   { to: "/structure", label: "Rules of Procedure" },
   { to: "/organisers", label: "Organising Committee" },
   { to: "/results", label: "Results & Allocations" },
-  { to: "/admin", label: "Secretariat Admin", isStaff: true },
   { to: "/register", label: "Registration" },
 ] as const;
 
@@ -140,11 +139,6 @@ export function SummitHeader() {
                   >
                     {isActive && <span className="datanyx-active-dot">•</span>}
                     <span>{item.label}</span>
-                    {item.isStaff && (
-                      <span className="datanyx-staff-badge">
-                        <ShieldCheck size={11} className="inline-icon" /> ADMIN
-                      </span>
-                    )}
                   </Link>
                 </li>
               );
