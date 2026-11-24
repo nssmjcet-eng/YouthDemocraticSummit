@@ -1,124 +1,30 @@
 ﻿import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, CheckCircle2, Landmark, Scale } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import chamber from "@/assets/parliament-chamber.jpg";
+import { useState } from "react";
 import { NSS_CONFIG } from "@/config/nss";
 import { YDS_CONFIG } from "@/config/yds";
 import { partySnapshot } from "@/config/party-snapshot";
 import { useEvent } from "./event-data";
 import "./home.css";
 
-const { lsPerTeam, rsPerTeam, lokSabhaSeats, rajyaSabhaSeats, totalMPs, totalParties } = YDS_CONFIG;
+const { lokSabhaSeats, rajyaSabhaSeats } = YDS_CONFIG;
 
 export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
-  const stage = useRef<HTMLElement>(null);
-  const [lit, setLit] = useState(false);
   const [billStage, setBillStage] = useState(1); // 1: Lok Sabha, 2: Rajya Sabha, 3: Enactment
   const event = useEvent();
-  const PayoffTitle = isSkipped ? "h1" : "h2";
+  const BulletinTitle = isSkipped ? "h1" : "h2";
 
   // 3 completed preview party identities
   const previewParties = partySnapshot.slice(0, 3);
 
-  useEffect(() => {
-    const node = stage.current;
-    if (!node || lit) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setLit(true);
-          observer.disconnect();
-          try {
-            sessionStorage.setItem("yds-entered", "1");
-          } catch {
-            /* optional session preference */
-          }
-        }
-      },
-      { threshold: 0.28 }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [lit]);
-
   return (
     <>
-      {/* Chamber Payoff Section */}
-      <section
-        className="summit-payoff"
-        id="chamber"
-        ref={stage}
-        data-lit={lit || isSkipped}
-        aria-labelledby="chamber-title"
-      >
-        <img src={chamber} alt="" width={1920} height={1088} className="chamber-bg-image" />
-        <div className="summit-payoff-inner summit-width">
-          <div className="summit-payoff-copy">
-            <span className="summit-label">Youth Democratic Summit Â· NSS MJCET</span>
-            <PayoffTitle id="chamber-title" tabIndex={-1} className="chamber-main-headline">
-              Take your seat
-              <br />
-              <em>in Parliament.</em>
-            </PayoffTitle>
-            <p className="chamber-mission-statement">
-              Five delegates represent one party across two Housesâ€”take a position, build an
-              alliance, and steer a national bill from debate to passage.
-            </p>
-            <div className="summit-action-row">
-              <Link to="/register" className="summit-button summit-button-gold">
-                Register your team
-              </Link>
-              <Link to="/structure" className="summit-button">
-                Explore the Houses
-              </Link>
-            </div>
-            <div className="summit-payoff-status-row">
-              <span className="status-indicator-dot" />
-              <Link className="summit-payoff-status" to="/register">
-                {event.open
-                  ? "Applications open"
-                  : event.postponed
-                    ? "Summit postponed Â· Registration closed"
-                    : "Official registration closed Â· Preview open"}
-              </Link>
-            </div>
-          </div>
-
-          {/* Parliamentary Delegation Chamber Lights */}
-          <div
-            className="summit-seats"
-            aria-label={`One team, ${lsPerTeam} Lok Sabha delegates and ${rsPerTeam} Rajya Sabha delegates`}
-          >
-            <p className="summit-label">One parliamentary delegation</p>
-            <div className="summit-seat-row">
-              {[
-                [lsPerTeam, "Lok Sabha", "ls"],
-                [rsPerTeam, "Rajya Sabha", "rs"],
-              ].map(([count, house, code]) => (
-                <div className="summit-seat-group" key={house}>
-                  <div className={`summit-seat-lights seat-lights-${code}`} aria-hidden="true">
-                    {Array.from({ length: Number(count) }, (_, i) => (
-                      <span key={i} className={`summit-seat ${lit ? "is-illuminated" : ""}`}>
-                        <i />
-                      </span>
-                    ))}
-                  </div>
-                  <strong>
-                    {count} {house} Seats
-                  </strong>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Confirmed Event Details Bulletin */}
       <section className="summit-note" id="schedule">
         <div className="summit-width summit-note-grid">
           <div>
             <span className="summit-label">01 // EVENT BULLETIN</span>
-            <h2>{event.postponed ? event.title : "Confirmed Summit Details"}</h2>
+            <BulletinTitle>{event.postponed ? event.title : "Confirmed Summit Details"}</BulletinTitle>
             <p className="bulletin-subtitle">
               Key operational details and schedule for accredited delegates and collegiate delegations.
             </p>
@@ -142,7 +48,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
               </div>
               <div>
                 <dt>Registration Fee</dt>
-                <dd>Free of Cost Â· Strict Merit-Based Selection</dd>
+                <dd>Free of Cost · Strict Merit-Based Selection</dd>
               </div>
               <div>
                 <dt>Team Size</dt>
@@ -151,7 +57,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
             </dl>
             <div style={{ marginTop: "1.25rem" }}>
               <Link className="summit-text-link" to="/register">
-                Check delegate accreditation status â†’
+                Check delegate accreditation status →
               </Link>
             </div>
           </div>
@@ -182,7 +88,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
               >
                 <span className="step-badge">STAGE 01</span>
                 <strong>Lok Sabha Debate</strong>
-                <small>{lokSabhaSeats} MPs Â· Introduction & Voting</small>
+                <small>{lokSabhaSeats} MPs · Introduction & Voting</small>
               </button>
               <button
                 type="button"
@@ -191,7 +97,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
               >
                 <span className="step-badge">STAGE 02</span>
                 <strong>Rajya Sabha Scrutiny</strong>
-                <small>{rajyaSabhaSeats} MPs Â· Clause Amendments</small>
+                <small>{rajyaSabhaSeats} MPs · Clause Amendments</small>
               </button>
               <button
                 type="button"
@@ -211,7 +117,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                     <Landmark size={36} />
                   </div>
                   <div className="stage-text-block">
-                    <span className="stage-chamber-tag">THE LOWER HOUSE Â· LOK SABHA</span>
+                    <span className="stage-chamber-tag">THE LOWER HOUSE · LOK SABHA</span>
                     <h3>Question Hour & Clause-by-Clause Debate</h3>
                     <p>
                       The bill is introduced by the ruling front on the floor of the Lok Sabha.
@@ -220,9 +126,9 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                       their vote on the chamber's electronic division board.
                     </p>
                     <div className="stage-highlights">
-                      <span className="highlight-pill">âœ“ 3 Delegates per Delegation</span>
-                      <span className="highlight-pill">âœ“ Urgent Calling Attention Motions</span>
-                      <span className="highlight-pill">âœ“ Simple Majority Voting</span>
+                      <span className="highlight-pill">3 Delegates per Delegation</span>
+                      <span className="highlight-pill">Urgent Calling Attention Motions</span>
+                      <span className="highlight-pill">Simple Majority Voting</span>
                     </div>
                   </div>
                 </div>
@@ -234,7 +140,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                     <Scale size={36} />
                   </div>
                   <div className="stage-text-block">
-                    <span className="stage-chamber-tag">THE UPPER HOUSE Â· RAJYA SABHA</span>
+                    <span className="stage-chamber-tag">THE UPPER HOUSE · RAJYA SABHA</span>
                     <h3>Federal Scrutiny & Elder Statesmanship</h3>
                     <p>
                       Transmitted bills arrive at the Council of States. Two senior delegates per party
@@ -243,9 +149,9 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                       statutory revisions to ensure constitutional balance.
                     </p>
                     <div className="stage-highlights">
-                      <span className="highlight-pill">âœ“ 2 Delegates per Delegation</span>
-                      <span className="highlight-pill">âœ“ Regional Federal Protections</span>
-                      <span className="highlight-pill">âœ“ Committee Inquiry Sessions</span>
+                      <span className="highlight-pill">2 Delegates per Delegation</span>
+                      <span className="highlight-pill">Regional Federal Protections</span>
+                      <span className="highlight-pill">Committee Inquiry Sessions</span>
                     </div>
                   </div>
                 </div>
@@ -265,9 +171,9 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                       entered into the official Gazetted Record of the Youth Democratic Summit.
                     </p>
                     <div className="stage-highlights">
-                      <span className="highlight-pill">âœ“ Official Gazette Notification</span>
-                      <span className="highlight-pill">âœ“ National Delegation Awards</span>
-                      <span className="highlight-pill">âœ“ Best Parliamentarian Accolades</span>
+                      <span className="highlight-pill">Official Gazette Notification</span>
+                      <span className="highlight-pill">National Delegation Awards</span>
+                      <span className="highlight-pill">Best Parliamentarian Accolades</span>
                     </div>
                   </div>
                 </div>
@@ -276,7 +182,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
 
             <div style={{ textAlign: "center", marginTop: "1.75rem" }}>
               <Link to="/structure" className="summit-button">
-                Read Full Rules of Procedure on /structure â†’
+                Read Full Rules of Procedure on /structure →
               </Link>
             </div>
           </div>
@@ -296,7 +202,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
               </p>
             </div>
             <Link to="/parties" className="summit-button summit-button-gold">
-              Explore All 25 Parties â†’
+              Explore All 25 Parties →
             </Link>
           </div>
 

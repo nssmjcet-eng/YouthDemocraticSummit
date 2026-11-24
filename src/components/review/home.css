@@ -65,10 +65,8 @@
 }
 .summit-payoff-inner {
   padding-block: 7rem 3.6rem;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  align-items: end;
-  gap: 2.5rem;
+  display: block;
+  max-width: 860px;
 }
 .summit-payoff-copy :is(h1, h2) {
   font: 500 clamp(4.1rem, 9vw, 9rem)/0.79 var(--serif);

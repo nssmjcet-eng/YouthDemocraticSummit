@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Github, Linkedin, QrCode } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight, Code2, Cpu, Github, Linkedin, Terminal } from "lucide-react";
 import { PageIntro, ReviewShell } from "@/components/review/ReviewShell";
 import { usePublicRecords } from "@/components/review/event-data";
 import { developerSnapshot } from "@/config/published-community";
@@ -21,9 +20,7 @@ type Credit = {
   linkedinUrl?: string | null;
 };
 
-function DeveloperBadge({ credit }: { credit: Credit }) {
-  const [isFlipped, setIsFlipped] = useState(false);
-
+function DeveloperConsoleCard({ credit }: { credit: Credit }) {
   const initials = credit.name
     .trim()
     .split(/\s+/)
@@ -32,113 +29,88 @@ function DeveloperBadge({ credit }: { credit: Credit }) {
     .join("");
 
   return (
-    <div
-      className={`developer-pass-wrap ${isFlipped ? "is-flipped" : ""}`}
-      tabIndex={0}
-      role="region"
-      aria-label={`${credit.name} accreditation pass`}
-      onClick={() => setIsFlipped((prev) => !prev)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          setIsFlipped((prev) => !prev);
-        }
-      }}
-    >
-      {/* Lanyard & Clip Fixture */}
-      <div className="badge-lanyard" aria-hidden="true">
-        <div className="lanyard-ribbon" />
-        <div className="lanyard-clip" />
-        <div className="badge-slot" />
+    <div className="dev-architect-card">
+      <div className="dev-architect-glow" aria-hidden="true" />
+      
+      {/* Top Console Bar */}
+      <div className="dev-architect-topbar">
+        <div className="dev-sys-status">
+          <span className="dev-status-indicator" />
+          <span className="dev-sys-label">SYSTEM ARCHITECT // NSS MJCET</span>
+        </div>
+        <div className="dev-spec-code">
+          <Terminal size={14} className="inline-icon" />
+          <span>v2.6.0</span>
+        </div>
       </div>
 
-      {/* 3D Badge Body */}
-      <div className="badge-card-inner">
-        {/* FRONT FACE */}
-        <div className="badge-face badge-front">
-          <div className="badge-header">
-            <span className="badge-org">NSS MJCET · PLATFORM</span>
-            <span className="badge-tag">OFFICIAL ACCREDITATION</span>
-          </div>
-
-          <div className="badge-photo-container">
-            <div className="badge-watermark" aria-hidden="true">{initials}</div>
-            {credit.photoId ? (
-              <img
-                src={`/api/images/${credit.photoId}`}
-                alt={credit.name}
-                className="badge-photo"
-                width={160}
-                height={160}
-              />
-            ) : (
-              <div className="badge-photo-fallback" aria-hidden="true">{initials}</div>
-            )}
-          </div>
-
-          <div className="badge-id-info">
-            <span className="badge-role-pill">{credit.role || "Platform Developer"}</span>
-            <h3 className="badge-name">{credit.name}</h3>
-            <span className="badge-serial">ID: YDS-DEV-{(credit.id || "00").slice(0, 6).toUpperCase()}</span>
-          </div>
-
-          <div className="badge-footer">
-            <div className="badge-barcode" aria-hidden="true">
-              <span /><span /><span /><span /><span /><span /><span /><span /><span />
+      {/* Profile & Identity Section */}
+      <div className="dev-architect-identity">
+        <div className="dev-avatar-frame">
+          {credit.photoId ? (
+            <img
+              src={`/api/images/${credit.photoId}`}
+              alt={credit.name}
+              className="dev-avatar-photo"
+              width={96}
+              height={96}
+            />
+          ) : (
+            <div className="dev-avatar-initials">
+              <span>{initials}</span>
             </div>
-            <span className="badge-flip-hint">Hover / Tap to flip</span>
-          </div>
+          )}
         </div>
 
-        {/* BACK FACE */}
-        <div className="badge-face badge-back">
-          <div className="badge-header">
-            <span className="badge-org">ENGINEERING DOSSIER</span>
-            <span className="badge-tag">SECURITY CLEARANCE</span>
-          </div>
-
-          <div className="badge-back-body">
-            <h4 className="badge-back-name">{credit.name}</h4>
-            <p className="badge-back-role">{credit.role || "Platform Developer"}</p>
-
-            <div className="badge-contribution-box">
-              <span className="badge-section-label">TECHNICAL CONTRIBUTION</span>
-              <p className="badge-contribution-text">
-                {credit.contribution ||
-                  "Architected the digital parliamentary platform, procedural routing, and accreditation infrastructure for the Youth Democratic Summit."}
-              </p>
-            </div>
-
-            <div className="badge-qr-section">
-              <QrCode size={40} className="badge-qr-icon" aria-hidden="true" />
-              <div className="badge-qr-text">
-                <strong>VERIFIED DEVELOPER</strong>
-                <small>NSS MJCET Engineering Guild</small>
-              </div>
-            </div>
-          </div>
-
-          <div className="badge-actions">
-            <a
-              href={credit.githubUrl || `https://github.com/search?q=${encodeURIComponent(credit.name)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="badge-link-btn"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Github size={15} /> GitHub <ArrowUpRight size={13} />
-            </a>
-            <a
-              href={credit.linkedinUrl || `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(credit.name)}`}
-              target="_blank"
-              rel="noreferrer"
-              className="badge-link-btn"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <Linkedin size={15} /> LinkedIn <ArrowUpRight size={13} />
-            </a>
-          </div>
+        <div className="dev-info-col">
+          <span className="dev-role-badge">
+            <Cpu size={12} className="inline-icon" />
+            {credit.role || "Lead Platform Architect"}
+          </span>
+          <h3 className="dev-name">{credit.name}</h3>
+          <span className="dev-affiliation">National Service Scheme · MJCET</span>
         </div>
+      </div>
+
+      {/* Blueprint & Contribution */}
+      <div className="dev-contribution-box">
+        <div className="dev-box-header">
+          <Code2 size={13} className="inline-icon" />
+          <span>ARCHITECTURE & SCOPE</span>
+        </div>
+        <p className="dev-contribution-text">
+          {credit.contribution ||
+            "Engineered the digital parliamentary chamber simulation, full-stack procedural routing, party registry, and delegate accreditation infrastructure for YDS."}
+        </p>
+      </div>
+
+      {/* Tech Stack Pills */}
+      <div className="dev-stack-pills">
+        <span className="dev-stack-tag">React 19</span>
+        <span className="dev-stack-tag">TanStack Router</span>
+        <span className="dev-stack-tag">TypeScript</span>
+        <span className="dev-stack-tag">Vite</span>
+        <span className="dev-stack-tag">Tailwind CSS</span>
+      </div>
+
+      {/* Actions / Social Profiles */}
+      <div className="dev-architect-actions">
+        <a
+          href={credit.githubUrl || `https://github.com/search?q=${encodeURIComponent(credit.name)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="dev-action-btn"
+        >
+          <Github size={15} /> GitHub Profile <ArrowUpRight size={13} />
+        </a>
+        <a
+          href={credit.linkedinUrl || `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(credit.name)}`}
+          target="_blank"
+          rel="noreferrer"
+          className="dev-action-btn dev-action-linkedin"
+        >
+          <Linkedin size={15} /> LinkedIn <ArrowUpRight size={13} />
+        </a>
       </div>
     </div>
   );
@@ -149,21 +121,45 @@ function Developers() {
   const credits: Credit[] = data?.developers ?? developerSnapshot;
 
   return (
-    <ReviewShell name="developer-page">
+    <ReviewShell name="developers-page">
       <PageIntro
-        label="Platform Engineering"
+        label="Platform Developers · NSS MJCET"
         title={
           <>
-            Behind the <em>platform.</em>
+            Designed and built for <em>Parliament.</em>
           </>
         }
-        description="The engineers and designers who built the Youth Democratic Summit digital platform. Hover, focus, or tap any accreditation pass to inspect technical contributions."
+        description="The software engineers and architects behind the Youth Democratic Summit digital platform, procedural voting engine, and accreditation systems."
       />
-      <section className="summit-width summit-content" aria-label="Developer accreditation passes">
-        <div className="developer-badge-grid">
+
+      <section className="summit-content summit-width">
+        <div className="dev-architects-grid">
           {credits.map((credit) => (
-            <DeveloperBadge key={credit.id} credit={credit} />
+            <DeveloperConsoleCard key={credit.id} credit={credit} />
           ))}
+        </div>
+
+        {/* Engineering Philosophy Notice */}
+        <div className="dev-philosophy-banner">
+          <div className="dev-philosophy-left">
+            <span className="summit-label">ENGINEERING ETHOS</span>
+            <h3>Civic Technology Built by Students</h3>
+            <p>
+              The YDS software platform is fully engineered and maintained by collegiate student developers
+              at the Muffakham Jah College of Engineering & Technology, fostering open technological innovation
+              in democratic procedures.
+            </p>
+          </div>
+          <div className="dev-philosophy-right">
+            <a
+              href="https://github.com/nss-mjcet"
+              target="_blank"
+              rel="noreferrer"
+              className="summit-button summit-button-gold"
+            >
+              Explore NSS Tech Guild →
+            </a>
+          </div>
         </div>
       </section>
     </ReviewShell>

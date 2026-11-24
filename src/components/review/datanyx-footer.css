@@ -60,6 +60,63 @@
   margin: 0;
 }
 
+/* Datanyx ft-team replication */
+.datanyx-team-credit-row {
+  margin-top: 2rem;
+}
+
+.datanyx-ft-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 1.15rem;
+  background: rgba(227, 194, 138, 0.06);
+  border: 1px solid rgba(227, 194, 138, 0.25);
+  border-radius: 999px;
+  text-decoration: none;
+  color: #f1ede4;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: all 0.25s ease;
+}
+
+.datanyx-ft-team:hover {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: #f59e0b;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.2);
+}
+
+.ft-team-label {
+  color: #8b99a7;
+  font-weight: 500;
+}
+
+.datanyx-ft-team:hover .ft-team-label {
+  color: #c9d2db;
+}
+
+.ft-team-arrow {
+  color: #f59e0b;
+  transition: transform 0.2s ease;
+}
+
+.datanyx-ft-team:hover .ft-team-arrow {
+  transform: translateX(4px);
+}
+
+.ft-team-name {
+  color: #e3c28a;
+  font-weight: 700;
+}
+
+.datanyx-ft-team:hover .ft-team-name {
+  color: #ffd899;
+}
+
 /* 3-Column Navigation Grid */
 .datanyx-footer-nav-grid {
   display: grid;

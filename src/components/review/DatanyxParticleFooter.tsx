@@ -249,6 +249,15 @@ export function DatanyxParticleFooter() {
               the National Service Scheme (NSS) chapter of Muffakham Jah College of Engineering and
               Technology, Hyderabad.
             </p>
+
+            {/* Datanyx-style prominent Developer credit link */}
+            <div className="datanyx-team-credit-row">
+              <Link to="/developers" className="datanyx-ft-team">
+                <span className="ft-team-label">Code and design</span>
+                <span className="ft-team-arrow">→</span>
+                <span className="ft-team-name">YDS'26 DEV team</span>
+              </Link>
+            </div>
           </div>
 
           <div className="datanyx-footer-nav-grid">
@@ -260,8 +269,6 @@ export function DatanyxParticleFooter() {
                 <li><Link to="/parties">Parliamentary Parties</Link></li>
                 <li><Link to="/register">Team Registration</Link></li>
                 <li><Link to="/results">Results & Allotments</Link></li>
-                <li><Link to="/gallery">Chamber Gallery</Link></li>
-                <li><Link to="/sponsors">Sponsors & Partners</Link></li>
               </ul>
             </div>
 
@@ -269,7 +276,6 @@ export function DatanyxParticleFooter() {
               <span className="datanyx-col-title">02 // LEADERSHIP</span>
               <ul className="datanyx-col-links">
                 <li><Link to="/organisers">Organising Committee</Link></li>
-                <li><Link to="/developers">Platform Developers</Link></li>
                 <li>
                   <a href="https://nssmjcet.org" target="_blank" rel="noreferrer">
                     NSS MJCET Official <ArrowUpRight size={13} className="inline-icon" />

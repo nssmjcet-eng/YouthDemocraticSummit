@@ -479,7 +479,7 @@ export function TeamApplication({ local }: { local: boolean }) {
               }}
               style={{ cursor: index < step ? "pointer" : "default" }}
             >
-              <span className="step-num">{step > index ? "✓" : index + 1}</span>
+              <span className="step-num">{step > index ? <Check size={14} className="inline-icon" /> : index + 1}</span>
               <span className="step-label">{label}</span>
             </li>
           ))}

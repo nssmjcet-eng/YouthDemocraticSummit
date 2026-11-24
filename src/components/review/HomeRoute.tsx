@@ -10,7 +10,6 @@ const legacyRoutes = {
   sponsors: "/sponsors",
   organisers: "/organisers",
   developers: "/developers",
-  gallery: "/gallery",
   register: "/register",
 } as const;
 const structureAnchors: Record<string, string> = {
@@ -63,7 +62,7 @@ export function HomeRoute({ entrance }: { entrance: ReactNode }) {
     if (skipped && focusChamber.current) {
       focusChamber.current = false;
       window.scrollTo({ top: 0, behavior: "instant" });
-      document.getElementById("chamber-title")?.focus({ preventScroll: true });
+      document.getElementById("schedule")?.focus({ preventScroll: true });
     }
   }, [skipped]);
 
