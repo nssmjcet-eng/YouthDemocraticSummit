@@ -30,7 +30,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
   const previewParties = partySnapshot.slice(0, 3);
 
   return (
-    <div className="home-content-wrap">
+    <div className="home-content-wrap" id="chamber">
       {/* ── Key Metrics Ticker (Datanyx style) ── */}
       <section className="summit-ticker-bar">
         <div className="summit-width ticker-inner">

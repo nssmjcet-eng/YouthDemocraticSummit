@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { YDS_CONFIG } from "@/config/yds";
+import { KineticText } from "./KineticText";
 import "./datanyx-footer.css";
 
 interface Particle {
@@ -88,7 +89,7 @@ export function DatanyxParticleFooter() {
       offCtx.textAlign = "center";
       offCtx.textBaseline = "middle";
       offCtx.fillStyle = "#ffffff";
-      offCtx.fillText("YDS ’26", width / 2, height / 2 + 10);
+      offCtx.fillText("YDS '26", width / 2, height / 2 + 10);
 
       const imgData = offCtx.getImageData(0, 0, width, height);
       const data = imgData.data;
@@ -240,9 +241,9 @@ export function DatanyxParticleFooter() {
           <div className="datanyx-footer-headline-block">
             <span className="datanyx-footer-tag">Youth Parliament · NSS MJCET</span>
             <h2 className="datanyx-footer-claim">
-              Take your seat in the House.
+              <KineticText>Take your seat in the House.</KineticText>
               <br />
-              <em>Find your voice in Parliament.</em>
+              <em><KineticText>Find your voice in Parliament.</KineticText></em>
             </h2>
             <p className="datanyx-footer-desc">
               Youth Democratic Summit is an ambitious national parliamentary simulation organized by
@@ -316,14 +317,14 @@ export function DatanyxParticleFooter() {
           ref={containerRef}
           className="datanyx-wordmark-container"
           data-cursor="particle"
-          aria-label="YDS ’26"
+          aria-label="YDS '26"
         >
           {isTouchOrReduced ? (
             <div className="datanyx-wordmark-static" aria-hidden="true">
               <span className="char-y">Y</span>
               <span className="char-d">D</span>
               <span className="char-s">S</span>
-              <span className="char-quote">’</span>
+              <span className="char-quote">'</span>
               <span className="char-2">2</span>
               <span className="char-6">6</span>
             </div>
