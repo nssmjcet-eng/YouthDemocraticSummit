@@ -134,7 +134,7 @@ export function AnnouncementLoadError() {
     <div className="postponement-banner postponement-banner--error" role="alert">
       <div className="postponement-banner-inner section-inner">
         <p className="postponement-banner-message">
-          ⚠️ The event update could not be loaded at this time. Please refresh the page or check back later. Do not rely on any previously displayed dates.
+          Notice: The event update could not be loaded at this time. Please refresh the page or check back later. Do not rely on any previously displayed dates.
         </p>
       </div>
     </div>

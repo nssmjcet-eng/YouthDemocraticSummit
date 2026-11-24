@@ -12,9 +12,16 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DevelopersRouteImport } from './routes/developers'
+import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as OrganisersRouteImport } from './routes/organisers'
+import { Route as OrganizersRouteImport } from './routes/organizers'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ResultsRouteImport } from './routes/results'
+import { Route as SponsorsRouteImport } from './routes/sponsors'
 import { Route as StructureRouteImport } from './routes/structure'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as PartiesIndexRouteImport } from './routes/parties.index'
 import { Route as PartiesPartyIdRouteImport } from './routes/parties.$partyId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -31,9 +38,39 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevelopersRoute = DevelopersRouteImport.update({
+  id: '/developers',
+  path: '/developers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganisersRoute = OrganisersRouteImport.update({
+  id: '/organisers',
+  path: '/organisers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrganizersRoute = OrganizersRouteImport.update({
+  id: '/organizers',
+  path: '/organizers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResultsRoute = ResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SponsorsRoute = SponsorsRouteImport.update({
+  id: '/sponsors',
+  path: '/sponsors',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StructureRoute = StructureRouteImport.update({
@@ -46,6 +83,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const PartiesIndexRoute = PartiesIndexRouteImport.update({
+  id: '/parties/',
+  path: '/parties/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PartiesPartyIdRoute = PartiesPartyIdRouteImport.update({
   id: '/parties/$partyId',
   path: '/parties/$partyId',
@@ -55,54 +97,113 @@ const PartiesPartyIdRoute = PartiesPartyIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/developers': typeof DevelopersRoute
+  '/gallery': typeof GalleryRoute
+  '/organisers': typeof OrganisersRoute
+  '/organizers': typeof OrganizersRoute
   '/register': typeof RegisterRoute
+  '/results': typeof ResultsRoute
+  '/sponsors': typeof SponsorsRoute
   '/structure': typeof StructureRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/parties/$partyId': typeof PartiesPartyIdRoute
+  '/parties/': typeof PartiesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/developers': typeof DevelopersRoute
+  '/gallery': typeof GalleryRoute
+  '/organisers': typeof OrganisersRoute
+  '/organizers': typeof OrganizersRoute
   '/register': typeof RegisterRoute
+  '/results': typeof ResultsRoute
+  '/sponsors': typeof SponsorsRoute
   '/structure': typeof StructureRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/parties/$partyId': typeof PartiesPartyIdRoute
+  '/parties': typeof PartiesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/developers': typeof DevelopersRoute
+  '/gallery': typeof GalleryRoute
+  '/organisers': typeof OrganisersRoute
+  '/organizers': typeof OrganizersRoute
   '/register': typeof RegisterRoute
+  '/results': typeof ResultsRoute
+  '/sponsors': typeof SponsorsRoute
   '/structure': typeof StructureRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/parties/$partyId': typeof PartiesPartyIdRoute
+  '/parties/': typeof PartiesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/register' | '/structure' | '/admin' | '/parties/$partyId'
+    | '/'
+    | '/auth'
+    | '/developers'
+    | '/gallery'
+    | '/organisers'
+    | '/organizers'
+    | '/register'
+    | '/results'
+    | '/sponsors'
+    | '/structure'
+    | '/admin'
+    | '/parties/$partyId'
+    | '/parties/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/auth' | '/register' | '/structure' | '/admin' | '/parties/$partyId'
+    | '/'
+    | '/auth'
+    | '/developers'
+    | '/gallery'
+    | '/organisers'
+    | '/organizers'
+    | '/register'
+    | '/results'
+    | '/sponsors'
+    | '/structure'
+    | '/admin'
+    | '/parties/$partyId'
+    | '/parties'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/developers'
+    | '/gallery'
+    | '/organisers'
+    | '/organizers'
     | '/register'
+    | '/results'
+    | '/sponsors'
     | '/structure'
     | '/_authenticated/admin'
     | '/parties/$partyId'
+    | '/parties/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  DevelopersRoute: typeof DevelopersRoute
+  GalleryRoute: typeof GalleryRoute
+  OrganisersRoute: typeof OrganisersRoute
+  OrganizersRoute: typeof OrganizersRoute
   RegisterRoute: typeof RegisterRoute
+  ResultsRoute: typeof ResultsRoute
+  SponsorsRoute: typeof SponsorsRoute
   StructureRoute: typeof StructureRoute
   PartiesPartyIdRoute: typeof PartiesPartyIdRoute
+  PartiesIndexRoute: typeof PartiesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -128,11 +229,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/developers': {
+      id: '/developers'
+      path: '/developers'
+      fullPath: '/developers'
+      preLoaderRoute: typeof DevelopersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organisers': {
+      id: '/organisers'
+      path: '/organisers'
+      fullPath: '/organisers'
+      preLoaderRoute: typeof OrganisersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/organizers': {
+      id: '/organizers'
+      path: '/organizers'
+      fullPath: '/organizers'
+      preLoaderRoute: typeof OrganizersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/register': {
       id: '/register'
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/results': {
+      id: '/results'
+      path: '/results'
+      fullPath: '/results'
+      preLoaderRoute: typeof ResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sponsors': {
+      id: '/sponsors'
+      path: '/sponsors'
+      fullPath: '/sponsors'
+      preLoaderRoute: typeof SponsorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/structure': {
@@ -148,6 +291,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/parties/': {
+      id: '/parties/'
+      path: '/parties'
+      fullPath: '/parties/'
+      preLoaderRoute: typeof PartiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/parties/$partyId': {
       id: '/parties/$partyId'
@@ -174,9 +324,16 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  DevelopersRoute: DevelopersRoute,
+  GalleryRoute: GalleryRoute,
+  OrganisersRoute: OrganisersRoute,
+  OrganizersRoute: OrganizersRoute,
   RegisterRoute: RegisterRoute,
+  ResultsRoute: ResultsRoute,
+  SponsorsRoute: SponsorsRoute,
   StructureRoute: StructureRoute,
   PartiesPartyIdRoute: PartiesPartyIdRoute,
+  PartiesIndexRoute: PartiesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

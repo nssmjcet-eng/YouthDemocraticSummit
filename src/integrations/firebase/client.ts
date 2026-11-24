@@ -1,30 +1,30 @@
-import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getAuth, type Auth, GoogleAuthProvider } from 'firebase/auth';
+import { initializeApp, getApps, type FirebaseOptions } from "firebase/app";
+import { getAuth, GoogleAuthProvider } from "firebase/auth";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
-const env = import.meta.env as Record<string, string>;
+const env = import.meta.env;
+const firebaseConfig: FirebaseOptions = {};
+const fields = {
+  apiKey: "VITE_FIREBASE_API_KEY",
+  authDomain: "VITE_FIREBASE_AUTH_DOMAIN",
+  projectId: "VITE_FIREBASE_PROJECT_ID",
+  storageBucket: "VITE_FIREBASE_STORAGE_BUCKET",
+  messagingSenderId: "VITE_FIREBASE_MESSAGING_SENDER_ID",
+  appId: "VITE_FIREBASE_APP_ID",
+  measurementId: "VITE_FIREBASE_MEASUREMENT_ID",
+} as const;
 
-const firebaseConfig = {
-  apiKey: env['VITE_FIREBASE_API_KEY'],
-  authDomain: env['VITE_FIREBASE_AUTH_DOMAIN'],
-  projectId: env['VITE_FIREBASE_PROJECT_ID'],
-  storageBucket: env['VITE_FIREBASE_STORAGE_BUCKET'],
-  messagingSenderId: env['VITE_FIREBASE_MESSAGING_SENDER_ID'],
-  appId: env['VITE_FIREBASE_APP_ID'],
-  measurementId: env['VITE_FIREBASE_MEASUREMENT_ID'],
-};
+for (const key of Object.keys(fields) as Array<keyof typeof fields>) {
+  const value = env[fields[key]];
+  if (typeof value === "string" && value) firebaseConfig[key] = value;
+}
 
-const app: FirebaseApp = getApps().length
-  ? getApps()[0]!
-  : initializeApp(firebaseConfig);
+const app = firebaseConfig.apiKey ? (getApps()[0] ?? initializeApp(firebaseConfig)) : null;
 
-export const firebaseAuth: Auth = getAuth(app);
+export const firebaseAuth = app ? getAuth(app) : null;
 export const googleProvider = new GoogleAuthProvider();
-export default app;
 
-// Analytics is browser-only (not available in SSR/Workers context)
-if (typeof window !== 'undefined') {
-  import('firebase/analytics').then(({ getAnalytics }) => {
-    try { getAnalytics(app); } catch { /* ignore analytics errors */ }
-  });
+if (app && typeof window !== "undefined") {
+  void import("firebase/analytics")
+    .then(({ getAnalytics }) => getAnalytics(app))
+    .catch(() => undefined);
 }

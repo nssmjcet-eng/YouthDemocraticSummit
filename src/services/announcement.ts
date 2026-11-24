@@ -1,3 +1,4 @@
+import { isRegistrationOpen } from '@/config/event';
 import { getMongoDb } from './mongo-client';
 import { requireAdminByToken, requireSuperAdminByToken } from './auth';
 import { invalidatePublicDataCache } from './public';
@@ -358,14 +359,8 @@ export async function enforceRegistrationOpen() {
     );
   }
 
-  // Check deadline override if set
-  if (rec.registrationDeadlineOverride) {
-    const deadline = new Date(rec.registrationDeadlineOverride);
-    if (new Date() > deadline) {
-      throw new Error(
-        'DEADLINE_PASSED: The registration deadline has passed. Submissions are now closed.',
-      );
-    }
+  if (!isRegistrationOpen(rec)) {
+    throw new Error('REGISTRATION_CLOSED: The registration period has ended or is awaiting confirmation.');
   }
 }
 

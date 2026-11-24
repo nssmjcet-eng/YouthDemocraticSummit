@@ -1,267 +1,179 @@
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Flag, Calendar, Users, Shield, Instagram } from 'lucide-react';
-import { getPartyById } from '@/functions/public';
-import { YDS_CONFIG } from '@/config/yds';
-import logo from '@/assets/nss-logo.png';
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { getPartyById } from "@/functions/public";
+import { partySnapshot } from "@/config/party-snapshot";
+import { partyLabel } from "@/components/review/party-data";
+import { PageIntro, ReviewShell } from "@/components/review/ReviewShell";
+import "@/components/review/dossier.css";
 
-export const Route = createFileRoute('/parties/$partyId')({
-  head: () => ({
+export const Route = createFileRoute("/parties/$partyId")({
+  head: ({ params }) => ({
     meta: [
-      { title: 'Parliamentary Party Dossier — Youth Democratic Summit 2026 | NSS MJCET' },
       {
-        name: 'description',
-        content:
-          'Official parliamentary party details, manifesto, ideology, and seat allocation for the Youth Democratic Summit (YDS 2026) organised by NSS MJCET, Hyderabad.',
+        title: `${partySnapshot.find((p) => p.id === params.partyId)?.name ?? "Party Dossier"} | YDS`,
       },
-      { property: 'og:title', content: 'Parliamentary Party Dossier — YDS 2026 | NSS MJCET' },
-      {
-        property: 'og:description',
-        content: 'Official party details and manifesto for the Youth Democratic Summit 2026.',
-      },
-      { property: 'og:type', content: 'website' },
-      { property: 'og:image', content: 'https://www.ydsnssmjcet.in/yds-logo.png' },
-      { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:image', content: 'https://www.ydsnssmjcet.in/yds-logo.png' },
     ],
   }),
-  component: PartyDetailPage,
+  component: Dossier,
 });
 
-const CLASSIFICATION_COLOURS: Record<string, string> = {
-  'I.N.D.I.A': '#138808',
-  'INC': '#138808', // legacy fallback
-  'NDA': '#FF9933',
-  'FEDERAL BLOCK': '#000080',
-  'INDEPENDENT': '#6b7280',
-};
-
-function PartyDetailPage() {
+function Dossier() {
   const { partyId } = Route.useParams();
-  const navigate = useNavigate();
-
-  function handleBackToYds() {
-    const saved = sessionStorage.getItem('yds-scroll');
-    navigate({ to: '/' }).then(() => {
-      if (saved) {
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: parseInt(saved, 10), behavior: 'instant' });
-        });
-      }
-    });
-  }
-
-  const partyQuery = useQuery({
-    queryKey: ['party', partyId],
+  const archived = partySnapshot.find((party) => party.id === partyId);
+  const { data, isPending, isError } = useQuery({
+    queryKey: ["party", partyId],
     queryFn: () => getPartyById({ data: { id: partyId } }),
-    staleTime: 120_000,
+    enabled: !import.meta.env.DEV,
+    retry: false,
+    staleTime: 60_000,
   });
 
-  const party = partyQuery.data;
-
-  if (partyQuery.isLoading) {
-    return (
-      <div className="party-detail-page">
-        <header className="register-page-header">
-          <div className="section-inner">
-            <button onClick={handleBackToYds} className="back-to-yds-btn">
-              <ArrowLeft size={16} />
-              <span>BACK TO YDS</span>
-            </button>
-            <Link to="/" className="wordmark">
-              <img className="brand-logo" src={logo} alt="NSS MJCET Logo" width={38} height={38} />
-              <span className="wordmark-title hidden sm:inline-block">YDS 2026<br />BY NSS MJCET</span>
-            </Link>
-          </div>
-        </header>
-        <main className="section-inner" style={{ padding: '80px 0', textAlign: 'center' }}>
-          <p style={{ color: 'var(--gold)', fontSize: 12, letterSpacing: '0.15em', fontWeight: 700 }}>LOADING PARTY DATA…</p>
-        </main>
-      </div>
-    );
-  }
+  const party = data !== undefined ? data : archived;
 
   if (!party) {
+    const loading = !import.meta.env.DEV && isPending;
     return (
-      <div className="party-detail-page">
-        <header className="register-page-header">
-          <div className="section-inner">
-            <button onClick={handleBackToYds} className="back-to-yds-btn">
-              <ArrowLeft size={16} />
-              <span>BACK TO YDS</span>
-            </button>
-          </div>
-        </header>
-        <main className="section-inner" style={{ padding: '80px 0', textAlign: 'center' }}>
-          <p>Party not found.</p>
-          <Link to="/" className="text-link" style={{ marginTop: 24, display: 'inline-block' }}>← Return to Homepage</Link>
-        </main>
-      </div>
+      <ReviewShell>
+        <PageIntro
+          label="Party Dossier"
+          title={loading ? "Opening the dossier" : "Dossier unavailable"}
+          description={
+            loading
+              ? "Loading party information from chamber archives."
+              : isError
+                ? "The party register is currently unavailable."
+                : "This party is missing from the published register."
+          }
+        >
+          <Link to="/parties" className="summit-button dossier-back">
+            <ArrowLeft size={16} /> Back to the parties
+          </Link>
+        </PageIntro>
+      </ReviewShell>
     );
   }
 
-  const displayClassification = party.classification === 'INC' ? 'I.N.D.I.A' : party.classification;
-  const classificationColor = displayClassification ? (CLASSIFICATION_COLOURS[displayClassification] ?? '#6b7280') : '#6b7280';
+  const priorities = party.ideology
+    ?.split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  const logoSrc = party.logoId
+    ? `/published-material/${party.logoId}.webp`
+    : null;
 
   return (
-    <div className="party-detail-page">
-      {/* Header */}
-      <header className="register-page-header">
-        <div className="section-inner">
-          <button onClick={handleBackToYds} className="back-to-yds-btn" aria-label="Return to YDS Homepage">
-            <ArrowLeft size={16} />
-            <span>BACK TO YDS</span>
-          </button>
-          <Link to="/" className="wordmark">
-            <img className="brand-logo" src={logo} alt="NSS MJCET Logo" width={38} height={38} />
-            <span className="wordmark-title hidden sm:inline-block">YDS 2026<br />BY NSS MJCET</span>
-          </Link>
-        </div>
-      </header>
-
-      <main>
-        {/* Hero */}
-        <section className="party-detail-hero">
-          <div className="section-inner">
-            <div className="section-topline">
-              <span>PARLIAMENTARY PARTY · YDS 2026</span>
-              <span>FICTION · SIMULATION</span>
-            </div>
-            <div className="party-detail-hero-layout">
-              {/* Logo */}
-              <div className="party-detail-logo-wrap">
-                {party.logoId ? (
-                  <img
-                    src={`/api/images/${party.logoId}`}
-                    alt={`${party.name} logo`}
-                    className="party-detail-logo-img"
-                  />
-                ) : (
-                  <div className="party-detail-logo-placeholder">
-                    {party.abbreviation ?? party.name.slice(0, 2).toUpperCase()}
-                  </div>
-                )}
-              </div>
-
-              {/* Info */}
-              <div className="party-detail-hero-info">
-                {displayClassification && (
-                  <span
-                    className="party-classification-badge"
-                    style={{ background: classificationColor + '22', color: classificationColor, borderColor: classificationColor + '55' }}
-                  >
-                    <Flag size={11} />
-                    {displayClassification}
-                  </span>
-                )}
-                <span className="eyebrow" style={{ marginTop: 12 }}>PARLIAMENTARY PARTY</span>
-                <h1 className="party-detail-name">{party.name}</h1>
-                {party.abbreviation && (
-                  <p className="party-detail-abbr">{party.abbreviation}</p>
-                )}
-                <div className="party-detail-meta">
-                  {party.formationDate && (
-                    <span className="party-detail-meta-item">
-                      <Calendar size={14} />
-                      Formed: {party.formationDate}
-                    </span>
-                  )}
-                  {party.ideology && (
-                    <span className="party-detail-meta-item">
-                      <Shield size={14} />
-                      {party.ideology}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
+    <ReviewShell name="dossier-page-wrap">
+      {/* Dossier Header & Identity Cover */}
+      <section className="dossier-cover">
+        <div className="summit-width">
+          <div className="dossier-back-row">
+            <Link to="/parties" className="dossier-back">
+              <ArrowLeft size={16} /> Return to Parliamentary Chamber
+            </Link>
           </div>
-        </section>
 
-        {/* Body */}
-        <section className="party-detail-body">
-          <div className="section-inner">
-            <div className="party-detail-body-grid">
-              {/* Description */}
-              {party.historyDescription && (
-                <div className="party-detail-card">
-                  <span className="eyebrow">ABOUT THE PARTY</span>
-                  <p className="party-detail-text">
-                    {party.historyDescription
-                      .replace(/\bINC\b/g, 'I.N.D.I.A')
-                      .replace(/\bI\.N\.C\b/g, 'I.N.D.I.A')
-                      .replace(/\r?\n/g, ' ')
-                      .replace(/\s{2,}/g, ' ')
-                      .trim()}
-                  </p>
+          <div className="dossier-cover-grid">
+            <div className="dossier-emblem-wrap">
+              {logoSrc ? (
+                <img src={logoSrc} alt={`${party.name} emblem`} width={120} height={120} />
+              ) : (
+                <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#e3c28a" }}>
+                  {party.abbreviation || "YDS"}
                 </div>
               )}
+            </div>
 
-              {/* Assignment */}
-              <div className="party-detail-card party-detail-team-card">
-                <span className="eyebrow">PARLIAMENTARY TEAM</span>
-                {party.resultsReleased && party.assignedTeam ? (
-                  <div className="party-detail-team">
-                    <Users size={18} className="text-gold" />
-                    <div>
-                      <p className="party-detail-team-name">{party.assignedTeam.teamName}</p>
-                      <p className="party-detail-team-meta">{party.assignedTeam.leaderName}</p>
-                      <p className="party-detail-team-meta">{party.assignedTeam.collegeName}</p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="party-detail-pending">
-                    <div className="party-detail-pending-icon">
-                      <Shield size={28} strokeWidth={1.2} />
-                    </div>
-                    <p className="party-detail-pending-title">
-                      {party.resultsReleased ? 'No Team Assigned' : 'Pending Allocation'}
-                    </p>
-                    <p className="party-detail-pending-sub">
-                      {party.resultsReleased
-                        ? 'No team has been assigned to this party yet.'
-                        : 'Team allocation will be revealed when results are officially released.'}
-                    </p>
-                  </div>
+            <div className="dossier-title-col">
+              <div className="dossier-tags-row">
+                <span className="dossier-bloc-badge">
+                  {party.classification || "PARLIAMENTARY BLOC"}
+                </span>
+                {archived?.region && (
+                  <span className="dossier-region-badge">{archived.region}</span>
                 )}
+              </div>
+
+              <h1 className="dossier-heading">{partyLabel(party)}</h1>
+
+              <div className="dossier-meta-subtitle">
+                <span>Party Abbreviation: <strong>{party.abbreviation}</strong></span>
+                <span>·</span>
+                <span>Chamber Status: <strong>Accredited</strong></span>
               </div>
             </div>
           </div>
-        </section>
-      </main>
-
-      {/* Footer */}
-      <footer className="site-footer">
-        <div className="section-inner">
-          <button
-            onClick={handleBackToYds}
-            className="footer-title footer-brand"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'inherit', display: 'inline-flex', alignItems: 'center', gap: 12 }}
-          >
-            <img className="brand-logo" src={logo} alt="NSS MJCET logo" width={40} height={40} />
-            YOUTH DEMOCRATIC SUMMIT 2026 · NSS MJCET
-          </button>
-          <div className="footer-right">
-            <a
-              href={YDS_CONFIG.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-instagram"
-              aria-label="YDS NSS MJCET Instagram"
-              title="Follow YDS on Instagram"
-            >
-              <Instagram size={21} />
-            </a>
-            <button
-              onClick={handleBackToYds}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0, color: 'var(--gold)', fontSize: '0.75rem', letterSpacing: '0.05em' }}
-            >
-              ← RETURN TO HOMEPAGE
-            </button>
-          </div>
-          <span>ENTER THE PARLIAMENT. FIND YOUR VOICE.</span>
         </div>
-      </footer>
-    </div>
+      </section>
+
+      {/* Main Dossier Content Body */}
+      <div className="summit-width dossier-body-grid">
+        {/* Main Column: History & Charter */}
+        <section className="dossier-main-card">
+          <div className="dossier-card-header">
+            <span className="summit-label">HISTORICAL CHARTER & BACKGROUND</span>
+            <h2>Party History</h2>
+            {party.formationDate && !/^0+$/.test(party.formationDate) && (
+              <span className="dossier-founded-pill">Formed {party.formationDate}</span>
+            )}
+          </div>
+
+          <p className="dossier-history-prose">
+            {party.historyDescription || "A complete party charter has yet to be gazetted by the party leadership."}
+          </p>
+
+          {archived && (
+            <div>
+              <a
+                className="dossier-external-link"
+                href={`https://www.ydsnssmjcet.in/parties/${party.id}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Inspect official published profile on YDS <ArrowUpRight size={15} />
+              </a>
+            </div>
+          )}
+        </section>
+
+        {/* Sidebar: Platform Priorities & Delegation Allocation */}
+        <aside className="dossier-sidebar">
+          {/* Priorities Card */}
+          <div className="dossier-side-card">
+            <span className="summit-label">PARTY PLATFORM</span>
+            <h3>Priorities & Focus</h3>
+            {priorities?.length ? (
+              <ul className="dossier-priorities-list">
+                {priorities.map((item) => (
+                  <li key={item} className="dossier-priority-item">
+                    <span className="dossier-priority-dot" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p style={{ color: "#8b99a7", fontSize: "0.9rem" }}>
+                Priorities have yet to be published.
+              </p>
+            )}
+          </div>
+
+          {/* Allocation Card */}
+          <div className="dossier-side-card">
+            <span className="summit-label">SUMMIT ALLOCATION</span>
+            <h3>Assigned Delegation</h3>
+            <p className="dossier-allocation-status">
+              {data?.resultsReleased && data.assignedTeamName
+                ? data.assignedTeamName
+                : "No collegiate delegation has been officially allocated to this party yet."}
+            </p>
+            <Link to="/results" className="dossier-allocation-btn">
+              View official allotments on Results page →
+            </Link>
+          </div>
+        </aside>
+      </div>
+    </ReviewShell>
   );
 }

@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { MongoServerError, ObjectId } from 'mongodb';
+import type { RegistrationRequest } from '@/config/registration';
 import { getMongoDb } from './mongo-client';
 import { uploadImageToGridFS } from './gridfs';
 import { requireAdminByToken } from './auth';
@@ -89,6 +92,9 @@ export async function fetchPublicData(bypassCache = false) {
       name: d['name'] as string,
       githubUrl: (d['githubUrl'] as string) || null,
       linkedinUrl: (d['linkedinUrl'] as string) || null,
+      role: (d['role'] as string) || null,
+      contribution: (d['contribution'] as string) || null,
+      photoId: (d['photoId'] as string) || null,
       displayOrder: (d['displayOrder'] as number) ?? 99,
     })),
   };
@@ -98,7 +104,6 @@ export async function fetchPublicData(bypassCache = false) {
 }
 
 export async function fetchPartyById(id: string) {
-  const { ObjectId } = await import('mongodb');
   const db = await getMongoDb();
   let party;
   try {
@@ -140,58 +145,20 @@ export async function fetchPartyById(id: string) {
 }
 
 
-export async function submitRegistration(data: {
-  temporaryTeamName: string;
-  applicationEmail: string;
-  teamLeader: {
-    fullName: string;
-    email: string;
-    contactNumber: string;
-    collegeName: string;
-    yearOfStudy: string;
-    yearOfStudyOther?: string;
-    courseBranch?: string;
-  };
-  members: Array<{
-    fullName: string;
-    contactNumber: string;
-    email?: string;
-    college?: string;
-    yearOfStudy?: string;
-    courseBranch?: string;
-  }>;
-  experience: {
-    hasNssMjcetMun: boolean;
-    munEventDetails?: string;
-    strongestAreas: string[];
-    otherExperience?: string;
-  };
-  politicalAgenda: string;
-  recommendation: {
-    hasRecommendation: boolean;
-    recommenderName?: string;
-  };
-  declarations: {
-    teamDeclaration: boolean;
-    teamLeaderConfirmation: boolean;
-  };
-}) {
-  // ── Server-side registration gate (dynamic, admin-controlled) ────────────
+export async function submitRegistration(data: RegistrationRequest) {
   await enforceRegistrationOpen();
-
-  // Legacy deadline guard (kept for backward compatibility; will not fire if
-  // enforceRegistrationOpen already rejected the request above)
-  if (new Date() > new Date(YDS_CONFIG.registrationDeadlineDate)) {
-    throw new Error('DEADLINE_PASSED: The registration deadline for YDS 2026 has passed (11th October 2026). Submissions are now closed.');
-  }
 
   const db = await getMongoDb();
 
-  const cleanLeaderEmail = data.teamLeader.email.trim();
+  const cleanLeaderEmail = data.teamLeader.email.trim().toLowerCase();
+  const applicationObjectId = new ObjectId(createHash('sha256').update(cleanLeaderEmail).digest('hex').slice(0, 24));
   const duplicate = await db.collection('applications').findOne({
     'teamLeader.email': { $regex: new RegExp(`^${cleanLeaderEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') },
   });
   if (duplicate) {
+    if (data.requestId && duplicate['requestId'] === data.requestId) {
+      return { success: true, applicationId: String(duplicate['applicationId']) };
+    }
     throw new Error('DUPLICATE: An application with this team leader email already exists');
   }
 
@@ -206,6 +173,8 @@ export async function submitRegistration(data: {
   const now = new Date().toISOString();
 
   const doc = {
+    _id: applicationObjectId,
+    requestId: data.requestId,
     applicationId,
     temporaryTeamName: data.temporaryTeamName.trim(),
     applicationEmail: data.applicationEmail.trim().toLowerCase(),
@@ -254,7 +223,17 @@ export async function submitRegistration(data: {
     ],
   };
 
-  await db.collection('applications').insertOne(doc);
+  try {
+    await db.collection('applications').insertOne(doc);
+  } catch (error) {
+    if (!(error instanceof MongoServerError) || error.code !== 11000) throw error;
+    const saved = await db.collection('applications').findOne({ _id: applicationObjectId });
+    if (!saved) throw error;
+    if (data.requestId && saved['requestId'] === data.requestId) {
+      return { success: true, applicationId: String(saved['applicationId']) };
+    }
+    throw new Error('DUPLICATE: An application with this team leader email already exists.');
+  }
   return { success: true, applicationId };
 }
 

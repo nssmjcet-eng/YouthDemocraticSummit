@@ -1,3 +1,4 @@
+import { registrationSchema } from '@/config/registration';
 import { createServerFn } from '@tanstack/react-start';
 
 export const getPublicData = createServerFn({ method: 'GET' }).handler(async () => {
@@ -6,42 +7,7 @@ export const getPublicData = createServerFn({ method: 'GET' }).handler(async () 
 });
 
 export const submitTeamApplication = createServerFn({ method: 'POST' })
-  .validator((data: {
-    temporaryTeamName: string;
-    applicationEmail: string;
-    teamLeader: {
-      fullName: string;
-      email: string;
-      contactNumber: string;
-      collegeName: string;
-      yearOfStudy: string;
-      yearOfStudyOther?: string;
-      courseBranch?: string;
-    };
-    members: Array<{
-      fullName: string;
-      contactNumber: string;
-      email?: string;
-      college?: string;
-      yearOfStudy?: string;
-      courseBranch?: string;
-    }>;
-    experience: {
-      hasNssMjcetMun: boolean;
-      munEventDetails?: string;
-      strongestAreas: string[];
-      otherExperience?: string;
-    };
-    politicalAgenda: string;
-    recommendation: {
-      hasRecommendation: boolean;
-      recommenderName?: string;
-    };
-    declarations: {
-      teamDeclaration: boolean;
-      teamLeaderConfirmation: boolean;
-    };
-  }) => data)
+  .validator(registrationSchema)
   .handler(async ({ data }) => {
     const { submitRegistration } = await import('@/services/public');
     return submitRegistration(data);
