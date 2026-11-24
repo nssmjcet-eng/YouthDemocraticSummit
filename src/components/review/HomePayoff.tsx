@@ -149,7 +149,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
 
           <div className="bento-cta-row">
             <Link to="/register" className="summit-button summit-button-gold bento-primary-cta">
-              Check Delegate Accreditation Status <ArrowRight size={16} />
+              Register Your 5-Member Team Now <ArrowRight size={16} />
             </Link>
           </div>
         </div>

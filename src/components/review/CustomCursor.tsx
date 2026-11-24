@@ -43,7 +43,7 @@ export function CustomCursor() {
       );
 
       const isInteractive = Boolean(
-        target.closest("a, button, [role='button'], .party-placard, .developer-badge, .summit-button, .chamber-party")
+        target.closest("a, button, [role='button'], .party-placard, .developer-badge, .summit-button, .chamber-party, .kinetic-word, .bento-card, .dev-spotlight-card, .organiser-portrait-card")
       );
 
       setHidden(isInput);

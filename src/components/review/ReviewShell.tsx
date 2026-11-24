@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useEvent } from "./event-data";
 import { DatanyxParticleFooter } from "./DatanyxParticleFooter";
 import { CustomCursor } from "./CustomCursor";
+import { CursorZoom } from "./CursorZoom";
 import { YDS_CONFIG } from "@/config/yds";
 import "./review.css";
 import "./motion.css";
@@ -224,7 +225,7 @@ export function ReviewShell({ children, name = "" }: { children: ReactNode; name
       </a>
       <SummitHeader />
       <main id="site-main" tabIndex={-1}>
-        {children}
+        <CursorZoom>{children}</CursorZoom>
       </main>
       <SummitFooter />
     </div>

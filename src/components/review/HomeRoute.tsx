@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HomePayoff } from "./HomePayoff";
 import { SummitFooter, SummitHeader } from "./ReviewShell";
 import { CustomCursor } from "./CustomCursor";
+import { CursorZoom } from "./CursorZoom";
 
 const legacyRoutes = {
   parties: "/parties",
@@ -84,7 +85,9 @@ export function HomeRoute({ entrance }: { entrance: ReactNode }) {
       )}
       <SummitHeader />
       <main id="site-main">
-        <HomePayoff isSkipped={skipped} />
+        <CursorZoom>
+          <HomePayoff isSkipped={skipped} />
+        </CursorZoom>
       </main>
       <SummitFooter />
     </div>
