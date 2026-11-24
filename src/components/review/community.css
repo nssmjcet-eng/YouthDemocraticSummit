@@ -574,3 +574,204 @@
     transform: none;
   }
 }
+
+
+/* ================================================================ */
+/* NSS ABOUT SECTION + COMPACT ORGANISER GRID                       */
+/* ================================================================ */
+
+.nss-about-section {
+  background: #060e18;
+  border-bottom: 1px solid #1e3040;
+  padding: clamp(3.5rem, 8vw, 7rem) 0;
+}
+
+.nss-about-inner {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.nss-about-emblem {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.5rem;
+}
+
+.nss-emblem-img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(227, 194, 138, 0.3));
+}
+
+.nss-about-title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  color: #f0ece2;
+  margin: 0.6rem 0 1.25rem;
+  line-height: 1.1;
+}
+
+.nss-about-desc {
+  font-size: 1rem;
+  line-height: 1.72;
+  color: #8b99a7;
+  max-width: 68ch;
+  margin: 0 0 0.75rem;
+}
+
+.nss-about-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: #e3c28a;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Section headers inside the page */
+.organiser-section-header {
+  margin-bottom: 2.5rem;
+  border-top: 1px solid #1e3040;
+  padding-top: 1.25rem;
+}
+
+.organiser-section-header h2 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  color: #f0ece2;
+  margin: 0.4rem 0 0.5rem;
+}
+
+.organiser-section-desc {
+  font-size: 0.95rem;
+  color: #8b99a7;
+  margin: 0;
+}
+
+/* Compact photo+name grid */
+.organiser-photo-grid {
+  display: grid;
+  gap: 2rem 1.5rem;
+}
+
+.organisers-primary {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+}
+
+.organisers-secondary {
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+}
+
+.organiser-compact-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+.organiser-compact-photo-wrap {
+  flex-shrink: 0;
+}
+
+.organiser-compact-photo {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 2px solid rgba(175, 137, 80, 0.4);
+  display: block;
+}
+
+.organisers-secondary .organiser-compact-photo {
+  width: 108px;
+  height: 108px;
+}
+
+/* Initials avatar for missing photos */
+.organiser-initials-avatar {
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1b3045, #0a1a28);
+  border: 2px solid rgba(175, 137, 80, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  color: #e3c28a;
+  letter-spacing: 0.05em;
+}
+
+.organiser-compact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.organiser-compact-name {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #f0ece2;
+  line-height: 1.3;
+}
+
+.organisers-secondary .organiser-compact-name {
+  font-size: 0.82rem;
+}
+
+.organiser-compact-role {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #af8950;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 640px) {
+  .nss-about-inner {
+    grid-template-columns: 1fr;
+  }
+  .nss-about-emblem {
+    justify-content: flex-start;
+  }
+  .organiser-compact-photo {
+    width: 110px;
+    height: 110px;
+  }
+  .organisers-secondary .organiser-compact-photo {
+    width: 90px;
+    height: 90px;
+  }
+}
+
+
+/* Partner Roll Cards */
+.partner-roll {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin: 1.5rem 0 3rem;
+}
+
+.partner-roll article {
+  background: #0d1a24;
+  border: 1px solid rgba(175, 137, 80, 0.3);
+  border-radius: 8px;
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.partner-heading {
+  margin-top: 3rem;
+}

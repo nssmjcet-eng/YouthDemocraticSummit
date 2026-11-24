@@ -1,27 +1,70 @@
-# YDS local review and rollback
+# Youth Democratic Summit (YDS) — Local Review & Rollback Guide
 
-The original project remains at `C:\Users\sabih\Downloads\parliament-passage-main\parliament-passage-main`. Its Git status was clean at the start and was checked again after the redesign. That directory is the exact pre-redesign restore point, including its original `.env`, Git history, remotes and configuration.
+## 1. Safety & Rollback Guarantee
+- **Untouched Original Folder**: `C:\Users\sabih\Downloads\parliament-passage-main\parliament-passage-main` remains 100% untouched and clean.
+- **Exact Starting Backup**: `C:\Users\sabih\Downloads\parliament-passage-main\yds-original-backup` is an exact replica of the pre-redesign baseline.
+- **Active Review Working Copy**: `C:\Users\sabih\Downloads\parliament-passage-main\yds-redesign` (Branch: `feature/redesign-v2`).
+- **No Git Remotes**: Local repository has zero remote remotes configured; nothing will ever be pushed or deployed.
 
-The review copy is `C:\Users\sabih\Downloads\parliament-passage-main\yds-redesign`. Its independent Git repository has no remote. The `yds-baseline` tag preserves the starting application source and assets. Environment files, Git metadata, dependency installations and generated output were excluded from the source snapshot. The installed dependencies were copied locally from the original installation.
+---
 
-| Restore point | Area | Source and asset ownership |
-| --- | --- | --- |
-| `yds-baseline` | Starting application | Original source and assets in the review repository |
-| `yds-preview-isolation` | Credential-free preview | `src/integrations/firebase/client.ts`, `src/routes/auth.tsx`, `src/routes/_authenticated/` |
-| `yds-homepage` | Entrance integration, homepage and shared layout | `src/routes/index.tsx`, `src/config/event.ts`, `src/components/review/HomeRoute.tsx`, `HomePayoff.tsx`, `ReviewShell.tsx`, `event-data.ts`, `home.css`, `review.css` |
-| `yds-inner-pages` | Dossiers, directory, structure, results, organisers, developers, gallery and sponsors | Corresponding files in `src/routes/`, `src/config/party-snapshot.ts`, `src/config/published-community.ts`, `src/routeTree.gen.ts`, related directory and page CSS in `src/components/review/`, and `public/published-material/`. Also returns supported developer credit fields from `src/services/public.ts`. |
-| `yds-party-cards` | Desktop chamber and emblem selection | `src/components/review/PartyChamber.tsx`, `party-chamber.css`, the chamber integration in `src/routes/parties.index.tsx` |
-| `yds-homepage-motion` | New seat, emblem, bill and gallery motions | `src/components/review/motion.css` and its import in `ReviewShell.tsx` |
-| `yds-registration` | Team application wizard, deadline gates and save paths | `src/routes/register.tsx`, `src/components/review/TeamApplication.tsx` and `register.css`, `src/config/registration.ts`, registration handlers in `src/functions/` and `src/services/`, and replacement of the old `RegistrationForm.tsx` |
-| `yds-layout-review` | Responsive layout refinements and homepage source cleanup | `src/components/review/home.css` and `parties.css`, plus `src/routes/index.tsx` |
+## 2. Restore Points & Tags
 
-Run Git commands from the **review copy**. Use `git show --name-status <tag>` for the complete file list of a restore point. Keep later working edits in a local commit before applying a revert. If Git reports a conflict, inspect the overlapping lines, keep the parts of your later work you want, and continue the revert.
+| Tag / Restore Point | Scope | Description & Changed Files |
+| :--- | :--- | :--- |
+| `yds-baseline` | Entire Project | Exact starting application before any redesign changes were introduced. |
+| `yds-footer-cursor` | Footer & Cursor | Datanyx-inspired ash-like particle lettering wordmark `YDS ’26`, cursor-driven zoom-out/repulsion, and dual-element custom magnetic desktop cursor. (`CustomCursor.tsx`, `cursor.css`, `DatanyxParticleFooter.tsx`, `datanyx-footer.css`, `ReviewShell.tsx`) |
+| `yds-party-placards` | Party Directory | Parliamentary desk placards with 3D Y-axis flip on desktop hover / touchscreen tap, generous party emblems, and brief CTA. (`PartyDirectory.tsx`, `parties.css`) |
+| `yds-registration-v2` | Accreditation / Register | 3-step delegation enrolment wizard, live desktop YDS delegate pass with animated seat lights, mobile expandable banner, and local test preview. (`TeamApplication.tsx`, `register.css`, `routes/register.tsx`) |
+| `yds-community-passes` | Developers & Organisers | Hanging conference accreditation passes with realistic lanyards and chrome clips (`developers.tsx`), and editorial portrait cards for summit leadership (`organisers.tsx`, `organizers.tsx`, `community.css`). |
+| `yds-homepage-v2` | Homepage | "Take your seat in Parliament" chamber payoff, interactive two-house bill journey with seat lighting, preview of 3 accredited parties, and Poppins typography scale. (`HomePayoff.tsx`, `HomeRoute.tsx`, `home.css`, `__root.tsx`). |
 
-- **Party cards only** — `git revert yds-party-cards`. The searchable directory, profiles and their URLs remain available.
-- **New motion only** — `git revert yds-homepage-motion`. The original Parliament entrance retains its artwork, timing and scroll sequence.
-- **Registration only** — `git revert yds-registration`.
-- **All application changes** — use the untouched original directory or run `git revert --no-commit yds-layout-review yds-registration yds-homepage-motion yds-party-cards yds-inner-pages yds-homepage yds-preview-isolation` in the review copy, inspect the staged diff, then commit the reversal locally. `ROLLBACK.md` is a handoff document and is deliberately outside the application changes.
+---
 
-Start the preview with `npm run dev -- --host 127.0.0.1 --port 4181 --strictPort`. The test form lives at `/register?test=true` in development. It stores fictional applications under `.yds-preview.local/applications/`, an ignored directory separate from production. The production flow needs the project's usual backend configuration and an approved, open registration window with a current deadline.
+## 3. Instant Rollback Commands
 
-The party snapshot and emblems were verified against the 25 linked public dossiers. Gallery items are the original Parliament artwork. Summit event photos, developer portraits and individual developer contributions were unavailable in the supplied project and the public YDS pages.
+Run these commands from `C:\Users\sabih\Downloads\parliament-passage-main\yds-redesign`:
+
+### A. Full Rollback (Bring back the old design)
+If you say *"I don't like it"*, *"revert it"*, or *"bring back the old design"*:
+```bash
+git checkout yds-baseline -- src/
+npm run build
+```
+This instantaneously restores every single file in `src/` to the exact pre-redesign state.
+
+### B. Selective Section Rollback
+- **Revert only the Footer & Custom Cursor**:
+  ```bash
+  git checkout yds-baseline -- src/components/review/DatanyxParticleFooter.tsx src/components/review/datanyx-footer.css src/components/review/CustomCursor.tsx src/components/review/cursor.css src/components/review/ReviewShell.tsx
+  ```
+- **Revert only the Party Placards (Return to flat list)**:
+  ```bash
+  git checkout yds-baseline -- src/components/review/PartyDirectory.tsx src/components/review/parties.css
+  ```
+- **Revert only the Registration Page & Pass**:
+  ```bash
+  git checkout yds-baseline -- src/components/review/TeamApplication.tsx src/components/review/register.css src/routes/register.tsx
+  ```
+- **Revert only the Developers / Organisers Badges**:
+  ```bash
+  git checkout yds-baseline -- src/routes/developers.tsx src/routes/organisers.tsx src/routes/organizers.tsx src/components/review/community.css
+  ```
+- **Revert only the Homepage**:
+  ```bash
+  git checkout yds-baseline -- src/components/review/HomePayoff.tsx src/components/review/HomeRoute.tsx src/components/review/home.css
+  ```
+
+---
+
+## 4. Local Preview Server
+Start or verify the development server:
+```bash
+npm run dev -- --host 127.0.0.1 --port 4182 --strictPort
+```
+- **Homepage Preview**: [http://127.0.0.1:4182/](http://127.0.0.1:4182/)
+- **Registration Page (Official Status)**: [http://127.0.0.1:4182/register](http://127.0.0.1:4182/register)
+- **Registration Page (Open Test Form Preview)**: [http://127.0.0.1:4182/register?test=true](http://127.0.0.1:4182/register?test=true)
+- **Parties Directory**: [http://127.0.0.1:4182/parties](http://127.0.0.1:4182/parties)
+- **Developers Passes**: [http://127.0.0.1:4182/developers](http://127.0.0.1:4182/developers)
+- **Organising Committee**: [http://127.0.0.1:4182/organisers](http://127.0.0.1:4182/organisers)

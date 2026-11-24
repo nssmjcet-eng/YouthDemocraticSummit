@@ -2,7 +2,7 @@
 .registration-hero-banner {
   border-bottom: 1px solid var(--rule);
   padding: clamp(2rem, 5vw, 4rem) 0;
-  background: linear-gradient(180deg, #f5f0e6 0%, #ede5d4 100%);
+  background: linear-gradient(180deg, #09131d 0%, #060e18 100%);
 }
 
 .registration-container {
@@ -19,10 +19,10 @@
 
 /* Application Form Panel */
 .application-panel {
-  background: #ffffff;
+  background: #0d1a24;
   border: 1px solid rgba(175, 137, 80, 0.3);
   border-radius: 8px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   overflow: hidden;
 }
 
@@ -32,14 +32,14 @@
   align-items: center;
   gap: 1rem;
   padding: 1.25rem 1.75rem;
-  background: #faf7f0;
+  background: #09131d;
   border-bottom: 1px solid rgba(175, 137, 80, 0.2);
   flex-wrap: wrap;
 }
 
 .application-rules-summary {
   font-size: 0.82rem;
-  color: #73552d;
+  color: #e3c28a;
   margin: 0.25rem 0 0;
   font-weight: 500;
 }
@@ -85,10 +85,10 @@
 }
 
 .application-steps li[aria-current="step"] {
-  color: #0d1a24;
+  color: #f0ece2;
   font-weight: 700;
   border-bottom-color: #f59e0b;
-  background: rgba(245, 158, 11, 0.06);
+  background: rgba(245, 158, 11, 0.12);
 }
 
 .application-steps li[data-complete="true"] {
@@ -117,15 +117,15 @@
   font-family: 'Poppins', sans-serif;
   font-weight: 700;
   font-size: 1.45rem;
-  color: #111f27;
+  color: #f0ece2;
   margin: 0 0 1.25rem;
 }
 
 .application-alert {
   padding: 0.75rem 1rem;
-  background: #fef2f2;
+  background: #2a1215;
   border: 1px solid #f87171;
-  color: #991b1b;
+  color: #fca5a5;
   font-size: 0.85rem;
   border-radius: 4px;
   margin-bottom: 1.5rem;
@@ -146,19 +146,19 @@
 .application-field label {
   font-size: 0.82rem;
   font-weight: 600;
-  color: #334155;
+  color: #cbd5e1;
 }
 
 .application-field input,
 .application-field select,
 .application-field textarea {
-  border: 1.5px solid #cbd5e1;
+  border: 1.5px solid #1e3040;
   border-radius: 4px;
   padding: 0.65rem 0.85rem;
   font-size: 0.9rem;
-  color: #0f172a;
+  color: #f0ece2;
   outline: none;
-  background: #ffffff;
+  background: #09131d;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   font-family: 'DM Sans', sans-serif;
 }
@@ -167,12 +167,12 @@
 .application-field select:focus,
 .application-field textarea:focus {
   border-color: #f59e0b;
-  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.15);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
 }
 
 .application-field-error {
   font-size: 0.76rem;
-  color: #dc2626;
+  color: #f87171;
   font-weight: 600;
 }
 
@@ -185,11 +185,12 @@
   font-family: 'Poppins', sans-serif;
   font-size: 1.2rem;
   margin: 0.25rem 0 0.5rem;
+  color: #f0ece2;
 }
 
 .members-progress-banner p {
   font-size: 0.88rem;
-  color: #556270;
+  color: #8b99a7;
   margin: 0;
 }
 
@@ -200,10 +201,10 @@
 }
 
 .member-card-section {
-  border: 1px solid #e2e8f0;
+  border: 1px solid #1e3040;
   border-radius: 6px;
   padding: 1.25rem;
-  background: #fdfbf7;
+  background: #0a1622;
 }
 
 .member-card-header {
@@ -212,7 +213,7 @@
   align-items: center;
   margin-bottom: 1rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #1e3040;
 }
 
 .member-num-badge {

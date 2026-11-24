@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Mail, Users } from "lucide-react";
-import { PageIntro, ReviewShell } from "@/components/review/ReviewShell";
+import { ReviewShell } from "@/components/review/ReviewShell";
 import { usePublicRecords } from "@/components/review/event-data";
 import { organiserSnapshot } from "@/config/published-community";
+import { NSS_CONFIG } from "@/config/nss";
 import "@/components/review/community.css";
 
 export const Route = createFileRoute("/organisers")({
@@ -14,143 +14,138 @@ type Organiser = {
   id: string;
   name: string;
   designation: string;
-  department?: string;
-  description?: string;
   photoId: string | null;
-  linkedinUrl: string | null;
 };
+
+function InitialsAvatar({ name, size = 80 }: { name: string; size?: number }) {
+  const initials = name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase()
+    .slice(0, 2);
+  return (
+    <div
+      className="organiser-initials-avatar"
+      style={{ width: size, height: size, fontSize: size * 0.33 }}
+      aria-label={name}
+    >
+      {initials}
+    </div>
+  );
+}
+
+function PersonCard({ person }: { person: Organiser }) {
+  const isSnapshot = person.photoId === organiserSnapshot.photoId;
+  const photoSrc = person.photoId
+    ? isSnapshot
+      ? `/published-material/${person.photoId}.webp`
+      : `/api/images/${person.photoId}`
+    : null;
+
+  return (
+    <div className="organiser-compact-card">
+      <div className="organiser-compact-photo-wrap">
+        {photoSrc ? (
+          <img
+            src={photoSrc}
+            alt={person.name}
+            width={140}
+            height={140}
+            className="organiser-compact-photo"
+          />
+        ) : (
+          <InitialsAvatar name={person.name} size={140} />
+        )}
+      </div>
+      <div className="organiser-compact-info">
+        <strong className="organiser-compact-name">{person.name}</strong>
+        <span className="organiser-compact-role">{person.designation}</span>
+      </div>
+    </div>
+  );
+}
 
 export function Organisers() {
   const { data } = usePublicRecords();
-  const rawOrganisers = data ? [...data.organisers, ...data.coOrganisers] : [organiserSnapshot];
 
-  // Grouped editorial leadership committee
-  const leadership: Organiser[] = [
-    {
-      id: rawOrganisers[0]?.id || "ayan",
-      name: rawOrganisers[0]?.name || "Ayan Hyder",
-      designation: rawOrganisers[0]?.designation || "President, NSS MJCET",
-      department: "Summit Leadership & General Oversight",
-      description:
-        "Directs the Youth Democratic Summit and heads the National Service Scheme student unit at MJCET, stewarding institutional collaborations and parliamentary simulation standards.",
-      photoId: rawOrganisers[0]?.photoId || organiserSnapshot.photoId,
-      linkedinUrl: rawOrganisers[0]?.linkedinUrl || null,
-    },
-  ];
+  // Build organiser lists — from live data or single snapshot placeholder
+  const organisers: Organiser[] = data?.organisers?.length
+    ? data.organisers
+    : [{ ...organiserSnapshot, id: "ayan" }];
 
-  const committees = [
-    {
-      title: "Parliamentary Secretariat",
-      role: "Legislative Research & Procedure",
-      description:
-        "Drafts mock national legislation, oversees parliamentary rules of procedure, and moderates floor debates across Lok Sabha and Rajya Sabha chambers.",
-    },
-    {
-      title: "Delegate Affairs & Accreditation",
-      role: "Admissions & Allotment",
-      description:
-        "Manages multi-round team selection, institution verifications, party allocations, and delegate credential distribution.",
-    },
-    {
-      title: "Logistics & Chamber Operations",
-      role: "Venue & Infrastructure",
-      description:
-        "Coordinates chamber seating, voting systems, audio-visual broadcasting, and summit floor protocol at Muffakham Jah College campus.",
-    },
-  ];
+  const coOrganisers: Organiser[] = data?.coOrganisers?.length
+    ? data.coOrganisers
+    : Array.from({ length: 13 }, (_, i) => ({
+        id: `co-placeholder-${i}`,
+        name: "Co-Organiser",
+        designation: "NSS MJCET",
+        photoId: null,
+      }));
 
   return (
     <ReviewShell name="organisers-page">
-      <PageIntro
-        label="NSS MJCET"
-        title={
-          <>
-            The organising <em>committee.</em>
-          </>
-        }
-        description="The student leadership and committees of the National Service Scheme at Muffakham Jah College of Engineering and Technology."
-      />
-
-      <section className="summit-width summit-content" aria-label="Organising Committee">
-        <div className="editorial-section-header">
-          <span className="summit-label">01 // LEADERSHIP</span>
-          <h2>Summit Directorate</h2>
-        </div>
-
-        <div className="editorial-cards-grid">
-          {leadership.map((person) => (
-            <div key={person.id} className="editorial-portrait-card">
-              <div className="editorial-card-media">
-                {person.photoId ? (
-                  <img
-                    width={360}
-                    height={420}
-                    alt={person.name}
-                    src={
-                      person.photoId === organiserSnapshot.photoId
-                        ? `/published-material/${person.photoId}.webp`
-                        : `/api/images/${person.photoId}`
-                    }
-                    className="editorial-photo"
-                  />
-                ) : (
-                  <div className="editorial-photo-fallback">
-                    <Users size={48} aria-hidden="true" />
-                  </div>
-                )}
-                <div className="editorial-badge-pill">{person.designation}</div>
-              </div>
-
-              <div className="editorial-card-info">
-                <span className="editorial-dept-tag">{person.department}</span>
-                <h3 className="editorial-name">{person.name}</h3>
-                <p className="editorial-bio">{person.description}</p>
-                {person.linkedinUrl && (
-                  <a
-                    className="summit-text-link editorial-social"
-                    href={person.linkedinUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Connect on LinkedIn <ArrowUpRight size={14} />
-                  </a>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Committee Divisions */}
-        <div className="editorial-section-header" style={{ marginTop: "4rem" }}>
-          <span className="summit-label">02 // COMMITTEES</span>
-          <h2>Organising Divisions</h2>
-        </div>
-
-        <div className="committee-divisions-grid">
-          {committees.map((comm) => (
-            <div key={comm.title} className="committee-division-card">
-              <span className="division-badge">{comm.role}</span>
-              <h3 className="division-title">{comm.title}</h3>
-              <p className="division-desc">{comm.description}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Inquiries Callout */}
-        <div className="summit-empty committee-contact-box" style={{ marginTop: "3.5rem" }}>
-          <div className="contact-box-left">
-            <span className="summit-label">DIRECT ENQUIRIES</span>
-            <h3>Delegate & Institutional Coordination</h3>
-            <p>
-              For queries concerning delegation invitations, collegiate approvals, or summit procedure,
-              reach out directly to the NSS MJCET Secretariat.
-            </p>
+      {/* NSS MJCET Introduction */}
+      <section className="nss-about-section">
+        <div className="summit-width nss-about-inner">
+          <div className="nss-about-emblem">
+            <img
+              src="/nss-logo.png"
+              alt="NSS Logo"
+              width={96}
+              height={96}
+              className="nss-emblem-img"
+              onError={(e) => {
+                (e.target as HTMLImageElement).style.display = "none";
+              }}
+            />
           </div>
-          <div className="contact-box-right">
-            <a className="summit-button summit-button-gold" href="mailto:nssmjcet@mjcollege.ac.in">
-              <Mail size={16} style={{ marginRight: "0.5rem" }} /> Email the Secretariat
+          <div className="nss-about-text">
+            <span className="summit-label">Presenting Institution</span>
+            <h1 className="nss-about-title">{NSS_CONFIG.title}</h1>
+            <p className="nss-about-desc">{NSS_CONFIG.description[0]}</p>
+            {NSS_CONFIG.description[1] && (
+              <p className="nss-about-desc">{NSS_CONFIG.description[1]}</p>
+            )}
+            <a
+              href={NSS_CONFIG.websiteUrl}
+              className="summit-text-link nss-about-link"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Visit NSS MJCET Official Portal ↗
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* Organisers Grid */}
+      <section className="summit-content summit-width">
+        <div className="organiser-section-header">
+          <span className="summit-label">01 // Organisers</span>
+          <h2>Summit Directorate</h2>
+          <p className="organiser-section-desc">
+            The student leaders steering the Youth Democratic Summit.
+          </p>
+        </div>
+        <div className="organiser-photo-grid organisers-primary">
+          {organisers.map((person) => (
+            <PersonCard key={person.id} person={person} />
+          ))}
+        </div>
+
+        {/* Co-Organisers Grid */}
+        <div className="organiser-section-header" style={{ marginTop: "4rem" }}>
+          <span className="summit-label">02 // Co-Organisers</span>
+          <h2>Organising Committee</h2>
+          <p className="organiser-section-desc">
+            The dedicated committee members powering every aspect of the summit.
+          </p>
+        </div>
+        <div className="organiser-photo-grid organisers-secondary">
+          {coOrganisers.map((person) => (
+            <PersonCard key={person.id} person={person} />
+          ))}
         </div>
       </section>
     </ReviewShell>

@@ -2,7 +2,7 @@
   z-index: 20;
   position: sticky;
   top: 72px;
-  background: #dfd4c1;
+  background: #09131d;
   border-bottom: 1px solid var(--rule);
 }
 .order-index .summit-width {
@@ -92,14 +92,14 @@
   background: #e3c28a13;
 }
 .bill-paper {
-  background: #e8deca;
+  background: #0f1f2e;
   color: var(--ink);
   padding: clamp(1.2rem, 4vw, 2.6rem);
   border-left: 5px solid var(--brass);
   min-height: 13rem;
 }
 .bill-paper .summit-label {
-  color: #76542e;
+  color: #e3c28a;
 }
 .bill-paper h3,
 .order-paper h3 {
@@ -130,7 +130,7 @@
 }
 .order-margin {
   padding: 1.4rem clamp(0.7rem, 3vw, 2rem);
-  background: #e7dcc7;
+  background: #091420;
   border-left: 3px solid var(--brass);
 }
 .order-margin p {
@@ -138,12 +138,12 @@
 }
 .order-proceedings {
   padding: clamp(1rem, 3vw, 2rem);
-  background: #faf6ed;
+  background: #0d1a24;
 }
 .order-meta {
   font-weight: 700;
   margin-bottom: 1.25rem;
-  color: #685134;
+  color: #e3c28a;
 }
 .order-proceedings ol,
 .order-detail ol {

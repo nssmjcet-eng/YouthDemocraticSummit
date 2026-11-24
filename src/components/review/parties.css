@@ -20,10 +20,10 @@
   align-items: center;
   gap: 0.75rem;
   border: 1.5px solid rgba(175, 137, 80, 0.4);
-  background: #ffffff;
+  background: #0d1a24;
   padding: 0.3rem 0.9rem;
   border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
   min-width: 280px;
 }
 
@@ -33,7 +33,7 @@
   width: 100%;
   min-height: 40px;
   font-size: 0.92rem;
-  color: var(--ink, #111f27);
+  color: #f0ece2;
   outline: none;
 }
 
@@ -100,9 +100,9 @@
 
 /* Front Face: Desk Placard Appearance */
 .placard-front {
-  background: linear-gradient(175deg, #fdfbf7 0%, #f4eee2 100%);
+  background: linear-gradient(175deg, #0e1c28 0%, #08121a 100%);
   border: 1px solid rgba(175, 137, 80, 0.35);
-  box-shadow: 0 10px 25px -5px rgba(25, 20, 15, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.2);
   padding: 1.25rem 1.5rem 1.5rem;
   justify-content: space-between;
 }
@@ -172,7 +172,7 @@
   font-weight: 700;
   font-size: 1.15rem;
   line-height: 1.25;
-  color: #111f27;
+  color: #f0ece2;
   margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 2;

@@ -1,11 +1,11 @@
 .summit-shell,
 .summit-home {
-  --paper: #f2eee5;
-  --ink: #111f27;
+  --paper: #0d1a24;
+  --ink: #f0ece2;
   --brass: #af8950;
   --bright-brass: #e3c28a;
-  --rule: #c9beaa;
-  --secondary-ink: #4d5658;
+  --rule: #1e3040;
+  --secondary-ink: #8b99a7;
   color: var(--ink);
   background: var(--paper);
 }
@@ -105,9 +105,9 @@
   cursor: pointer;
 }
 .summit-button:is(:hover, :focus-visible) {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background: var(--bright-brass);
+  border-color: var(--bright-brass);
+  color: #0d1a24;
 }
 .summit-button-gold {
   background: var(--bright-brass);
@@ -166,7 +166,7 @@
 .summit-intro {
   border-bottom: 1px solid var(--rule);
   padding: clamp(3rem, 8vw, 7rem) 0 clamp(2.6rem, 6vw, 5rem);
-  background: #eae3d5;
+  background: #0a1520;
 }
 .summit-intro .summit-width {
   border-top: 1px solid var(--rule);
@@ -196,7 +196,7 @@
 .summit-empty {
   padding: 1.4rem;
   border: 1px solid var(--rule);
-  background: #eae4d7;
+  background: #0f1f2e;
 }
 .summit-text-link {
   text-decoration: underline;

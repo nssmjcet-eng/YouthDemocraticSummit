@@ -1,11 +1,10 @@
-import { Link } from "@tanstack/react-router";
-import { ArrowRight, ArrowUpRight, CheckCircle2, ChevronRight, FileText, Landmark, Scale, Shield, Users } from "lucide-react";
+﻿import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, CheckCircle2, Landmark, Scale } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import chamber from "@/assets/parliament-chamber.jpg";
 import { NSS_CONFIG } from "@/config/nss";
 import { YDS_CONFIG } from "@/config/yds";
 import { partySnapshot } from "@/config/party-snapshot";
-import { organiserSnapshot } from "@/config/published-community";
 import { useEvent } from "./event-data";
 import "./home.css";
 
@@ -55,14 +54,14 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
         <img src={chamber} alt="" width={1920} height={1088} className="chamber-bg-image" />
         <div className="summit-payoff-inner summit-width">
           <div className="summit-payoff-copy">
-            <span className="summit-label">Youth Democratic Summit · NSS MJCET</span>
+            <span className="summit-label">Youth Democratic Summit Â· NSS MJCET</span>
             <PayoffTitle id="chamber-title" tabIndex={-1} className="chamber-main-headline">
               Take your seat
               <br />
               <em>in Parliament.</em>
             </PayoffTitle>
             <p className="chamber-mission-statement">
-              Five delegates represent one party across two Houses—take a position, build an
+              Five delegates represent one party across two Housesâ€”take a position, build an
               alliance, and steer a national bill from debate to passage.
             </p>
             <div className="summit-action-row">
@@ -79,8 +78,8 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                 {event.open
                   ? "Applications open"
                   : event.postponed
-                    ? "Summit postponed · Registration closed"
-                    : "Official registration closed · Preview open"}
+                    ? "Summit postponed Â· Registration closed"
+                    : "Official registration closed Â· Preview open"}
               </Link>
             </div>
           </div>
@@ -143,7 +142,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
               </div>
               <div>
                 <dt>Registration Fee</dt>
-                <dd>Free of Cost · Strict Merit-Based Selection</dd>
+                <dd>Free of Cost Â· Strict Merit-Based Selection</dd>
               </div>
               <div>
                 <dt>Team Size</dt>
@@ -152,7 +151,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
             </dl>
             <div style={{ marginTop: "1.25rem" }}>
               <Link className="summit-text-link" to="/register">
-                Check delegate accreditation status →
+                Check delegate accreditation status â†’
               </Link>
             </div>
           </div>
@@ -183,7 +182,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
               >
                 <span className="step-badge">STAGE 01</span>
                 <strong>Lok Sabha Debate</strong>
-                <small>{lokSabhaSeats} MPs · Introduction & Voting</small>
+                <small>{lokSabhaSeats} MPs Â· Introduction & Voting</small>
               </button>
               <button
                 type="button"
@@ -192,7 +191,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
               >
                 <span className="step-badge">STAGE 02</span>
                 <strong>Rajya Sabha Scrutiny</strong>
-                <small>{rajyaSabhaSeats} MPs · Clause Amendments</small>
+                <small>{rajyaSabhaSeats} MPs Â· Clause Amendments</small>
               </button>
               <button
                 type="button"
@@ -212,7 +211,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                     <Landmark size={36} />
                   </div>
                   <div className="stage-text-block">
-                    <span className="stage-chamber-tag">THE LOWER HOUSE · LOK SABHA</span>
+                    <span className="stage-chamber-tag">THE LOWER HOUSE Â· LOK SABHA</span>
                     <h3>Question Hour & Clause-by-Clause Debate</h3>
                     <p>
                       The bill is introduced by the ruling front on the floor of the Lok Sabha.
@@ -221,9 +220,9 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                       their vote on the chamber's electronic division board.
                     </p>
                     <div className="stage-highlights">
-                      <span className="highlight-pill">✓ 3 Delegates per Delegation</span>
-                      <span className="highlight-pill">✓ Urgent Calling Attention Motions</span>
-                      <span className="highlight-pill">✓ Simple Majority Voting</span>
+                      <span className="highlight-pill">âœ“ 3 Delegates per Delegation</span>
+                      <span className="highlight-pill">âœ“ Urgent Calling Attention Motions</span>
+                      <span className="highlight-pill">âœ“ Simple Majority Voting</span>
                     </div>
                   </div>
                 </div>
@@ -235,7 +234,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                     <Scale size={36} />
                   </div>
                   <div className="stage-text-block">
-                    <span className="stage-chamber-tag">THE UPPER HOUSE · RAJYA SABHA</span>
+                    <span className="stage-chamber-tag">THE UPPER HOUSE Â· RAJYA SABHA</span>
                     <h3>Federal Scrutiny & Elder Statesmanship</h3>
                     <p>
                       Transmitted bills arrive at the Council of States. Two senior delegates per party
@@ -244,9 +243,9 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                       statutory revisions to ensure constitutional balance.
                     </p>
                     <div className="stage-highlights">
-                      <span className="highlight-pill">✓ 2 Delegates per Delegation</span>
-                      <span className="highlight-pill">✓ Regional Federal Protections</span>
-                      <span className="highlight-pill">✓ Committee Inquiry Sessions</span>
+                      <span className="highlight-pill">âœ“ 2 Delegates per Delegation</span>
+                      <span className="highlight-pill">âœ“ Regional Federal Protections</span>
+                      <span className="highlight-pill">âœ“ Committee Inquiry Sessions</span>
                     </div>
                   </div>
                 </div>
@@ -266,9 +265,9 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                       entered into the official Gazetted Record of the Youth Democratic Summit.
                     </p>
                     <div className="stage-highlights">
-                      <span className="highlight-pill">✓ Official Gazette Notification</span>
-                      <span className="highlight-pill">✓ National Delegation Awards</span>
-                      <span className="highlight-pill">✓ Best Parliamentarian Accolades</span>
+                      <span className="highlight-pill">âœ“ Official Gazette Notification</span>
+                      <span className="highlight-pill">âœ“ National Delegation Awards</span>
+                      <span className="highlight-pill">âœ“ Best Parliamentarian Accolades</span>
                     </div>
                   </div>
                 </div>
@@ -277,7 +276,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
 
             <div style={{ textAlign: "center", marginTop: "1.75rem" }}>
               <Link to="/structure" className="summit-button">
-                Read Full Rules of Procedure on /structure →
+                Read Full Rules of Procedure on /structure â†’
               </Link>
             </div>
           </div>
@@ -297,7 +296,7 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
               </p>
             </div>
             <Link to="/parties" className="summit-button summit-button-gold">
-              Explore All 25 Parties →
+              Explore All 25 Parties â†’
             </Link>
           </div>
 
@@ -337,44 +336,6 @@ export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
                 </div>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Compact Entry Point for Organizing Committee & Presenting Partner */}
-      <section className="summit-committee-preview">
-        <div className="summit-width">
-          <div className="committee-preview-card">
-            <div className="committee-preview-media">
-              <img
-                src={`/published-material/${organiserSnapshot.photoId}.webp`}
-                alt={organiserSnapshot.name}
-                width={280}
-                height={340}
-                className="committee-president-photo"
-              />
-            </div>
-            <div className="committee-preview-text">
-              <span className="summit-label">04 // LEADERSHIP & ORGANISERS</span>
-              <h2>Student Leadership by NSS MJCET</h2>
-              <p className="president-quote">
-                “Youth Democratic Summit creates a rigorous proving ground for collegiate debaters,
-                future civil servants, and civic leaders to experience the friction and triumph of real
-                parliamentary governance.”
-              </p>
-              <div className="president-meta">
-                <strong>{organiserSnapshot.name}</strong>
-                <span>{organiserSnapshot.designation}</span>
-              </div>
-              <div style={{ marginTop: "1.25rem", display: "flex", gap: "1rem", flexWrap: "wrap" }}>
-                <Link to="/organisers" className="summit-button summit-button-gold">
-                  View Full Organising Committee →
-                </Link>
-                <Link to="/developers" className="summit-button">
-                  Meet the Platform Developers
-                </Link>
-              </div>
-            </div>
           </div>
         </div>
       </section>
