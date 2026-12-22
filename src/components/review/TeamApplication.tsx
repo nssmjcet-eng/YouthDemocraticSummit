@@ -89,7 +89,8 @@ function Field({
 const subscribeToHydration = () => () => undefined;
 
 export function TeamApplication({ local }: { local: boolean }) {
-  const resultsDay = displayDate(useEvent().info.resultsAt);
+  const event = useEvent();
+  const resultsDay = displayDate(event.info.resultsAt);
   const formId = useId();
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
@@ -466,9 +467,12 @@ export function TeamApplication({ local }: { local: boolean }) {
             )}
 
             {serverError && (
-              <p className="application-alert application-server-alert" role="alert">
-                {serverError}
-              </p>
+              <div className="application-alert application-server-alert" role="alert">
+                <p>{serverError}</p>
+                <a href={`mailto:${event.info.contact}?subject=YDS%20registration%20help`}>
+                  Contact the organising team ↗
+                </a>
+              </div>
             )}
 
             {/* STEP 0: Team & Leader Details */}
