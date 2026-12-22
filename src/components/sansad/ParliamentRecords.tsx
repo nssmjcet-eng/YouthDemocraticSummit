@@ -40,7 +40,8 @@ function useRecords(
             data: { ...input, idToken: await firebaseAuth!.currentUser!.getIdToken() },
           }),
     enabled: enabled && (publicRoll || Boolean(uid)),
-    refetchInterval: 12000,
+    refetchInterval: publicRoll ? 60_000 : 12_000,
+    refetchIntervalInBackground: false,
   });
 }
 function Records({ kind = "", house = "", search = "", day = "", session = "" }) {

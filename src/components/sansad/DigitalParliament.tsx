@@ -28,7 +28,11 @@ export function useBroadcast() {
   return useQuery({
     queryKey: ["sansad-live-public"],
     queryFn: () => getSansadLivePublic(),
-    refetchInterval: 4000,
+    // Refresh live proceedings every 15 seconds and inactive feeds every minute.
+    staleTime: 12_000,
+    refetchInterval: (query) =>
+      query.state.data?.publicVisibility === "LIVE" ? 15_000 : 60_000,
+    refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
   });
 }
