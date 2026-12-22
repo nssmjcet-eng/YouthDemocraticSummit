@@ -35,6 +35,11 @@ function Register() {
   let noticeText = event.postponed
     ? event.message
     : "Selection decisions and party allocations are published by the organising committee.";
+  const opensAt = event.info.opensAt;
+  if (opensAt && Date.parse(opensAt) > Date.now() && ["SCHEDULED", "REGISTRATION_OPEN"].includes(event.record.eventStatus)) {
+    noticeTitle = "Registration opens soon.";
+    noticeText = "Team applications open on " + eventDate(opensAt) + ". Please return on that date to apply.";
+  }
   if (event.loading) {
     noticeTitle = "Checking registration status…";
     noticeText = "";
