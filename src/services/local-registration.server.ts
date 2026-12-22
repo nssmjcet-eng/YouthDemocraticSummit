@@ -1,5 +1,6 @@
+import { identityKeys, duplicateNotice } from "@/config/delegation-identity";
 import { createHash, randomUUID } from "node:crypto";
-import { link, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { link, readdir, mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { RegistrationRequest } from "@/config/registration";
 
@@ -7,7 +8,7 @@ function isFileError(error: unknown, code: string) {
   return error instanceof Error && "code" in error && error.code === code;
 }
 
-export async function saveLocalRegistration(data: RegistrationRequest) {
+async function save(data: RegistrationRequest) {
   const folder = resolve(".yds-preview.local", "applications");
   const identity = createHash("sha256").update(data.teamLeader.email).digest("hex");
   const target = resolve(folder, `${identity}.json`);
@@ -15,10 +16,17 @@ export async function saveLocalRegistration(data: RegistrationRequest) {
   const applicationId = `YDS-TEST-${randomUUID().slice(0, 8).toUpperCase()}`;
 
   await mkdir(folder, { recursive: true, mode: 0o700 });
+  const keys = new Set(identityKeys(data,true));
+  for(const file of await readdir(folder)){
+    if(!file.endsWith(".json"))continue;
+    const prior=JSON.parse(await readFile(resolve(folder,file),"utf8"));
+    if(prior.teamLeader?.email === data.teamLeader.email && prior.requestId && prior.requestId === data.requestId)return {applicationId:prior.applicationId};
+    if(identityKeys(prior).some(key=>keys.has(key)))throw new Error("DUPLICATE: "+duplicateNotice);
+  }
   try {
     await writeFile(
       temporary,
-      JSON.stringify({ applicationId, submittedAt: new Date().toISOString(), ...data }),
+      JSON.stringify({ applicationId, submittedAt: new Date().toISOString(), ...data, status: "PENDING", assignedPartyId: null, assignedPartyName: null }),
       { flag: "wx", mode: 0o600 },
     );
     try {
@@ -38,4 +46,11 @@ export async function saveLocalRegistration(data: RegistrationRequest) {
   } finally {
     await unlink(temporary).catch(() => undefined);
   }
+}
+
+let pending = Promise.resolve();
+export function saveLocalRegistration(data:RegistrationRequest){
+  const write = pending.then(()=>save(data));
+  pending = write.then(()=>undefined,()=>undefined);
+  return write;
 }

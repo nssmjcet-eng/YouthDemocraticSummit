@@ -1,0 +1,179 @@
+.roll-call {
+  overflow: clip;
+  background: #eee8dc;
+  color: #243b32;
+  padding: clamp(3rem, 7vw, 8rem) 0;
+}
+.roll-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.roll-heading h2 {
+  font: 520 clamp(3.1rem, 6.6vw, 7rem)/0.93 var(--serif);
+  letter-spacing: -0.06em;
+  margin: 0;
+}
+.roll-heading em {
+  font-weight: 430;
+  color: #6e765a;
+}
+.roll-heading > a {
+  text-decoration: underline;
+}
+.roll-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 6rem);
+  margin-top: clamp(2rem, 4vw, 4.5rem);
+}
+.roll-emblems {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.8;
+}
+.roll-orbit {
+  position: absolute;
+  inset: 22% -9% 5%;
+  border-radius: 50%;
+  border: 1px solid #838d764a;
+  transform: rotate(-13deg);
+}
+.roll-seal {
+  position: absolute;
+  top: 47%;
+  left: 50%;
+  width: 36%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #faf6ea;
+  z-index: 3;
+  box-shadow: 0 9px 18px #443c2514;
+}
+.roll-seal img {
+  width: 91%;
+  height: 91%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+.roll-seal[data-offset="-2"] {
+  left: 7%;
+  top: 74%;
+  width: 11%;
+  z-index: 1;
+  opacity: 0.64;
+}
+.roll-seal[data-offset="-1"] {
+  left: 24%;
+  top: 67%;
+  width: 18%;
+  z-index: 2;
+}
+.roll-seal[data-offset="1"] {
+  left: 78%;
+  top: 35%;
+  width: 19%;
+  z-index: 2;
+}
+.roll-seal[data-offset="2"] {
+  left: 95%;
+  top: 29%;
+  width: 12%;
+  z-index: 1;
+  opacity: 0.64;
+}
+.roll-copy {
+  min-width: 0;
+}
+.roll-detail .folio-label {
+  color: #71563d;
+}
+.roll-detail h3 {
+  font: 520 clamp(2.35rem, 4.6vw, 5.3rem)/0.97 var(--serif);
+  letter-spacing: -0.045em;
+  margin: 0.6rem 0;
+}
+.house-home .roll-detail h3 a {
+  display: inline;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.roll-detail h3 svg {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  vertical-align: middle;
+}
+.roll-detail > p:last-child {
+  font-size: 0.94rem;
+  color: #536457;
+}
+.roll-controls {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  margin-top: 1.2rem;
+}
+.roll-controls button {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.roll-controls button:hover {
+  color: #914f2c;
+}
+.roll-controls span {
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+  color: #596659;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .roll-seal {
+    transition:
+      left 0.56s cubic-bezier(0.2, 0.75, 0.22, 1),
+      top 0.56s,
+      width 0.56s,
+      opacity 0.4s;
+  }
+  .roll-detail {
+    animation: roll-ink 0.4s ease-out;
+  }
+  @keyframes roll-ink {
+    from {
+      opacity: 0.25;
+      transform: translateX(8px);
+    }
+  }
+}
+@media (max-width: 720px) {
+  .roll-stage {
+    grid-template-columns: 1fr;
+    gap: 0.65rem;
+    margin-top: 0.8rem;
+  }
+  .roll-emblems {
+    aspect-ratio: 2.5;
+    width: min(100%, 470px);
+    margin: auto;
+  }
+  .roll-detail h3 {
+    max-width: 18ch;
+  }
+  .roll-copy {
+    padding-top: 0.5rem;
+  }
+  .roll-heading {
+    gap: 0.7rem;
+  }
+  .roll-orbit {
+    inset-inline: 0;
+  }
+}

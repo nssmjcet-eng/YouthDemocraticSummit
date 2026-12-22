@@ -1,3 +1,6 @@
+import { defaultEvent, eventRange, officialEventSchema, type OfficialEvent } from '@/config/official-event';
+import { ObjectId, type Db } from 'mongodb';
+import { YDS_CONFIG } from '@/config/yds';
 import { isRegistrationOpen } from '@/config/event';
 import { getMongoDb } from './mongo-client';
 import { requireAdminByToken, requireSuperAdminByToken } from './auth';
@@ -16,6 +19,7 @@ export type EventStatus =
 export type FreshRegistrationStatus = 'NOT_OPEN' | 'OPEN' | 'CLOSED';
 
 export interface AnnouncementRecord {
+  officialInfo?: OfficialEvent;
   eventStatus: EventStatus;
   freshRegistrationStatus: FreshRegistrationStatus;
   registrationDeadlineOverride: string | null; // ISO string or null
@@ -43,74 +47,40 @@ export interface AnnouncementRecord {
 const ANNOUNCEMENT_KEY = 'event_announcement';
 
 // ── Default record seeded on first access ────────────────────────────────────
+const confirmedNotice = {
+  title: 'Summit dates confirmed',
+  bannerMessage: `The summit runs ${YDS_CONFIG.datesShort}. Registration closes on ${YDS_CONFIG.registrationDeadline}.`,
+  fullBody: `Results will be announced on ${YDS_CONFIG.resultsDate}. The summit takes place at ${YDS_CONFIG.venue}.`,
+  reason: '',
+};
 const DEFAULT_ANNOUNCEMENT: AnnouncementRecord = {
-  eventStatus: 'POSTPONED',
-  freshRegistrationStatus: 'NOT_OPEN',
-  registrationDeadlineOverride: null,
-  revisedDates: null,
-  revisedVenue: null,
-  draft: {
-    title: 'YDS 2026 Has Been Postponed',
-    bannerMessage:
-      'The Youth Democratic Summit 2026 has been postponed due to venue-related issues. Fresh registrations will be invited once revised details are confirmed.',
-    fullBody: `Dear Participants,
-
-The Youth Democratic Summit 2026 has been postponed due to venue-related issues. Our vision is to provide every participant with a meaningful and authentic parliamentary experience, and we need additional time to ensure that the venue and arrangements meet the standards envisioned for this event.
-
-We sincerely regret any inconvenience caused and appreciate your patience and understanding.
-
-Fresh registrations will be invited. The revised event dates, venue details, registration deadline, and fresh registration instructions will be announced through our official website once they are finalised.
-
-Thank you for your continued interest in YDS 2026. We look forward to welcoming you to a more engaging and memorable parliamentary experience.
-
-— Organising Team
-Youth Democratic Summit 2026 | NSS MJCET`,
-    reason: 'Venue-related issues requiring additional time for arrangements.',
-  },
-  published: {
-    title: 'YDS 2026 Has Been Postponed',
-    bannerMessage:
-      'The Youth Democratic Summit 2026 has been postponed due to venue-related issues. Fresh registrations will be invited once revised details are confirmed.',
-    fullBody: `Dear Participants,
-
-The Youth Democratic Summit 2026 has been postponed due to venue-related issues. Our vision is to provide every participant with a meaningful and authentic parliamentary experience, and we need additional time to ensure that the venue and arrangements meet the standards envisioned for this event.
-
-We sincerely regret any inconvenience caused and appreciate your patience and understanding.
-
-Fresh registrations will be invited. The revised event dates, venue details, registration deadline, and fresh registration instructions will be announced through our official website once they are finalised.
-
-Thank you for your continued interest in YDS 2026. We look forward to welcoming you to a more engaging and memorable parliamentary experience.
-
-— Organising Team
-Youth Democratic Summit 2026 | NSS MJCET`,
-    reason: 'Venue-related issues requiring additional time for arrangements.',
-    publishedAt: new Date().toISOString(),
-    publishedBy: 'system',
-  },
-  isVisible: true,
-  updatedBy: 'system',
-  updatedAt: new Date().toISOString(),
+  eventStatus:'SCHEDULED', freshRegistrationStatus:'OPEN',
+  registrationDeadlineOverride:null, revisedDates:null, revisedVenue:null,
+  draft:confirmedNotice, published:{...confirmedNotice,publishedAt:new Date().toISOString(),publishedBy:'system'},
+  isVisible:true,updatedBy:'system',updatedAt:new Date().toISOString(),
 };
 
 // ── Internal helpers ──────────────────────────────────────────────────────────
 
+async function currentAnnouncement(db: Db) {
+  return db.collection('settings').findOne({key:ANNOUNCEMENT_KEY}, {sort:{updatedAt:-1,_id:-1}});
+}
+
+async function announcementTarget(db: Db) {
+  const record = await currentAnnouncement(db);
+  return {_id: record?._id ?? new ObjectId('000000000000000000000001'), key: ANNOUNCEMENT_KEY};
+}
+
 async function getAnnouncementDoc(): Promise<AnnouncementRecord> {
   const db = await getMongoDb();
-  let doc = await db.collection('settings').findOne({ key: ANNOUNCEMENT_KEY });
-  if (!doc) {
-    // Seed the default postponement announcement on first access
-    await db.collection('settings').insertOne({
-      key: ANNOUNCEMENT_KEY,
-      ...DEFAULT_ANNOUNCEMENT,
-    });
-    doc = await db.collection('settings').findOne({ key: ANNOUNCEMENT_KEY });
-  }
-
-  const d = doc || {};
+  const doc = await currentAnnouncement(db);
+  const d = doc ?? DEFAULT_ANNOUNCEMENT;
+  const info = officialEventSchema.safeParse(doc?.['officialInfo']);
   const draftObj = (d['draft'] as any) || {};
   const pubObj = (d['published'] as any) || null;
 
   return {
+    officialInfo:info.success ? info.data : defaultEvent,
     eventStatus: (d['eventStatus'] as any) || DEFAULT_ANNOUNCEMENT.eventStatus,
     freshRegistrationStatus: (d['freshRegistrationStatus'] as any) || DEFAULT_ANNOUNCEMENT.freshRegistrationStatus,
     registrationDeadlineOverride: (d['registrationDeadlineOverride'] as any) ?? null,
@@ -148,6 +118,7 @@ export async function getPublicAnnouncement() {
   const rec = await getAnnouncementDoc();
 
   return {
+    officialInfo:rec.officialInfo ?? defaultEvent,
     eventStatus: rec.eventStatus,
     freshRegistrationStatus: rec.freshRegistrationStatus,
     registrationDeadlineOverride: rec.registrationDeadlineOverride,
@@ -189,12 +160,12 @@ export async function saveDraftAnnouncement(
     revisedVenue?: string | null;
   },
 ) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireSuperAdminByToken(idToken);
   const db = await getMongoDb();
   const now = new Date().toISOString();
 
   await db.collection('settings').updateOne(
-    { key: ANNOUNCEMENT_KEY },
+    await announcementTarget(db),
     {
       $set: {
         key: ANNOUNCEMENT_KEY,
@@ -242,7 +213,7 @@ export async function publishAnnouncement(
     revisedVenue?: string | null;
   },
 ) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireSuperAdminByToken(idToken);
   const db = await getMongoDb();
   const now = new Date().toISOString();
 
@@ -256,7 +227,7 @@ export async function publishAnnouncement(
   };
 
   await db.collection('settings').updateOne(
-    { key: ANNOUNCEMENT_KEY },
+    await announcementTarget(db),
     {
       $set: {
         key: ANNOUNCEMENT_KEY,
@@ -292,12 +263,12 @@ export async function publishAnnouncement(
 }
 
 export async function hideAnnouncement(idToken: string) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireSuperAdminByToken(idToken);
   const db = await getMongoDb();
   const now = new Date().toISOString();
 
   await db.collection('settings').updateOne(
-    { key: ANNOUNCEMENT_KEY },
+    await announcementTarget(db),
     { $set: { isVisible: false, updatedBy: admin.email, updatedAt: now } },
     { upsert: true },
   );
@@ -316,12 +287,12 @@ export async function hideAnnouncement(idToken: string) {
 }
 
 export async function showAnnouncement(idToken: string) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireSuperAdminByToken(idToken);
   const db = await getMongoDb();
   const now = new Date().toISOString();
 
   await db.collection('settings').updateOne(
-    { key: ANNOUNCEMENT_KEY },
+    await announcementTarget(db),
     { $set: { isVisible: true, updatedBy: admin.email, updatedAt: now } },
     { upsert: true },
   );
@@ -369,15 +340,15 @@ export async function enforceRegistrationOpen() {
  * Updates database, writes audit log, and invalidates public cache.
  */
 export async function quickToggleRegistration(idToken: string, allow: boolean) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireSuperAdminByToken(idToken);
   const db = await getMongoDb();
   const now = new Date().toISOString();
 
   const newFreshStatus: FreshRegistrationStatus = allow ? 'OPEN' : 'CLOSED';
-  const newEventStatus: EventStatus = allow ? 'REGISTRATION_OPEN' : 'POSTPONED';
+  const newEventStatus: EventStatus = allow ? 'REGISTRATION_OPEN' : 'REGISTRATION_CLOSED';
 
   await db.collection('settings').updateOne(
-    { key: ANNOUNCEMENT_KEY },
+    await announcementTarget(db),
     {
       $set: {
         freshRegistrationStatus: newFreshStatus,
@@ -405,3 +376,18 @@ export async function quickToggleRegistration(idToken: string, allow: boolean) {
   return { success: true, freshRegistrationStatus: newFreshStatus, eventStatus: newEventStatus };
 }
 
+
+export async function saveOfficialEvent(idToken:string,input:OfficialEvent) {
+  const actor=await requireSuperAdminByToken(idToken);
+  const info=officialEventSchema.parse(input);
+  const db=await getMongoDb();
+  const now=new Date().toISOString();
+  const target=await announcementTarget(db);
+  await db.collection('settings').updateOne(target,{$set:{
+    officialInfo:info,revisedVenue:info.venue,revisedDates:eventRange(info),registrationDeadlineOverride:info.deadline,
+    updatedAt:now,updatedBy:actor.email
+  }},{upsert:true});
+  await db.collection('auditLogs').insertOne({collection:'settings',documentId:ANNOUNCEMENT_KEY,action:'OFFICIAL_EVENT_UPDATED',adminEmail:actor.email,timestamp:now});
+  invalidatePublicDataCache();
+  return {success:true};
+}

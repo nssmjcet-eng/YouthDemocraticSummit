@@ -1,0 +1,125 @@
+.sponsor-management header,
+.managed-tier article,
+.managed-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.sponsor-management header {
+  justify-content: space-between;
+}
+.sponsor-management button {
+  min-height: 44px;
+}
+.managed-tier {
+  margin-block: 1.6rem;
+}
+.managed-tier h3,
+.sponsor-editor h3 {
+  font: 600 1.55rem/1.18 var(--serif, Georgia, serif);
+  color: #224534;
+}
+.managed-tier h3 {
+  margin-bottom: 0.65rem;
+}
+.managed-tier h3 span {
+  font: 500 0.9rem sans-serif;
+}
+.managed-tier article {
+  padding: 0.85rem 0;
+  border-top: 1px solid #d0c6b4;
+}
+.managed-tier img {
+  width: 70px;
+  height: 55px;
+  object-fit: contain;
+}
+.managed-name {
+  flex: 1 1 11rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 0.25rem;
+}
+.managed-name span {
+  font-size: 0.88rem;
+}
+.managed-actions {
+  gap: 0.4rem;
+}
+.managed-actions button {
+  min-width: 44px;
+  padding-inline: 0.7rem;
+}
+.sponsor-editor {
+  margin: auto;
+  width: min(32rem, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #faf7ef;
+  color: #24392f;
+  border: 1px solid #c6bca5;
+  border-radius: 12px;
+  padding: clamp(1rem, 3vw, 1.6rem);
+}
+.sponsor-editor::backdrop {
+  background: #081b16a8;
+}
+.sponsor-editor form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.95rem;
+}
+.sponsor-editor label {
+  display: grid;
+  gap: 0.38rem;
+  font:
+    600 0.9rem/1.35 "DM Sans",
+    sans-serif;
+}
+.sponsor-editor :is(input:not([type="checkbox"], [type="file"]), select, textarea) {
+  min-width: 0;
+  width: 100%;
+  font:
+    400 1rem/1.4 "DM Sans",
+    sans-serif;
+  padding: 0.6rem;
+  background: #fffefa;
+  border: 1px solid #c0b79e;
+  min-height: 44px;
+  border-radius: 5px;
+}
+.sponsor-editor label.managed-active {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.65rem;
+}
+.managed-active input {
+  width: 20px;
+  height: 20px;
+  accent-color: #1d4831;
+}
+.sponsor-editor .managed-actions {
+  justify-content: flex-end;
+}
+.sponsor-editor [role="alert"] {
+  overflow-wrap: anywhere;
+}
+.sponsor-editor [role="button"]:focus-visible {
+  outline: 2px solid #99683a;
+}
+@media (max-width: 540px) {
+  .managed-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .sponsor-editor .space-y-1\.5 > div.flex {
+    flex-wrap: wrap;
+  }
+  .sponsor-editor .space-y-1\.5 > div.flex > div.flex-1 {
+    min-width: 6rem;
+  }
+}

@@ -24,7 +24,7 @@ export const adminUpdateApplicationStatus = createServerFn({ method: 'POST' })
   .validator((data: {
     idToken: string;
     id: string;
-    status: 'ACCEPTED' | 'WAITLISTED' | 'DECLINED' | 'PENDING';
+    status: 'ACCEPTED' | 'SHORTLISTED' | 'WAITLISTED' | 'DECLINED' | 'PENDING';
     adminNotes?: string;
   }) => data)
   .handler(async ({ data }) => {
@@ -86,13 +86,20 @@ export const adminUpsertSponsor = createServerFn({ method: 'POST' })
     category: string;
     websiteUrl?: string;
     description?: string;
-    logoId?: string;
+    logoId?: string | null;
     displayOrder?: number;
     isActive?: boolean;
   }) => data)
   .handler(async ({ data }) => {
     const { upsertSponsor } = await import('@/services/admin');
     return upsertSponsor(data.idToken, data);
+  });
+
+export const adminMoveSponsor = createServerFn({ method: 'POST' })
+  .validator((data: {idToken:string;id:string;direction:'up'|'down'}) => data)
+  .handler(async ({data})=>{
+    const {moveSponsor}=await import('@/services/admin');
+    return moveSponsor(data.idToken,data);
   });
 
 export const adminDeleteSponsor = createServerFn({ method: 'POST' })
@@ -110,10 +117,10 @@ export const adminGetResultsStatus = createServerFn({ method: 'POST' })
   });
 
 export const adminSetResultsStatus = createServerFn({ method: 'POST' })
-  .validator((data: { idToken: string; released: boolean }) => data)
+  .validator((data: { idToken: string; released: boolean; stage?: "shortlist" | "final" }) => data)
   .handler(async ({ data }) => {
     const { setResultsStatus } = await import('@/services/admin');
-    return setResultsStatus(data.idToken, data.released);
+    return setResultsStatus(data.idToken, data.released,data.stage);
   });
 
 export const adminGetAdminUsers = createServerFn({ method: 'POST' })
@@ -179,7 +186,7 @@ export const adminGetOrganisers = createServerFn({ method: 'POST' })
   });
 
 export const adminUpsertOrganiser = createServerFn({ method: 'POST' })
-  .validator((data: { idToken: string; id?: string; name: string; designation: string; photoId?: string; displayOrder?: number; isActive?: boolean; linkedinUrl?: string }) => data)
+  .validator((data: { idToken: string; id?: string; name: string; designation: string; photoId?: string; displayOrder?: number; isActive?: boolean; committeeGroup?: string; linkedinUrl?: string }) => data)
   .handler(async ({ data }) => {
     const { upsertOrganiser } = await import('@/services/admin');
     return upsertOrganiser(data.idToken, data);
@@ -202,7 +209,7 @@ export const adminGetCoOrganisers = createServerFn({ method: 'POST' })
   });
 
 export const adminUpsertCoOrganiser = createServerFn({ method: 'POST' })
-  .validator((data: { idToken: string; id?: string; name: string; designation: string; photoId?: string; displayOrder?: number; isActive?: boolean; linkedinUrl?: string }) => data)
+  .validator((data: { idToken: string; id?: string; name: string; designation: string; photoId?: string; displayOrder?: number; isActive?: boolean; committeeGroup?: string; linkedinUrl?: string }) => data)
   .handler(async ({ data }) => {
     const { upsertCoOrganiser } = await import('@/services/admin');
     return upsertCoOrganiser(data.idToken, data);
@@ -225,7 +232,7 @@ export const adminGetDevelopers = createServerFn({ method: 'POST' })
   });
 
 export const adminUpsertDeveloper = createServerFn({ method: 'POST' })
-  .validator((data: { idToken: string; id: string; githubUrl?: string; linkedinUrl?: string }) => data)
+  .validator((data: { idToken: string; id: string; photoId?: string; githubUrl?: string; linkedinUrl?: string }) => data)
   .handler(async ({ data }) => {
     const { upsertDeveloper } = await import('@/services/admin');
     return upsertDeveloper(data.idToken, data);
@@ -297,3 +304,10 @@ export const adminClearApplications = createServerFn({ method: 'POST' })
 
 
 
+
+export const adminDeleteResponse = createServerFn({method:'POST'})
+  .validator((data:{idToken:string; id:string})=>data)
+  .handler(async ({data})=>{
+    const {deleteApplicationResponse}=await import('@/services/admin');
+    return deleteApplicationResponse(data.idToken,data.id);
+  });

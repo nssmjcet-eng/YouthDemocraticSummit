@@ -1,6 +1,17 @@
+import { useEvent } from './event-data';
+import {displayDate} from '@/config/official-event';
+import { duplicateNotice, identityKeys } from "@/config/delegation-identity";
 import { Link } from "@tanstack/react-router";
-import { Check, ChevronDown, ChevronUp, Edit3, Landmark, Scale, ShieldCheck } from "lucide-react";
-import { useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { Check, ChevronDown, ChevronUp, Edit3, ShieldCheck } from "lucide-react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import {
   declarations,
   leaderDetails,
@@ -12,15 +23,15 @@ import {
   type RegistrationInput,
 } from "@/config/registration";
 import { YDS_CONFIG } from "@/config/yds";
-import { submitTeamApplication } from "@/functions/public";
+import { firebaseAuth } from "@/integrations/firebase/client";
+import { getMyRegistrationStatus, submitTeamApplication } from "@/functions/public";
 import { submitLocalApplication } from "@/functions/local-registration";
 import "./register.css";
 
-type Draft = Omit<RegistrationInput, "experience" | "recommendation"> & {
+type Draft = Omit<RegistrationInput, "experience"> & {
   experience: Omit<RegistrationInput["experience"], "hasNssMjcetMun"> & {
     hasNssMjcetMun: boolean | null;
   };
-  recommendation: { hasRecommendation: boolean | null; recommenderName: string };
 };
 
 const blank: Draft = {
@@ -44,12 +55,11 @@ const blank: Draft = {
     courseBranch: "",
   })),
   experience: { hasNssMjcetMun: null, munEventDetails: "", strongestAreas: [] },
-  recommendation: { hasRecommendation: null, recommenderName: "" },
   politicalAgenda: "",
   declarations: { teamDeclaration: false, teamLeaderConfirmation: false },
 };
 
-const steps = ["Team & Leader", "Delegates & Platform", "Review & Accreditation"] as const;
+const steps = ["Team & Leader", "Delegates & Platform", "Review & submit"] as const;
 type Errors = Record<string, string>;
 
 function Field({
@@ -79,11 +89,12 @@ function Field({
 const subscribeToHydration = () => () => undefined;
 
 export function TeamApplication({ local }: { local: boolean }) {
+  const resultsDay = displayDate(useEvent().info.resultsAt);
   const formId = useId();
   const hydrated = useSyncExternalStore(
     subscribeToHydration,
     () => true,
-    () => false
+    () => false,
   );
 
   const [draft, setDraft] = useState(blank);
@@ -92,6 +103,28 @@ export function TeamApplication({ local }: { local: boolean }) {
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState("");
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false);
+  useEffect(() => {
+    if (local || !firebaseAuth) return;
+    let revision = 0;
+    const stop = firebaseAuth.onAuthStateChanged(async account => {
+      const current = ++revision;
+      setAlreadyRegistered(false);
+      if (!account?.emailVerified) return;
+      try {
+        const recorded = await getMyRegistrationStatus({ data: { idToken: await account.getIdToken() } });
+        if (revision === current) setAlreadyRegistered(recorded);
+      } catch { /* Submission still enforces delegate uniqueness. */ }
+    });
+    return () => { revision++; stop(); };
+  }, [local]);
+  useEffect(()=>{
+    if(local)return;
+    try{
+      const previous=JSON.parse(localStorage.getItem("yds-2026-application-receipt")||"null");
+      if(previous?.id && previous?.team){setDraft(current=>({...current,temporaryTeamName:previous.team}));setReceipt(previous.id);}
+    }catch { /* Storage may be disabled. */ }
+  },[local]);
   const [mobilePassExpanded, setMobilePassExpanded] = useState(false);
 
   const heading = useRef<HTMLHeadingElement>(null);
@@ -108,11 +141,11 @@ export function TeamApplication({ local }: { local: boolean }) {
   const setLeader = <K extends keyof typeof leader>(key: K, value: (typeof leader)[K]) =>
     change({ ...draft, teamLeader: { ...leader, [key]: value } });
 
-  // Calculate completed delegates (leader + members who have name and phone)
-  const isLeaderComplete = Boolean(leader.fullName.trim() && leader.contactNumber.trim());
-  const completedMembersCount =
-    (isLeaderComplete ? 1 : 0) +
-    draft.members.filter((m) => m.fullName.trim().length > 0 && m.contactNumber.trim().length > 0).length;
+  const roster = [leader, ...draft.members];
+  const filled = roster.map((person) =>
+    Boolean(person.fullName.trim() && person.contactNumber.trim()),
+  );
+  const completedMembersCount = filled.filter(Boolean).length;
 
   function goTo(index: number) {
     setStep(index);
@@ -120,7 +153,12 @@ export function TeamApplication({ local }: { local: boolean }) {
     setServerError("");
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
-      heading.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      heading.current?.scrollIntoView({
+        block: "start",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
     });
   }
 
@@ -130,7 +168,7 @@ export function TeamApplication({ local }: { local: boolean }) {
     value: string,
     update: (next: string) => void,
     type = "text",
-    placeholder = ""
+    placeholder = "",
   ) {
     return (
       <Field name={name} label={label} errors={errors}>
@@ -153,7 +191,7 @@ export function TeamApplication({ local }: { local: boolean }) {
     const suffix = Math.floor(1000 + Math.random() * 9000).toString();
     change({
       ...blank,
-      temporaryTeamName: `National Pragati Morcha ${suffix}`,
+      temporaryTeamName: `Campus delegation ${suffix}`,
       applicationEmail: `delegation-${suffix}@mjcollege.ac.in`,
       teamLeader: {
         ...blank.teamLeader,
@@ -205,9 +243,9 @@ export function TeamApplication({ local }: { local: boolean }) {
       },
       politicalAgenda:
         "Our delegation champions the National Technology & Vocational Empowerment Bill 2026. We advocate for mandatory state-backed engineering apprenticeships, decentralized renewable grid subsidies for rural districts, and stringent parliamentary oversight over algorithmic data privacy.",
-      recommendation: { hasRecommendation: true, recommenderName: "NSS MJCET Executive Board" },
       declarations: { teamDeclaration: true, teamLeaderConfirmation: true },
     });
+    setDraft(current=>({...current,teamLeader:{...current.teamLeader,fullName:current.teamLeader.fullName+" "+suffix,contactNumber:"98"+suffix+"0000"},members:current.members.map((m,i)=>({...m,fullName:m.fullName+" "+suffix,email:"sample-"+suffix+"-"+i+"@example.edu",contactNumber:"98"+suffix+"000"+(i+1)}))}));
     goTo(0);
   }
 
@@ -238,6 +276,7 @@ export function TeamApplication({ local }: { local: boolean }) {
         requestAnimationFrame(() => errorSummary.current?.focus());
         return;
       }
+      try { identityKeys(draft,true); } catch { setServerError("A delegate appears twice in this roster. Check the names, emails and phone numbers."); return; }
       goTo(2);
       return;
     }
@@ -266,16 +305,17 @@ export function TeamApplication({ local }: { local: boolean }) {
         ? await submitLocalApplication({ data: payload.data })
         : await submitTeamApplication({ data: payload.data });
       if (!saved.applicationId) throw new Error("Missing application reference");
+      if(!local)try{localStorage.setItem("yds-2026-application-receipt",JSON.stringify({id:saved.applicationId,team:draft.temporaryTeamName}));}catch { /* Receipt is still shown. */ }
       setReceipt(saved.applicationId);
       requestAnimationFrame(() => heading.current?.focus());
     } catch (err) {
       const message = err instanceof Error ? err.message : "";
       setServerError(
         message.includes("DUPLICATE")
-          ? "An application already exists for this team leader email."
+          ? duplicateNotice
           : message.includes("REGISTRATION_")
             ? "Official public registration is currently closed."
-            : "The application could not be saved. Your entries are preserved. Try submitting again."
+            : "The application could not be saved. Your entries are preserved. Try submitting again.",
       );
     } finally {
       submittingRef.current = false;
@@ -283,132 +323,62 @@ export function TeamApplication({ local }: { local: boolean }) {
     }
   }
 
-  // Live Delegate Pass Component
-  const LiveDelegatePass = () => (
-    <div className="live-delegate-pass" aria-label="Official Live Delegate Accreditation Pass">
-      <div className="pass-strap" aria-hidden="true">
-        <div className="pass-lanyard-loop" />
-        <div className="pass-metallic-clip" />
+  const rosterCard = (
+    <section className="roster-sheet" aria-label="Application roster">
+      <svg className="roster-plan" viewBox="0 0 300 104" aria-hidden="true">
+        <path d="M22 96a128 89 0 0 1 256 0M53 96a97 66 0 0 1 194 0" fill="none" stroke="currentColor" strokeOpacity=".28"/>
+        {[[46,68],[90,34],[150,22],[210,34],[254,68]].map(([x,y],index)=>(
+          <g key={index} className="plan-seat" data-ready={filled[index]} transform={`translate(${x} ${y})`}>
+            <circle r="13"/><text dy="4" textAnchor="middle">{index+1}</text>
+          </g>
+        ))}
+      </svg>
+      <div className="roster-masthead">
+        <span>YDS ’26</span>
+        <span>Delegation roster</span>
       </div>
-
-      <div className="pass-card">
-        <div className="pass-header">
-          <div className="pass-branding">
-            <span className="pass-org">NSS MJCET PRESENTS</span>
-            <span className="pass-title">YOUTH DEMOCRATIC SUMMIT ’26</span>
-          </div>
-          <span className="pass-badge-type">DELEGATE PASS</span>
-        </div>
-
-        <div className="pass-chamber-visual">
-          <div className="pass-seal" aria-hidden="true">
-            <ShieldCheck size={28} />
-          </div>
-          <div className="pass-details">
-            <span className="pass-field-label">TEAM DELEGATION</span>
-            <h4 className="pass-team-name">
-              {draft.temporaryTeamName.trim() || "Temporary Delegation"}
-            </h4>
-            <span className="pass-college">
-              {leader.collegeName.trim() || "Educational Institution"}
-            </span>
-          </div>
-        </div>
-
-        {/* Seat Allocation Lights with Animation */}
-        <div className="pass-seat-allocation">
-          <div className="pass-allocation-header">
-            <span>PARLIAMENTARY SEATS</span>
-            <strong>{completedMembersCount} of 5 Accredited</strong>
-          </div>
-
-          <div className="pass-seat-markers" aria-hidden="true">
-            {/* Lok Sabha 3 seats */}
-            <div className="seat-subgroup">
-              <span className="seat-group-label"><Landmark size={12} /> Lok Sabha (3)</span>
-              <div className="seat-pills">
-                {[0, 1, 2].map((idx) => {
-                  const isLit = completedMembersCount > idx;
-                  return (
-                    <div
-                      key={idx}
-                      className={`seat-pill seat-ls ${isLit ? "is-lit" : ""}`}
-                      title={`Lok Sabha Seat ${idx + 1}`}
-                    >
-                      <span className="seat-dot" />
-                      <small>LS-{idx + 1}</small>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Rajya Sabha 2 seats */}
-            <div className="seat-subgroup">
-              <span className="seat-group-label"><Scale size={12} /> Rajya Sabha (2)</span>
-              <div className="seat-pills">
-                {[3, 4].map((idx) => {
-                  const isLit = completedMembersCount > idx;
-                  return (
-                    <div
-                      key={idx}
-                      className={`seat-pill seat-rs ${isLit ? "is-lit" : ""}`}
-                      title={`Rajya Sabha Seat ${idx - 2}`}
-                    >
-                      <span className="seat-dot" />
-                      <small>RS-{idx - 2}</small>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="pass-footer">
-          <div className="pass-qr-mock" aria-hidden="true">
-            <div className="pass-barcode-lines">
-              <span /><span /><span /><span /><span /><span /><span /><span />
-            </div>
-            <span className="pass-security-id">
-              AUTH-2026-{(leader.fullName ? leader.fullName.slice(0, 3).toUpperCase() : "YDS")}
-            </span>
-          </div>
-          <span className="pass-official-seal">CONFIRMED ALLOTMENT</span>
-        </div>
+      <h3>{draft.temporaryTeamName.trim() || "Your delegation"}</h3>
+      <p>{leader.collegeName.trim() || "Five seats across two Houses"}</p>
+      <p>Choose your own delegation name. Parliamentary parties are announced with the final results.</p>
+      <ol className="roster-seats">
+        {roster.map((person, index) => (
+          <li key={index} data-filled={filled[index]}>
+            <span className="roster-position">{String(index + 1).padStart(2, "0")}</span>
+            <strong>{person.fullName.trim() || (index === 0 ? "Team leader" : "Delegate")}</strong>
+            <span>{index < YDS_CONFIG.lsPerTeam ? "Lok Sabha" : "Rajya Sabha"}</span>
+          </li>
+        ))}
+      </ol>
+      <div className="roster-progress">
+        <span>
+          {completedMembersCount} of {roster.length} seats filled
+        </span>
+        <progress value={completedMembersCount} max={roster.length} aria-label="Seats filled" />
       </div>
-    </div>
+    </section>
   );
 
+  if (alreadyRegistered && !receipt) return (
+    <section className="dispatch-confirmation" role="status">
+      <div><h2>Your registration has been recorded.</h2>
+      <p>The shortlist and waitlist are due on {resultsDay}.</p>
+      <Link to="/results">View results ↗</Link></div>
+    </section>
+  );
   if (receipt) {
     return (
-      <section className="application-receipt" aria-live="polite">
-        <div className="receipt-icon-wrap">
-          <Check size={44} aria-hidden="true" />
-        </div>
-        <h2 ref={heading} tabIndex={-1}>
-          {local ? "Test Application Saved Locally" : "Application Received"}
-        </h2>
-        <p className="receipt-reference">
-          {draft.temporaryTeamName} · Ref: <strong>{receipt}</strong>
-        </p>
-
-        <div className="receipt-important-notice">
-          <strong>Important distinction:</strong>
-          <p>
-            <strong>Application Received ≠ Team Selected.</strong> Your delegation dossier has been
-            logged into the official review register. Selection results and parliamentary party
-            allotments will be published separately on the Results page after screening.
-          </p>
-        </div>
-
-        <div className="receipt-actions">
-          <Link to="/results" className="summit-button summit-button-gold">
-            View Selection Results
-          </Link>
-          <Link to="/" className="summit-button">
-            Return to Homepage
-          </Link>
+      <section className="dispatch-confirmation" aria-live="polite">
+        <div className="filing-seal" aria-hidden="true"><img src="/yds-logo.png" width="455" height="466" alt="" /></div>
+        <div className="dispatch-copy">
+          <p className="folio-label">{local ? "Local preview · Sample saved" : "Youth Democratic Summit · Delegation register"}</p>
+          <h2 ref={heading} tabIndex={-1}>Application received.</h2>
+          <p className="filing-team">{draft.temporaryTeamName}</p>
+          <dl className="filing-details">
+            <div><dt>Application reference</dt><dd><output>{receipt}</output></dd></div>
+            <div><dt>Shortlist and waitlist</dt><dd>{resultsDay}</dd></div>
+          </dl>
+          <p>Keep your reference for results day. Party assignments follow with the finalist roll.</p>
+          <nav aria-label="After registration"><Link to="/results">View results ↗</Link><Link to="/">Back to home</Link></nav>
         </div>
       </section>
     );
@@ -427,18 +397,14 @@ export function TeamApplication({ local }: { local: boolean }) {
           <div className="mobile-pass-toggle-left">
             <ShieldCheck size={18} className="text-amber-500" />
             <span>
-              <strong>{draft.temporaryTeamName.trim() || "Delegate Pass"}</strong> ·{" "}
+              <strong>{draft.temporaryTeamName.trim() || "Delegation roster"}</strong> ·{" "}
               {completedMembersCount} of 5 Seats Filled
             </span>
           </div>
           {mobilePassExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </button>
 
-        {mobilePassExpanded && (
-          <div className="mobile-pass-expanded-view">
-            <LiveDelegatePass />
-          </div>
-        )}
+        {mobilePassExpanded && <div className="mobile-pass-expanded-view">{rosterCard}</div>}
       </div>
 
       {/* Wider Left Column: Step-by-Step Form */}
@@ -451,18 +417,16 @@ export function TeamApplication({ local }: { local: boolean }) {
             <span className="summit-label">
               {local ? "LOCAL TEST PREVIEW" : "OFFICIAL REGISTRATION"}
             </span>
-            <p className="application-rules-summary">
-              Free entry · Selection-based · 5 delegates per team (3 Lok Sabha + 2 Rajya Sabha)
-            </p>
+            <p className="application-rules-summary">Free entry · Selection by application</p>
           </div>
-          {local && (
+          {(local || import.meta.env['VITE_YDS_REHEARSAL'] === "true") && (
             <button
               className="fill-sample-btn"
               type="button"
               onClick={fillExample}
               disabled={!hydrated || submitting}
             >
-              Fill Sample Team Data
+              Fill sample team
             </button>
           )}
         </div>
@@ -474,22 +438,24 @@ export function TeamApplication({ local }: { local: boolean }) {
               key={label}
               aria-current={step === index ? "step" : undefined}
               data-complete={step > index}
-              onClick={() => {
-                if (index < step) goTo(index);
-              }}
-              style={{ cursor: index < step ? "pointer" : "default" }}
             >
-              <span className="step-num">{step > index ? <Check size={14} className="inline-icon" /> : index + 1}</span>
-              <span className="step-label">{label}</span>
+              <button
+                type="button"
+                disabled={index >= step || submitting}
+                onClick={() => goTo(index)}
+              >
+                <span className="step-num">{step > index ? <Check size={14} /> : index + 1}</span>
+                <span className="step-label">{label}</span>
+              </button>
             </li>
           ))}
         </ol>
 
         <form onSubmit={submit} noValidate aria-busy={!hydrated || submitting} id={formId}>
           <fieldset className="application-form-fields" disabled={!hydrated || submitting}>
-            <div className="step-heading-row">
+            <div className="step-heading-row" data-stage={step + 1}>
               <h2 tabIndex={-1} ref={heading}>
-                Step {step + 1}: {steps[step]}
+                {steps[step]}
               </h2>
             </div>
 
@@ -507,31 +473,31 @@ export function TeamApplication({ local }: { local: boolean }) {
 
             {/* STEP 0: Team & Leader Details */}
             {step === 0 && (
-              <div className="application-step-content">
+              <div className="application-step-content" key={step}>
                 <div className="application-grid">
                   {textField(
                     "temporaryTeamName",
-                    "Temporary Team Name / Identifier *",
+                    "Delegation name *",
                     draft.temporaryTeamName,
                     (v) => change({ ...draft, temporaryTeamName: v }),
                     "text",
-                    "e.g. Democratic Alliance Hyderabad"
+                    "e.g. MJCET Debating Society",
                   )}
                   {textField(
                     "applicationEmail",
-                    "Primary Application Email *",
+                    "Application email *",
                     draft.applicationEmail,
                     (v) => change({ ...draft, applicationEmail: v }),
                     "email",
-                    "e.g. delegation@college.edu"
+                    "e.g. delegation@college.edu",
                   )}
                   {textField(
                     "teamLeader.fullName",
-                    "Team Leader’s Full Name (as per College ID) *",
+                    "Leader’s name as shown on college ID *",
                     leader.fullName,
                     (v) => setLeader("fullName", v),
                     "text",
-                    "e.g. Ayesha Siddiqua"
+                    "e.g. Ayesha Siddiqua",
                   )}
                   {textField(
                     "teamLeader.email",
@@ -539,23 +505,23 @@ export function TeamApplication({ local }: { local: boolean }) {
                     leader.email,
                     (v) => setLeader("email", v),
                     "email",
-                    "e.g. ayesha.s@college.edu"
+                    "e.g. ayesha.s@college.edu",
                   )}
                   {textField(
                     "teamLeader.contactNumber",
-                    "Leader’s WhatsApp Contact Number *",
+                    "Leader’s WhatsApp number *",
                     leader.contactNumber,
                     (v) => setLeader("contactNumber", v),
                     "tel",
-                    "10-digit mobile number"
+                    "10-digit mobile number",
                   )}
                   {textField(
                     "teamLeader.collegeName",
-                    "College / Educational Institution *",
+                    "College or institution *",
                     leader.collegeName,
                     (v) => setLeader("collegeName", v),
                     "text",
-                    "e.g. Muffakham Jah College of Engineering & Technology"
+                    "e.g. Muffakham Jah College of Engineering & Technology",
                   )}
                   <Field name="teamLeader.yearOfStudy" label="Year of Study *" errors={errors}>
                     <select
@@ -571,6 +537,13 @@ export function TeamApplication({ local }: { local: boolean }) {
                       ))}
                     </select>
                   </Field>
+                  {leader.yearOfStudy === "Others" &&
+                    textField(
+                      "teamLeader.yearOfStudyOther",
+                      "Year or category *",
+                      leader.yearOfStudyOther ?? "",
+                      (value) => setLeader("yearOfStudyOther", value),
+                    )}
                   <Field
                     name="teamLeader.courseBranch"
                     label="Course / Branch of Study (Optional)"
@@ -597,7 +570,7 @@ export function TeamApplication({ local }: { local: boolean }) {
 
             {/* STEP 1: Delegates & Platform */}
             {step === 1 && (
-              <div className="application-step-content">
+              <div className="application-step-content" key={step}>
                 <div className="members-progress-banner">
                   <span className="summit-label">TEAM COMPOSITION</span>
                   <h3>Additional Delegates (Members 2 to 5)</h3>
@@ -614,7 +587,7 @@ export function TeamApplication({ local }: { local: boolean }) {
                       change({
                         ...draft,
                         members: draft.members.map((entry, i) =>
-                          i === index ? { ...entry, [key]: value } : entry
+                          i === index ? { ...entry, [key]: value } : entry,
                         ),
                       });
 
@@ -634,7 +607,7 @@ export function TeamApplication({ local }: { local: boolean }) {
                             member.fullName,
                             (v) => update("fullName", v),
                             "text",
-                            "Full name as on ID"
+                            "Full name as on ID",
                           )}
                           {textField(
                             `members.${index}.contactNumber`,
@@ -642,7 +615,7 @@ export function TeamApplication({ local }: { local: boolean }) {
                             member.contactNumber,
                             (v) => update("contactNumber", v),
                             "tel",
-                            "10-digit phone number"
+                            "10-digit phone number",
                           )}
                           {textField(
                             `members.${index}.email`,
@@ -650,7 +623,7 @@ export function TeamApplication({ local }: { local: boolean }) {
                             member.email ?? "",
                             (v) => update("email", v),
                             "email",
-                            "name@example.com"
+                            "name@example.com",
                           )}
                           {textField(
                             `members.${index}.college`,
@@ -658,7 +631,7 @@ export function TeamApplication({ local }: { local: boolean }) {
                             member.college ?? "",
                             (v) => update("college", v),
                             "text",
-                            "Leave empty if same college"
+                            "Leave empty if same college",
                           )}
                         </div>
                       </div>
@@ -695,6 +668,17 @@ export function TeamApplication({ local }: { local: boolean }) {
                     </div>
                   </fieldset>
 
+                  {draft.experience.hasNssMjcetMun &&
+                    textField(
+                      "experience.munEventDetails",
+                      "MUN participation details (optional)",
+                      draft.experience.munEventDetails ?? "",
+                      (value) =>
+                        change({
+                          ...draft,
+                          experience: { ...draft.experience, munEventDetails: value },
+                        }),
+                    )}
                   <div className="skills-checklist-wrap">
                     <label className="field-group-label">
                       Select your team's strongest areas of competence (Select all that apply):
@@ -703,7 +687,10 @@ export function TeamApplication({ local }: { local: boolean }) {
                       {strongestAreas.map((skill) => {
                         const checked = draft.experience.strongestAreas.includes(skill);
                         return (
-                          <label key={skill} className={`skill-chip ${checked ? "is-checked" : ""}`}>
+                          <label
+                            key={skill}
+                            className={`skill-chip ${checked ? "is-checked" : ""}`}
+                          >
                             <input
                               type="checkbox"
                               checked={checked}
@@ -749,11 +736,7 @@ export function TeamApplication({ local }: { local: boolean }) {
                 </div>
 
                 <div className="application-nav-actions">
-                  <button
-                    type="button"
-                    className="summit-button"
-                    onClick={() => goTo(0)}
-                  >
+                  <button type="button" className="summit-button" onClick={() => goTo(0)}>
                     ← Back to Leader
                   </button>
                   <button type="submit" className="summit-button summit-button-gold">
@@ -765,17 +748,13 @@ export function TeamApplication({ local }: { local: boolean }) {
 
             {/* STEP 2: Review & Submit */}
             {step === 2 && (
-              <div className="application-step-content">
+              <div className="application-step-content" key={step}>
                 <div className="review-summary-container">
                   {/* Summary Card 1: Team & Leader */}
                   <div className="review-section-card">
                     <div className="review-card-head">
-                      <h4>01 // Team & Leader</h4>
-                      <button
-                        type="button"
-                        className="review-edit-btn"
-                        onClick={() => goTo(0)}
-                      >
+                      <h4>Team and leader</h4>
+                      <button type="button" className="review-edit-btn" onClick={() => goTo(0)}>
                         <Edit3 size={14} /> Edit
                       </button>
                     </div>
@@ -803,7 +782,9 @@ export function TeamApplication({ local }: { local: boolean }) {
                       <div>
                         <dt>Year & Branch</dt>
                         <dd>
-                          {leader.yearOfStudy}
+                          {leader.yearOfStudy === "Others"
+                            ? leader.yearOfStudyOther
+                            : leader.yearOfStudy}
                           {leader.courseBranch ? ` · ${leader.courseBranch}` : ""}
                         </dd>
                       </div>
@@ -813,18 +794,15 @@ export function TeamApplication({ local }: { local: boolean }) {
                   {/* Summary Card 2: Delegates */}
                   <div className="review-section-card">
                     <div className="review-card-head">
-                      <h4>02 // Parliamentary Delegation (5 Members)</h4>
-                      <button
-                        type="button"
-                        className="review-edit-btn"
-                        onClick={() => goTo(1)}
-                      >
+                      <h4>Delegation members</h4>
+                      <button type="button" className="review-edit-btn" onClick={() => goTo(1)}>
                         <Edit3 size={14} /> Edit
                       </button>
                     </div>
                     <ul className="review-delegates-list">
                       <li>
-                        <strong>Member 1 (Leader):</strong> {leader.fullName} ({leader.contactNumber})
+                        <strong>Member 1 (Leader):</strong> {leader.fullName} (
+                        {leader.contactNumber})
                       </li>
                       {draft.members.map((m, idx) => (
                         <li key={idx}>
@@ -839,12 +817,8 @@ export function TeamApplication({ local }: { local: boolean }) {
                   {/* Summary Card 3: Platform & Agenda */}
                   <div className="review-section-card">
                     <div className="review-card-head">
-                      <h4>03 // Platform & Agenda</h4>
-                      <button
-                        type="button"
-                        className="review-edit-btn"
-                        onClick={() => goTo(1)}
-                      >
+                      <h4>Platform and agenda</h4>
+                      <button type="button" className="review-edit-btn" onClick={() => goTo(1)}>
                         <Edit3 size={14} /> Edit
                       </button>
                     </div>
@@ -853,6 +827,7 @@ export function TeamApplication({ local }: { local: boolean }) {
                         <strong>Strongest Areas:</strong>{" "}
                         {draft.experience.strongestAreas.join(", ") || "None selected"}
                       </p>
+
                       <p>
                         <strong>Policy Agenda:</strong> {draft.politicalAgenda}
                       </p>
@@ -878,9 +853,7 @@ export function TeamApplication({ local }: { local: boolean }) {
                       }
                     />
                     <span>
-                      I declare that all five delegation members are bona fide collegiate students
-                      and agree to abide by the official Rules of Parliamentary Procedure and Code of
-                      Conduct of the Youth Democratic Summit.
+                      I have read, understood and agree to abide by the <Link to="/code-of-conduct" target="_blank">Code of Conduct</Link> of the Youth Democratic Summit.
                     </span>
                   </label>
                   {errors["declarations.teamDeclaration"] && (
@@ -904,8 +877,8 @@ export function TeamApplication({ local }: { local: boolean }) {
                       }
                     />
                     <span>
-                      As Team Leader, I confirm that the contact information supplied is accurate and
-                      will serve as the primary channel for allotment notifications.
+                      As Team Leader, I confirm that the contact information supplied is accurate
+                      and will serve as the primary channel for allotment notifications.
                     </span>
                   </label>
                   {errors["declarations.teamLeaderConfirmation"] && (
@@ -916,11 +889,7 @@ export function TeamApplication({ local }: { local: boolean }) {
                 </div>
 
                 <div className="application-nav-actions">
-                  <button
-                    type="button"
-                    className="summit-button"
-                    onClick={() => goTo(1)}
-                  >
+                  <button type="button" className="summit-button" onClick={() => goTo(1)}>
                     ← Back to Delegates
                   </button>
                   <button
@@ -928,7 +897,11 @@ export function TeamApplication({ local }: { local: boolean }) {
                     className="summit-button summit-button-gold submit-final-btn"
                     disabled={submitting}
                   >
-                    {submitting ? "Transmitting Application..." : "Submit Official Application"}
+                    {submitting
+                      ? "Saving application…"
+                      : local
+                        ? "Save local test application"
+                        : "Submit application"}
                   </button>
                 </div>
               </div>
@@ -938,9 +911,7 @@ export function TeamApplication({ local }: { local: boolean }) {
       </section>
 
       {/* Right Column: Live YDS Delegate Pass (Desktop) */}
-      <aside className="desktop-pass-column">
-        <LiveDelegatePass />
-      </aside>
+      <aside className="desktop-pass-column">{rosterCard}</aside>
     </div>
   );
 }

@@ -34,7 +34,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -90,8 +90,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Youth Democratic Summit 2026 | NSS MJCET" },
       { property: "og:locale", content: "en_IN" },
       { property: "og:image", content: "https://www.ydsnssmjcet.in/yds-logo.png" },
-      { property: "og:image:width", content: "512" },
-      { property: "og:image:height", content: "512" },
+      { property: "og:image:width", content: "455" },
+      { property: "og:image:height", content: "466" },
       { property: "og:image:alt", content: "Youth Democratic Summit 2026 — NSS MJCET" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "https://www.ydsnssmjcet.in/yds-logo.png" },
@@ -105,7 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,300;1,400&family=DM+Sans:wght@400;500;600;700&display=swap" },
-      { rel: "icon", href: "/nss-logo.png", type: "image/png" },
+      { rel: "icon", href: "/yds-logo.png", type: "image/png" },
       { rel: "apple-touch-icon", href: "/yds-logo.png" },
       { rel: "canonical", href: "https://www.ydsnssmjcet.in/" },
     ],
@@ -123,6 +123,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        {import.meta.env['VITE_YDS_REHEARSAL'] === "true" && <div className="rehearsal-indicator">Local rehearsal · Sample registrations and results</div>}
         {children}
         <Scripts />
       </body>

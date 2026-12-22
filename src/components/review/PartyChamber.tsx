@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Award, Compass, Landmark, ShieldCheck } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { type CSSProperties } from "react";
-import { Emblem, PartyList, type DirectoryProps } from "./PartyDirectory";
+import { Emblem, type DirectoryProps } from "./PartyDirectory";
 import { partyLabel } from "./party-data";
 import "./party-chamber.css";
 
@@ -28,11 +28,9 @@ function chamberPosition(index: number): CSSProperties {
 
 export function PartyChamber({
   parties,
-  query,
-  onSearch,
   selectedId,
   onSelect,
-}: DirectoryProps & {
+}: Pick<DirectoryProps, "parties"> & {
   selectedId: string;
   onSelect: (id: string) => void;
 }) {
@@ -44,46 +42,18 @@ export function PartyChamber({
         <section className="party-chamber" aria-label="Explore the parliamentary chamber">
           <div className="chamber-plan">
             <header className="chamber-plan-header">
-              <div className="chamber-title-row">
-                <span className="summit-label">HEMICYCLE SEATING ARCHITECTURE</span>
-                <span className="chamber-seat-count-tag">
-                  <Landmark size={13} className="inline-icon" /> 25 ACCREDITED BENCHES
-                </span>
-              </div>
-              <h2 className="chamber-heading">
-                The <em>Chamber.</em>
-              </h2>
-              <p className="chamber-subtext">
-                Select any party emblem along the parliamentary hemicycle to inspect its delegation
-                charter, political bloc, and legislative priorities.
-              </p>
+              <h2 className="chamber-heading">The seating plan.</h2>
+              <p>Select a party emblem to explore its delegation.</p>
             </header>
-
             <div className="chamber-benches">
-              {/* Radial Gangway Guidelines */}
-              <div className="chamber-gangway gangway-left" aria-hidden="true" />
-              <div className="chamber-gangway gangway-center" aria-hidden="true" />
-              <div className="chamber-gangway gangway-right" aria-hidden="true" />
-
               {/* Hemicycle Arcs */}
               <div className="chamber-arch chamber-arch-outer" aria-hidden="true" />
               <div className="chamber-arch chamber-arch-middle" aria-hidden="true" />
               <div className="chamber-arch chamber-arch-inner" aria-hidden="true" />
 
-              {/* Side Benches Labels */}
-              <div className="chamber-wing-label wing-treasury" aria-hidden="true">
-                TREASURY BENCHES
-              </div>
-              <div className="chamber-wing-label wing-opposition" aria-hidden="true">
-                OPPOSITION BENCHES
-              </div>
-
-              {/* Speaker's Dais / Podium */}
-              <div className="chamber-dais" aria-hidden="true">
-                <div className="dais-pillar" />
-                <span className="dais-badge">SPEAKER'S ROSTRUM</span>
-              </div>
-
+              <span className="chamber-rostrum" aria-hidden="true">
+                Speaker
+              </span>
               {/* Party Seat Pins */}
               {parties.map((party, index) => {
                 const isSelected = party.id === selected.id;
@@ -99,82 +69,54 @@ export function PartyChamber({
                     aria-pressed={isSelected}
                     title={partyLabel(party)}
                   >
-                    <span className="chamber-seat-glow" />
                     <span className="chamber-party-bezel">
                       <Emblem key={party.logoId} party={party} />
                     </span>
-                    <span className="chamber-party-abbr-tooltip">{party.abbreviation || party.name.slice(0, 4)}</span>
+                    <span className="chamber-party-abbr-tooltip">
+                      {party.abbreviation || party.name.slice(0, 4)}
+                    </span>
                   </button>
                 );
               })}
             </div>
-
-            <div className="chamber-legend-bar">
-              <span className="legend-item">
-                <span className="legend-dot treasury-dot" /> Treasury Front
-              </span>
-              <span className="legend-item">
-                <span className="legend-dot opposition-dot" /> Opposition Front
-              </span>
-              <span className="legend-item">
-                <span className="legend-dot crossbench-dot" /> Cross Benches & Regional
-              </span>
-            </div>
+            <label className="chamber-picker">
+              Find a party
+              <select
+                value={selected.id}
+                aria-controls="chamber-docket"
+                onChange={(event) => onSelect(event.target.value)}
+              >
+                {parties.map((party) => (
+                  <option key={party.id} value={party.id}>
+                    {partyLabel(party)}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-
-          {/* Dossier Card on Right */}
           <div className="chamber-docket" id="chamber-docket" aria-live="polite">
-            <div className="docket-status-header">
-              <span className="docket-status-tag">
-                <ShieldCheck size={14} className="inline-icon" /> ACCREDITED DOSSIER
-              </span>
-              <span className="docket-bloc-pill">{selected.classification || "PARLIAMENTARY BLOC"}</span>
-            </div>
-
-            <div className="docket-emblem-container">
-              <div className="docket-emblem-halo" />
-              <div className="docket-emblem" data-docket-emblem>
-                <Emblem key={selected.id} party={selected} />
-              </div>
-            </div>
-
-            <div className="docket-meta-block">
-              {selected.abbreviation && (
-                <span className="docket-abbr-badge">{selected.abbreviation}</span>
-              )}
-              <h3 className="docket-party-name">{partyLabel(selected)}</h3>
-              {selected.region && (
-                <div className="docket-region-line">
-                  <Compass size={14} className="inline-icon" />
-                  <span>Regional Jurisdiction: <strong>{selected.region}</strong></span>
-                </div>
-              )}
-            </div>
-
-            <div className="docket-desc-box">
-              <span className="docket-box-label">PRIORITIES & MANIFESTO</span>
-              <p className="docket-description">
-                {selected.ideology ||
-                  selected.historyDescription?.slice(0, 180) ||
-                  "A certified parliamentary delegation registered for legislative floor debates and committee review at the Youth Democratic Summit."}
+            <div className="bench-summary" key={selected.id}>
+              <p className="folio-label">
+                {[selected.abbreviation, selected.classification].filter(Boolean).join(" · ")}
               </p>
-            </div>
-
-            <div className="docket-footer-action">
+              <span className="dp-party-emblem">
+                <Emblem key={selected.id} party={selected} />
+              </span>
+              <h3>{partyLabel(selected)}</h3>
+              {selected.region && <p className="bench-region">{selected.region}</p>}
+              <p>{selected.ideology}</p>
               <Link
                 to="/parties/$partyId"
                 params={{ partyId: selected.id }}
+                className="bench-profile"
                 viewTransition
-                className="docket-cta-button"
               >
-                <span>Inspect Full Dossier</span>
-                <ArrowUpRight size={16} />
+                Read party brief <ArrowUpRight size={16} />
               </Link>
             </div>
           </div>
         </section>
       )}
-      <PartyList parties={parties} query={query} onSearch={onSearch} />
     </>
   );
 }

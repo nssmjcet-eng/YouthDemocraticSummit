@@ -1,93 +1,38 @@
-.yds-cursor-root {
+.summit-cursor {
   position: fixed;
-  top: 0;
   left: 0;
-  width: 100vw;
-  height: 100vh;
+  top: 0;
   pointer-events: none;
-  z-index: 99999;
-  transition: opacity 0.2s ease;
+  z-index: 2147483646;
+  mix-blend-mode: difference;
 }
-
-.yds-cursor-root.is-hidden {
-  opacity: 0;
-}
-
-.yds-cursor-dot {
+.summit-cursor i {
+  display: block;
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 6px;
-  height: 6px;
-  margin-top: -3px;
-  margin-left: -3px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background-color: #f59e0b;
-  box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
-  pointer-events: none;
-  transition: transform 0.05s ease-out, opacity 0.2s ease;
-  will-change: transform;
+  background: #fffdf5;
+  transform: translate(-50%, -50%);
+  transition:
+    width 0.17s,
+    height 0.17s;
 }
-
-.yds-cursor-ring {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 32px;
-  height: 32px;
-  margin-top: -16px;
-  margin-left: -16px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(227, 194, 138, 0.45);
-  background-color: rgba(227, 194, 138, 0.05);
-  pointer-events: none;
-  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              margin 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.25s ease,
-              background-color 0.25s ease,
-              box-shadow 0.25s ease;
-  will-change: transform;
+.summit-cursor.expanded i {
+  width: 51px;
+  height: 51px;
 }
-
-/* Hover state over interactive elements */
-.yds-cursor-root.is-hovered .yds-cursor-ring {
-  width: 52px;
-  height: 52px;
-  margin-top: -26px;
-  margin-left: -26px;
-  border-color: rgba(245, 158, 11, 0.85);
-  background-color: rgba(245, 158, 11, 0.12);
-  box-shadow: 0 0 20px rgba(245, 158, 11, 0.25);
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .has-summit-cursor :is(.summit-home, .summit-shell),
+  .has-summit-cursor :is(.summit-home, .summit-shell) * {
+    cursor: none !important;
+  }
+  .has-summit-cursor :is(input, textarea) {
+    cursor: text !important;
+  }
 }
-
-.yds-cursor-root.is-hovered .yds-cursor-dot {
-  opacity: 0.6;
-}
-
-/* Strongest response over the footer particle lettering */
-.yds-cursor-root.is-particle .yds-cursor-ring {
-  width: 76px;
-  height: 76px;
-  margin-top: -38px;
-  margin-left: -38px;
-  border-color: #f97316;
-  background-color: rgba(249, 115, 22, 0.2);
-  box-shadow: 0 0 35px rgba(249, 115, 22, 0.5), inset 0 0 15px rgba(245, 158, 11, 0.3);
-  transform-origin: center center;
-}
-
-.yds-cursor-root.is-particle .yds-cursor-dot {
-  width: 8px;
-  height: 8px;
-  margin-top: -4px;
-  margin-left: -4px;
-  background-color: #fff;
-  box-shadow: 0 0 15px #f59e0b, 0 0 30px #f97316;
-}
-
-@media (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .yds-cursor-root {
-    display: none !important;
+@media (prefers-reduced-motion: reduce) {
+  .summit-cursor {
+    display: none;
   }
 }

@@ -12,17 +12,31 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CodeOfConductRouteImport } from './routes/code-of-conduct'
 import { Route as DevelopersRouteImport } from './routes/developers'
-import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as JudgesRouteImport } from './routes/judges'
 import { Route as OrganisersRouteImport } from './routes/organisers'
 import { Route as OrganizersRouteImport } from './routes/organizers'
+import { Route as PresidingOfficerRouteImport } from './routes/presiding-officer'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ResultsRouteImport } from './routes/results'
+import { Route as SansadLiveRouteImport } from './routes/sansad-live'
 import { Route as SponsorsRouteImport } from './routes/sponsors'
 import { Route as StructureRouteImport } from './routes/structure'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ParticipantsIndexRouteImport } from './routes/participants.index'
+import { Route as ParticipantsDashboardRouteImport } from './routes/participants.dashboard'
 import { Route as PartiesIndexRouteImport } from './routes/parties.index'
 import { Route as PartiesPartyIdRouteImport } from './routes/parties.$partyId'
+import { Route as SansadLiveIndexRouteImport } from './routes/sansad-live.index'
+import { Route as SansadLiveArchivesRouteImport } from './routes/sansad-live.archives'
+import { Route as SansadLiveChamberRouteImport } from './routes/sansad-live.chamber'
+import { Route as SansadLiveElectronicDivisionRouteImport } from './routes/sansad-live.electronic-division'
+import { Route as SansadLiveGuideRouteImport } from './routes/sansad-live.guide'
+import { Route as SansadLiveLegislationRouteImport } from './routes/sansad-live.legislation'
+import { Route as SansadLiveProceedingsRouteImport } from './routes/sansad-live.proceedings'
+import { Route as SansadLiveResultsRouteImport } from './routes/sansad-live.results'
+import { Route as PartiesBlocBlocKeyRouteImport } from './routes/parties.bloc.$blocKey'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,14 +52,19 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CodeOfConductRoute = CodeOfConductRouteImport.update({
+  id: '/code-of-conduct',
+  path: '/code-of-conduct',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevelopersRoute = DevelopersRouteImport.update({
   id: '/developers',
   path: '/developers',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GalleryRoute = GalleryRouteImport.update({
-  id: '/gallery',
-  path: '/gallery',
+const JudgesRoute = JudgesRouteImport.update({
+  id: '/judges',
+  path: '/judges',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrganisersRoute = OrganisersRouteImport.update({
@@ -58,6 +77,11 @@ const OrganizersRoute = OrganizersRouteImport.update({
   path: '/organizers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PresidingOfficerRoute = PresidingOfficerRouteImport.update({
+  id: '/presiding-officer',
+  path: '/presiding-officer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
@@ -66,6 +90,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const ResultsRoute = ResultsRouteImport.update({
   id: '/results',
   path: '/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SansadLiveRoute = SansadLiveRouteImport.update({
+  id: '/sansad-live',
+  path: '/sansad-live',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SponsorsRoute = SponsorsRouteImport.update({
@@ -83,6 +112,16 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ParticipantsIndexRoute = ParticipantsIndexRouteImport.update({
+  id: '/participants/',
+  path: '/participants/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParticipantsDashboardRoute = ParticipantsDashboardRouteImport.update({
+  id: '/participants/dashboard',
+  path: '/participants/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PartiesIndexRoute = PartiesIndexRouteImport.update({
   id: '/parties/',
   path: '/parties/',
@@ -93,117 +132,251 @@ const PartiesPartyIdRoute = PartiesPartyIdRouteImport.update({
   path: '/parties/$partyId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SansadLiveIndexRoute = SansadLiveIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SansadLiveRoute,
+} as any)
+const SansadLiveArchivesRoute = SansadLiveArchivesRouteImport.update({
+  id: '/archives',
+  path: '/archives',
+  getParentRoute: () => SansadLiveRoute,
+} as any)
+const SansadLiveChamberRoute = SansadLiveChamberRouteImport.update({
+  id: '/chamber',
+  path: '/chamber',
+  getParentRoute: () => SansadLiveRoute,
+} as any)
+const SansadLiveElectronicDivisionRoute =
+  SansadLiveElectronicDivisionRouteImport.update({
+    id: '/electronic-division',
+    path: '/electronic-division',
+    getParentRoute: () => SansadLiveRoute,
+  } as any)
+const SansadLiveGuideRoute = SansadLiveGuideRouteImport.update({
+  id: '/guide',
+  path: '/guide',
+  getParentRoute: () => SansadLiveRoute,
+} as any)
+const SansadLiveLegislationRoute = SansadLiveLegislationRouteImport.update({
+  id: '/legislation',
+  path: '/legislation',
+  getParentRoute: () => SansadLiveRoute,
+} as any)
+const SansadLiveProceedingsRoute = SansadLiveProceedingsRouteImport.update({
+  id: '/proceedings',
+  path: '/proceedings',
+  getParentRoute: () => SansadLiveRoute,
+} as any)
+const SansadLiveResultsRoute = SansadLiveResultsRouteImport.update({
+  id: '/results',
+  path: '/results',
+  getParentRoute: () => SansadLiveRoute,
+} as any)
+const PartiesBlocBlocKeyRoute = PartiesBlocBlocKeyRouteImport.update({
+  id: '/parties/bloc/$blocKey',
+  path: '/parties/bloc/$blocKey',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/code-of-conduct': typeof CodeOfConductRoute
   '/developers': typeof DevelopersRoute
-  '/gallery': typeof GalleryRoute
+  '/judges': typeof JudgesRoute
   '/organisers': typeof OrganisersRoute
   '/organizers': typeof OrganizersRoute
+  '/presiding-officer': typeof PresidingOfficerRoute
   '/register': typeof RegisterRoute
   '/results': typeof ResultsRoute
+  '/sansad-live': typeof SansadLiveRouteWithChildren
   '/sponsors': typeof SponsorsRoute
   '/structure': typeof StructureRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/participants/dashboard': typeof ParticipantsDashboardRoute
   '/parties/$partyId': typeof PartiesPartyIdRoute
+  '/sansad-live/archives': typeof SansadLiveArchivesRoute
+  '/sansad-live/chamber': typeof SansadLiveChamberRoute
+  '/sansad-live/electronic-division': typeof SansadLiveElectronicDivisionRoute
+  '/sansad-live/guide': typeof SansadLiveGuideRoute
+  '/sansad-live/legislation': typeof SansadLiveLegislationRoute
+  '/sansad-live/proceedings': typeof SansadLiveProceedingsRoute
+  '/sansad-live/results': typeof SansadLiveResultsRoute
+  '/participants/': typeof ParticipantsIndexRoute
   '/parties/': typeof PartiesIndexRoute
+  '/sansad-live/': typeof SansadLiveIndexRoute
+  '/parties/bloc/$blocKey': typeof PartiesBlocBlocKeyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/code-of-conduct': typeof CodeOfConductRoute
   '/developers': typeof DevelopersRoute
-  '/gallery': typeof GalleryRoute
+  '/judges': typeof JudgesRoute
   '/organisers': typeof OrganisersRoute
   '/organizers': typeof OrganizersRoute
+  '/presiding-officer': typeof PresidingOfficerRoute
   '/register': typeof RegisterRoute
   '/results': typeof ResultsRoute
   '/sponsors': typeof SponsorsRoute
   '/structure': typeof StructureRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/participants/dashboard': typeof ParticipantsDashboardRoute
   '/parties/$partyId': typeof PartiesPartyIdRoute
+  '/sansad-live/archives': typeof SansadLiveArchivesRoute
+  '/sansad-live/chamber': typeof SansadLiveChamberRoute
+  '/sansad-live/electronic-division': typeof SansadLiveElectronicDivisionRoute
+  '/sansad-live/guide': typeof SansadLiveGuideRoute
+  '/sansad-live/legislation': typeof SansadLiveLegislationRoute
+  '/sansad-live/proceedings': typeof SansadLiveProceedingsRoute
+  '/sansad-live/results': typeof SansadLiveResultsRoute
+  '/participants': typeof ParticipantsIndexRoute
   '/parties': typeof PartiesIndexRoute
+  '/sansad-live': typeof SansadLiveIndexRoute
+  '/parties/bloc/$blocKey': typeof PartiesBlocBlocKeyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/code-of-conduct': typeof CodeOfConductRoute
   '/developers': typeof DevelopersRoute
-  '/gallery': typeof GalleryRoute
+  '/judges': typeof JudgesRoute
   '/organisers': typeof OrganisersRoute
   '/organizers': typeof OrganizersRoute
+  '/presiding-officer': typeof PresidingOfficerRoute
   '/register': typeof RegisterRoute
   '/results': typeof ResultsRoute
+  '/sansad-live': typeof SansadLiveRouteWithChildren
   '/sponsors': typeof SponsorsRoute
   '/structure': typeof StructureRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/participants/dashboard': typeof ParticipantsDashboardRoute
   '/parties/$partyId': typeof PartiesPartyIdRoute
+  '/sansad-live/archives': typeof SansadLiveArchivesRoute
+  '/sansad-live/chamber': typeof SansadLiveChamberRoute
+  '/sansad-live/electronic-division': typeof SansadLiveElectronicDivisionRoute
+  '/sansad-live/guide': typeof SansadLiveGuideRoute
+  '/sansad-live/legislation': typeof SansadLiveLegislationRoute
+  '/sansad-live/proceedings': typeof SansadLiveProceedingsRoute
+  '/sansad-live/results': typeof SansadLiveResultsRoute
+  '/participants/': typeof ParticipantsIndexRoute
   '/parties/': typeof PartiesIndexRoute
+  '/sansad-live/': typeof SansadLiveIndexRoute
+  '/parties/bloc/$blocKey': typeof PartiesBlocBlocKeyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/code-of-conduct'
     | '/developers'
-    | '/gallery'
+    | '/judges'
     | '/organisers'
     | '/organizers'
+    | '/presiding-officer'
     | '/register'
     | '/results'
+    | '/sansad-live'
     | '/sponsors'
     | '/structure'
     | '/admin'
+    | '/participants/dashboard'
     | '/parties/$partyId'
+    | '/sansad-live/archives'
+    | '/sansad-live/chamber'
+    | '/sansad-live/electronic-division'
+    | '/sansad-live/guide'
+    | '/sansad-live/legislation'
+    | '/sansad-live/proceedings'
+    | '/sansad-live/results'
+    | '/participants/'
     | '/parties/'
+    | '/sansad-live/'
+    | '/parties/bloc/$blocKey'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/code-of-conduct'
     | '/developers'
-    | '/gallery'
+    | '/judges'
     | '/organisers'
     | '/organizers'
+    | '/presiding-officer'
     | '/register'
     | '/results'
     | '/sponsors'
     | '/structure'
     | '/admin'
+    | '/participants/dashboard'
     | '/parties/$partyId'
+    | '/sansad-live/archives'
+    | '/sansad-live/chamber'
+    | '/sansad-live/electronic-division'
+    | '/sansad-live/guide'
+    | '/sansad-live/legislation'
+    | '/sansad-live/proceedings'
+    | '/sansad-live/results'
+    | '/participants'
     | '/parties'
+    | '/sansad-live'
+    | '/parties/bloc/$blocKey'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/code-of-conduct'
     | '/developers'
-    | '/gallery'
+    | '/judges'
     | '/organisers'
     | '/organizers'
+    | '/presiding-officer'
     | '/register'
     | '/results'
+    | '/sansad-live'
     | '/sponsors'
     | '/structure'
     | '/_authenticated/admin'
+    | '/participants/dashboard'
     | '/parties/$partyId'
+    | '/sansad-live/archives'
+    | '/sansad-live/chamber'
+    | '/sansad-live/electronic-division'
+    | '/sansad-live/guide'
+    | '/sansad-live/legislation'
+    | '/sansad-live/proceedings'
+    | '/sansad-live/results'
+    | '/participants/'
     | '/parties/'
+    | '/sansad-live/'
+    | '/parties/bloc/$blocKey'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CodeOfConductRoute: typeof CodeOfConductRoute
   DevelopersRoute: typeof DevelopersRoute
-  GalleryRoute: typeof GalleryRoute
+  JudgesRoute: typeof JudgesRoute
   OrganisersRoute: typeof OrganisersRoute
   OrganizersRoute: typeof OrganizersRoute
+  PresidingOfficerRoute: typeof PresidingOfficerRoute
   RegisterRoute: typeof RegisterRoute
   ResultsRoute: typeof ResultsRoute
+  SansadLiveRoute: typeof SansadLiveRouteWithChildren
   SponsorsRoute: typeof SponsorsRoute
   StructureRoute: typeof StructureRoute
+  ParticipantsDashboardRoute: typeof ParticipantsDashboardRoute
   PartiesPartyIdRoute: typeof PartiesPartyIdRoute
+  ParticipantsIndexRoute: typeof ParticipantsIndexRoute
   PartiesIndexRoute: typeof PartiesIndexRoute
+  PartiesBlocBlocKeyRoute: typeof PartiesBlocBlocKeyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -229,6 +402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/code-of-conduct': {
+      id: '/code-of-conduct'
+      path: '/code-of-conduct'
+      fullPath: '/code-of-conduct'
+      preLoaderRoute: typeof CodeOfConductRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/developers': {
       id: '/developers'
       path: '/developers'
@@ -236,11 +416,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevelopersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/gallery': {
-      id: '/gallery'
-      path: '/gallery'
-      fullPath: '/gallery'
-      preLoaderRoute: typeof GalleryRouteImport
+    '/judges': {
+      id: '/judges'
+      path: '/judges'
+      fullPath: '/judges'
+      preLoaderRoute: typeof JudgesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/organisers': {
@@ -257,6 +437,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrganizersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/presiding-officer': {
+      id: '/presiding-officer'
+      path: '/presiding-officer'
+      fullPath: '/presiding-officer'
+      preLoaderRoute: typeof PresidingOfficerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/register': {
       id: '/register'
       path: '/register'
@@ -269,6 +456,13 @@ declare module '@tanstack/react-router' {
       path: '/results'
       fullPath: '/results'
       preLoaderRoute: typeof ResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sansad-live': {
+      id: '/sansad-live'
+      path: '/sansad-live'
+      fullPath: '/sansad-live'
+      preLoaderRoute: typeof SansadLiveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sponsors': {
@@ -292,6 +486,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/participants/': {
+      id: '/participants/'
+      path: '/participants'
+      fullPath: '/participants/'
+      preLoaderRoute: typeof ParticipantsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/participants/dashboard': {
+      id: '/participants/dashboard'
+      path: '/participants/dashboard'
+      fullPath: '/participants/dashboard'
+      preLoaderRoute: typeof ParticipantsDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/parties/': {
       id: '/parties/'
       path: '/parties'
@@ -304,6 +512,69 @@ declare module '@tanstack/react-router' {
       path: '/parties/$partyId'
       fullPath: '/parties/$partyId'
       preLoaderRoute: typeof PartiesPartyIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sansad-live/': {
+      id: '/sansad-live/'
+      path: '/'
+      fullPath: '/sansad-live/'
+      preLoaderRoute: typeof SansadLiveIndexRouteImport
+      parentRoute: typeof SansadLiveRoute
+    }
+    '/sansad-live/archives': {
+      id: '/sansad-live/archives'
+      path: '/archives'
+      fullPath: '/sansad-live/archives'
+      preLoaderRoute: typeof SansadLiveArchivesRouteImport
+      parentRoute: typeof SansadLiveRoute
+    }
+    '/sansad-live/chamber': {
+      id: '/sansad-live/chamber'
+      path: '/chamber'
+      fullPath: '/sansad-live/chamber'
+      preLoaderRoute: typeof SansadLiveChamberRouteImport
+      parentRoute: typeof SansadLiveRoute
+    }
+    '/sansad-live/electronic-division': {
+      id: '/sansad-live/electronic-division'
+      path: '/electronic-division'
+      fullPath: '/sansad-live/electronic-division'
+      preLoaderRoute: typeof SansadLiveElectronicDivisionRouteImport
+      parentRoute: typeof SansadLiveRoute
+    }
+    '/sansad-live/guide': {
+      id: '/sansad-live/guide'
+      path: '/guide'
+      fullPath: '/sansad-live/guide'
+      preLoaderRoute: typeof SansadLiveGuideRouteImport
+      parentRoute: typeof SansadLiveRoute
+    }
+    '/sansad-live/legislation': {
+      id: '/sansad-live/legislation'
+      path: '/legislation'
+      fullPath: '/sansad-live/legislation'
+      preLoaderRoute: typeof SansadLiveLegislationRouteImport
+      parentRoute: typeof SansadLiveRoute
+    }
+    '/sansad-live/proceedings': {
+      id: '/sansad-live/proceedings'
+      path: '/proceedings'
+      fullPath: '/sansad-live/proceedings'
+      preLoaderRoute: typeof SansadLiveProceedingsRouteImport
+      parentRoute: typeof SansadLiveRoute
+    }
+    '/sansad-live/results': {
+      id: '/sansad-live/results'
+      path: '/results'
+      fullPath: '/sansad-live/results'
+      preLoaderRoute: typeof SansadLiveResultsRouteImport
+      parentRoute: typeof SansadLiveRoute
+    }
+    '/parties/bloc/$blocKey': {
+      id: '/parties/bloc/$blocKey'
+      path: '/parties/bloc/$blocKey'
+      fullPath: '/parties/bloc/$blocKey'
+      preLoaderRoute: typeof PartiesBlocBlocKeyRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -320,20 +591,52 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface SansadLiveRouteChildren {
+  SansadLiveArchivesRoute: typeof SansadLiveArchivesRoute
+  SansadLiveChamberRoute: typeof SansadLiveChamberRoute
+  SansadLiveElectronicDivisionRoute: typeof SansadLiveElectronicDivisionRoute
+  SansadLiveGuideRoute: typeof SansadLiveGuideRoute
+  SansadLiveLegislationRoute: typeof SansadLiveLegislationRoute
+  SansadLiveProceedingsRoute: typeof SansadLiveProceedingsRoute
+  SansadLiveResultsRoute: typeof SansadLiveResultsRoute
+  SansadLiveIndexRoute: typeof SansadLiveIndexRoute
+}
+
+const SansadLiveRouteChildren: SansadLiveRouteChildren = {
+  SansadLiveArchivesRoute: SansadLiveArchivesRoute,
+  SansadLiveChamberRoute: SansadLiveChamberRoute,
+  SansadLiveElectronicDivisionRoute: SansadLiveElectronicDivisionRoute,
+  SansadLiveGuideRoute: SansadLiveGuideRoute,
+  SansadLiveLegislationRoute: SansadLiveLegislationRoute,
+  SansadLiveProceedingsRoute: SansadLiveProceedingsRoute,
+  SansadLiveResultsRoute: SansadLiveResultsRoute,
+  SansadLiveIndexRoute: SansadLiveIndexRoute,
+}
+
+const SansadLiveRouteWithChildren = SansadLiveRoute._addFileChildren(
+  SansadLiveRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CodeOfConductRoute: CodeOfConductRoute,
   DevelopersRoute: DevelopersRoute,
-  GalleryRoute: GalleryRoute,
+  JudgesRoute: JudgesRoute,
   OrganisersRoute: OrganisersRoute,
   OrganizersRoute: OrganizersRoute,
+  PresidingOfficerRoute: PresidingOfficerRoute,
   RegisterRoute: RegisterRoute,
   ResultsRoute: ResultsRoute,
+  SansadLiveRoute: SansadLiveRouteWithChildren,
   SponsorsRoute: SponsorsRoute,
   StructureRoute: StructureRoute,
+  ParticipantsDashboardRoute: ParticipantsDashboardRoute,
   PartiesPartyIdRoute: PartiesPartyIdRoute,
+  ParticipantsIndexRoute: ParticipantsIndexRoute,
   PartiesIndexRoute: PartiesIndexRoute,
+  PartiesBlocBlocKeyRoute: PartiesBlocBlocKeyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

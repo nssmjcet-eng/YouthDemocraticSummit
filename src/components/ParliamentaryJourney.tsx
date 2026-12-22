@@ -41,7 +41,7 @@ export function ParliamentaryJourney() {
     participantJourney,
   } = PARLIAMENTARY_JOURNEY_CONFIG;
 
-  const currentDay: DayCard = threeDays[activeDayIndex];
+  const currentDay: DayCard = threeDays[activeDayIndex] ?? threeDays[0];
 
   return (
     <>
@@ -98,7 +98,7 @@ export function ParliamentaryJourney() {
                 onClick={() => setActiveDayIndex(idx)}
               >
                 <span className="tab-day-num">{d.dayNumber}</span>
-                <span className="tab-day-title">{d.title.split('&')[0].trim()}</span>
+                <span className="tab-day-title">{d.title.split('&')[0]?.trim()}</span>
                 <span className="tab-day-badge">{d.badge}</span>
               </button>
             ))}

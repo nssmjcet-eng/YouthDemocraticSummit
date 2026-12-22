@@ -1,60 +1,53 @@
-/* Parliamentary Desk Placards & Party Directory */
+.party-list {
+  padding-block: clamp(2rem, 5vw, 5rem);
+}
 .party-directory-header {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 2rem;
-  margin-bottom: 2rem;
+  gap: 1rem 2rem;
   flex-wrap: wrap;
 }
-
-.party-directory-subtitle {
-  font-size: 1rem;
-  color: var(--secondary-ink, #555);
-  margin-top: 0.5rem;
-  max-width: 50ch;
+.party-directory-header h2 {
+  font: 520 clamp(2.5rem, 5vw, 5.25rem)/1 var(--serif);
+  letter-spacing: -0.05em;
+  margin: 0;
 }
-
-.party-search-box {
+.party-search {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  border: 1.5px solid rgba(175, 137, 80, 0.4);
-  background: #0d1a24;
-  padding: 0.3rem 0.9rem;
-  border-radius: 4px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  min-width: 280px;
+  gap: 0.7rem;
+  border-bottom: 1px solid #748574;
+  color: #354d3e;
+  max-width: 100%;
 }
-
-.party-search-box input {
-  border: none;
+.party-search input {
   background: transparent;
-  width: 100%;
-  min-height: 40px;
-  font-size: 0.92rem;
-  color: #f0ece2;
-  outline: none;
+  color: #24382d;
+  padding: 0.6rem 0;
+  min-height: 44px;
+  min-width: 0;
+  width: min(62vw, 270px);
+  font:
+    500 0.89rem "DM Sans",
+    sans-serif;
 }
-
 .party-count {
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: #73552d;
-  margin-bottom: 1.5rem;
+  color: #5a685b;
+  font-size: 0.8rem;
+  margin: 0.9rem 0 2.5rem;
 }
-
 /* 3D Placard Grid */
 .party-placard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 2rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr));
+  gap: 1.5rem;
   perspective: 1200px;
 }
 
 .party-placard {
   position: relative;
+  min-height: 360px;
   height: 380px;
   perspective: 1200px;
   cursor: pointer;
@@ -75,10 +68,7 @@
   border-radius: 8px;
 }
 
-/* Flip trigger on desktop hover or focus */
-.party-placard:hover .placard-inner,
-.party-placard:focus-within .placard-inner,
-.party-placard.is-touch-flipped .placard-inner {
+.party-placard[data-flipped="true"] .placard-inner {
   transform: rotateY(180deg);
 }
 
@@ -102,7 +92,9 @@
 .placard-front {
   background: linear-gradient(175deg, #0e1c28 0%, #08121a 100%);
   border: 1px solid rgba(175, 137, 80, 0.35);
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.2);
+  box-shadow:
+    0 10px 25px -5px rgba(0, 0, 0, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.2);
   padding: 1.25rem 1.5rem 1.5rem;
   justify-content: space-between;
 }
@@ -120,7 +112,9 @@
   height: 8px;
   border-radius: 50%;
   background: radial-gradient(circle, #e3c28a 30%, #af8950 100%);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.2);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .placard-bloc-badge {
@@ -128,7 +122,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #73552d;
+  color: #d8bd94;
 }
 
 .placard-emblem-wrap {
@@ -168,7 +162,7 @@
 }
 
 .placard-party-name {
-  font-family: 'Poppins', sans-serif;
+  font-family: "DM Sans", sans-serif;
   font-weight: 700;
   font-size: 1.15rem;
   line-height: 1.25;
@@ -205,7 +199,7 @@
 }
 
 .placard-back-title {
-  font-family: 'Poppins', sans-serif;
+  font-family: "DM Sans", sans-serif;
   font-weight: 700;
   font-size: 1.15rem;
   line-height: 1.25;
@@ -253,7 +247,9 @@
   padding: 0.5rem 0.85rem;
   border-radius: 4px;
   text-decoration: none;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
 }
 
 .placard-brief-cta:hover {
@@ -261,23 +257,104 @@
   transform: translateY(-1px);
 }
 
-/* Reduced Motion fallback */
+.placard-flip {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.party-placard .placard-flip:focus-visible {
+  outline: 3px solid #a56a35;
+  outline-offset: 4px;
+}
+.placard-inner {
+  pointer-events: none;
+  z-index: 2;
+}
+.placard-back:not([inert]) .placard-brief-cta {
+  pointer-events: auto;
+}
+.placard-back {
+  overflow-y: auto;
+}
+.placard-back-content {
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .party-directory-header {
+    align-items: start;
+    flex-direction: column;
+  }
+  .party-placard-grid {
+    gap: 1rem;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .placard-inner {
+  .placard-inner,
+  .placard-emblem-wrap img {
     transition: none;
   }
-  .party-placard:hover .placard-front,
-  .party-placard:focus-within .placard-front {
-    opacity: 0;
-    pointer-events: none;
-  }
-  .party-placard:hover .placard-back,
-  .party-placard:focus-within .placard-back {
-    opacity: 1;
-    transform: none;
-  }
+  .party-placard[data-flipped="true"] .placard-inner,
   .placard-back {
-    opacity: 0;
     transform: none;
   }
+  .placard-front[aria-hidden="true"],
+  .placard-back[aria-hidden="true"] {
+    visibility: hidden;
+  }
+}
+
+.summit-shell .party-placard-grid .party-placard :is(.placard-party-name,.placard-back-title,.placard-abbr,.placard-bloc-badge,.placard-back-header) {color:#fff}
+.summit-shell .party-placard-grid .placard-party-name {display:block;overflow:visible}
+
+.summit-shell .placard-nameplate .placard-party-name { color: white; }
+
+
+/* Give both faces the height of the longer brief and keep links above the flip target. */
+.party-placard .mobile-party-link { display: none; }
+.party-placard-grid .party-placard { min-width: 0; height: auto; }
+.party-placard .placard-inner { display: grid; min-height: 100%; }
+.party-placard .placard-front, .party-placard .placard-back {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  height: auto;
+  min-width: 0;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+.placard-back:not([inert]) a { pointer-events: auto; }
+.placard-brief-cta { min-height: 44px; }
+.placard-back-header { flex-wrap: wrap; gap: .45rem; }
+.placard-front [role="tooltip"],
+.placard-back .group:not(:hover):not(:focus-visible) [role="tooltip"] { display: none; }
+.placard-back [role="tooltip"] {
+  white-space: normal;
+  max-width: 9rem;
+  width: max-content;
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .party-placard-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,16.5rem),1fr)); gap: 1.2rem; }
+  .party-placard-grid .party-placard { min-height: 0; }
+  .party-placard .placard-front, .party-placard .placard-back { padding: 1rem; }
+  .party-placard .placard-front { gap: .45rem; }
+  .party-placard .placard-emblem-wrap { padding: .5rem; }
+  .party-placard .placard-emblem-wrap img { width: 6.25rem; height: 6.25rem; }
+  .party-placard .placard-party-name { font-size: 1.15rem; text-wrap: balance; }
+  .party-placard .placard-abbr { font-size: .75rem; letter-spacing: .06em; }
+  .party-placard .placard-back-footer { padding-top: .65rem; margin-top: .8rem; }
+  .party-placard .placard-back-header { font-size: .75rem; letter-spacing: .055em; }
+  .party-placard .placard-back-desc { font-size: .94rem; }
+  .party-placard [role="tooltip"] { display: none; }
+  .party-placard .placard-front::after {
+    content: "Tap to turn  ↻";
+    color: #eed1a8;
+    font-size: .81rem;
+    margin-top: .35rem;
+  }
+  .party-directory-header .party-search, .party-directory-header .party-search input { width: 100%; font-size: 1rem; }
+  .party-directory-header h2 { font-size: clamp(2rem, 9vw, 3rem); }
+  .party-list .party-count { font-size: .9rem; margin-bottom: 1.3rem; }
 }

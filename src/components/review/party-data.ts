@@ -12,7 +12,7 @@ export type Party = {
   logoId?: string | null;
 };
 
-export function partyImage(party: Party) {
+export function partyImage(party: Pick<Party, "logoId">) {
   if (!party.logoId) return null;
   const archived = partySnapshot.find((entry) => entry.logoId === party.logoId);
   return archived ? `/published-material/${archived.logoId}.webp` : `/api/images/${party.logoId}`;

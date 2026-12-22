@@ -8,7 +8,7 @@ export const verifyAdminSession = createServerFn({ method: 'POST' })
     return {
       email: admin.email,
       role: admin.role,
-      isSuperAdmin: admin.isSuperAdmin,
+      permissions: admin.permissions, isSuperAdmin: admin.isSuperAdmin,
     };
   });
 
@@ -18,9 +18,9 @@ export const checkAdminSession = createServerFn({ method: 'POST' })
     try {
       const { requireAdminByToken } = await import('@/services/auth');
       const admin = await requireAdminByToken(data.idToken);
-      return { authorized: true, email: admin.email, role: admin.role, isSuperAdmin: admin.isSuperAdmin };
+      return { authorized: true, email: admin.email, role: admin.role, permissions: admin.permissions, isSuperAdmin: admin.isSuperAdmin };
     } catch (err) {
       console.error('[checkAdminSession] error:', err);
-      return { authorized: false, email: null, role: null, isSuperAdmin: false };
+      return { authorized: false, email: null, role: null, permissions: [], isSuperAdmin: false };
     }
   });

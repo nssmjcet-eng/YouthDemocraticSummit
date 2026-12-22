@@ -24,11 +24,6 @@ export type ExperienceDetails = {
   otherExperience?: string;
 };
 
-export type RecommendationDetails = {
-  hasRecommendation: boolean;
-  recommenderName?: string;
-};
-
 export type DeclarationsDetails = {
   teamDeclaration: boolean;
   teamLeaderConfirmation: boolean;
@@ -41,10 +36,9 @@ export type TeamApplicationPayload = {
   members: [MemberDetail, MemberDetail, MemberDetail, MemberDetail]; // 4 members + leader = 5 total
   experience: ExperienceDetails;
   politicalAgenda: string; // 200-300 words recommended
-  recommendation: RecommendationDetails;
   declarations: DeclarationsDetails;
   submittedAt: string;
-  status: 'PENDING' | 'ACCEPTED' | 'WAITLISTED' | 'DECLINED';
+  status: 'PENDING' | 'ACCEPTED' | 'SHORTLISTED' | 'WAITLISTED' | 'DECLINED';
   adminNotes?: string;
   assignedPartyId?: string | null;
   assignedPartyName?: string | null;

@@ -1,8 +1,11 @@
+import { YDS_CONFIG } from "@/config/yds";
+import { CommitteeGallery } from "@/components/review/CommitteeGallery";
 import { createFileRoute } from "@tanstack/react-router";
-import { Linkedin, User } from "lucide-react";
-import { ReviewShell } from "@/components/review/ReviewShell";
+import { Instagram, Linkedin } from "lucide-react";
+import { PageIntro, ReviewShell } from "@/components/review/ReviewShell";
 import { usePublicRecords } from "@/components/review/event-data";
 import { organiserSnapshot } from "@/config/published-community";
+import { NssEmblem } from "@/components/review/NssEmblem";
 import { NSS_CONFIG } from "@/config/nss";
 import "@/components/review/community.css";
 
@@ -11,154 +14,109 @@ export const Route = createFileRoute("/organisers")({
   component: Organisers,
 });
 
-type Organiser = {
-  id: string;
-  name: string;
-  designation: string;
-  photoId: string | null;
-  linkedinUrl?: string | null;
-};
-
-function PersonCard({ person }: { person: Organiser }) {
-  const isSnapshot = person.photoId === organiserSnapshot.photoId;
-  const photoSrc = person.photoId
-    ? isSnapshot
-      ? `/published-material/${person.photoId}.webp`
-      : `/api/images/${person.photoId}`
-    : null;
-
-  const initials = person.name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("");
-
-  return (
-    <div className="organiser-portrait-card">
-      <div className="organiser-portrait-media">
-        {photoSrc ? (
-          <img
-            src={photoSrc}
-            alt={person.name}
-            className="organiser-portrait-img"
-            width={240}
-            height={320}
-          />
-        ) : (
-          <div className="organiser-portrait-fallback">
-            <span className="fallback-initials">{initials}</span>
-            <User size={32} className="fallback-icon" />
-          </div>
-        )}
-      </div>
-
-      <div className="organiser-portrait-overlay">
-        <div className="organiser-overlay-text">
-          <span className="organiser-overlay-role">{person.designation}</span>
-          <h3 className="organiser-overlay-name">{person.name}</h3>
-        </div>
-        <a
-          href={person.linkedinUrl || `https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(person.name)}`}
-          target="_blank"
-          rel="noreferrer"
-          className="organiser-linkedin-btn"
-          aria-label={`${person.name} LinkedIn Profile`}
-        >
-          <Linkedin size={14} />
-        </a>
-      </div>
-    </div>
-  );
-}
-
 export function Organisers() {
-  const { data } = usePublicRecords();
+  const { data, isPending, isError, refetch } = usePublicRecords();
 
-  // Exactly 5 organisers for Summit Directorate
-  const defaultOrganisers: Organiser[] = [
-    { ...organiserSnapshot, id: "ayan" },
-    { id: "dir-2", name: "Organiser 02", designation: "Summit Convener · NSS MJCET", photoId: null },
-    { id: "dir-3", name: "Organiser 03", designation: "Secretary General · NSS MJCET", photoId: null },
-    { id: "dir-4", name: "Organiser 04", designation: "Director General · NSS MJCET", photoId: null },
-    { id: "dir-5", name: "Organiser 05", designation: "Head of Operations · NSS MJCET", photoId: null },
-  ];
-
-  // Exactly 13 co-organisers for Organising Committee
-  const defaultCoOrganisers: Organiser[] = Array.from({ length: 13 }, (_, i) => ({
-    id: `co-placeholder-${i + 1}`,
-    name: `Co-Organiser ${String(i + 1).padStart(2, "0")}`,
-    designation: "Organising Committee · NSS MJCET",
-    photoId: null,
-  }));
-
-  const organisers: Organiser[] = data?.organisers?.length ? data.organisers : defaultOrganisers;
-  const coOrganisers: Organiser[] = data?.coOrganisers?.length ? data.coOrganisers : defaultCoOrganisers;
-
+  const organisers = data?.organisers ?? [organiserSnapshot];
+  const coOrganisers = data?.coOrganisers ?? [];
   return (
     <ReviewShell name="organisers-page">
-      {/* NSS MJCET Introduction with Official NSS Logo */}
-      <section className="nss-about-section">
-        <div className="summit-width nss-about-inner">
-          <div className="nss-about-emblem">
-            <img
-              src="/nss-mjcet-official.png"
-              alt="NSS MJCET Official Logo"
-              width={100}
-              height={100}
-              className="nss-emblem-img"
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = "/nss-logo.png";
-              }}
-            />
+      <PageIntro
+        label="NSS MJCET"
+        title={
+          <>
+            Organising <em>committee.</em>
+          </>
+        }
+        description={NSS_CONFIG.description[0]}
+      ></PageIntro>
+      <section className="nss-feature summit-width">
+        <div className="nss-lockup">
+          <figure className="nss-motto">
+            <figcaption>NSS motto</figcaption>
+            <blockquote>{NSS_CONFIG.motto}</blockquote>
+          </figure>
+          <div className="nss-identity">
+            <NssEmblem />
+            <nav className="unit-social" aria-label="NSS MJCET social profiles">
+              <a
+                href="https://www.instagram.com/nss_mjcet/"
+                aria-label="NSS MJCET Instagram"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Instagram />
+              </a>
+              <a
+                href="https://www.linkedin.com/company/nss-mjcet"
+                aria-label="NSS MJCET LinkedIn"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Linkedin />
+              </a>
+              <a
+                href={YDS_CONFIG.mediumUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="NSS MJCET on Medium"
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M13.54 12a6.8 6.8 0 01-6.77 6.82A6.8 6.8 0 010 12a6.8 6.8 0 016.77-6.82A6.8 6.8 0 0113.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z" />
+                </svg>
+              </a>
+            </nav>
           </div>
-          <div className="nss-about-text">
-            <span className="summit-label">Presenting Institution</span>
-            <h1 className="nss-about-title">{NSS_CONFIG.title}</h1>
-            <p className="nss-about-desc">{NSS_CONFIG.description[0]}</p>
-            {NSS_CONFIG.description[1] && (
-              <p className="nss-about-desc">{NSS_CONFIG.description[1]}</p>
-            )}
-            <a
-              href={NSS_CONFIG.websiteUrl}
-              className="summit-text-link nss-about-link"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Visit NSS MJCET Official Portal →
-            </a>
-          </div>
+        </div>
+        <div>
+          <p className="folio-label">The organising unit</p>
+          <h2>National Service Scheme</h2>
+          <p>
+            At MJCET, NSS gives students a way to work with the community beyond the classroom.
+            Volunteers take part in educational programmes, social campaigns and community service
+            projects.
+          </p>
+          <h3>From service to civic participation</h3>
+          <p>
+            The chapter also creates opportunities for students to lead. At the Youth Democratic
+            Summit, delegates research issues, debate proposals and practise making decisions
+            together.
+          </p>
+          <a href={NSS_CONFIG.websiteUrl} className="summit-text-link">
+            Explore NSS MJCET and its activities ↗
+          </a>
         </div>
       </section>
-
-      {/* 5 Organisers - Summit Directorate */}
-      <section className="summit-content summit-width">
-        <div className="organiser-section-header">
-          <span className="summit-label">01 // Directorate (5 Organisers)</span>
-          <h2>Summit Directorate</h2>
-          <p className="organiser-section-desc">
-            The student leaders steering the Youth Democratic Summit.
-          </p>
-        </div>
-        <div className="organiser-portrait-grid">
-          {organisers.map((person) => (
-            <PersonCard key={person.id} person={person} />
-          ))}
-        </div>
-
-        {/* 13 Co-Organisers - Organising Committee */}
-        <div className="organiser-section-header" style={{ marginTop: "4rem" }}>
-          <span className="summit-label">02 // Committee (13 Co-Organisers)</span>
-          <h2>Organising Committee</h2>
-          <p className="organiser-section-desc">
-            The dedicated committee members powering every aspect of the summit.
-          </p>
-        </div>
-        <div className="organiser-portrait-grid organiser-secondary-grid">
-          {coOrganisers.map((person) => (
-            <PersonCard key={person.id} person={person} />
-          ))}
-        </div>
+      <section
+        className="directorate summit-width"
+        id="directorate"
+        aria-labelledby="directorate-heading"
+      >
+        <header className="collection-intro">
+          <h2 id="directorate-heading">The People Behind the Parliament</h2>
+          <p>Meet the team bringing the Youth Democratic Summit to life.</p>
+        </header>
+        {isPending ? (
+          <p role="status">Loading committee profiles…</p>
+        ) : (
+          <>
+            {isError && !data && (
+              <p className="committee-offline" role="status">
+                The live directory is unavailable. Showing the archived organiser profile.{" "}
+                <button type="button" onClick={() => void refetch()}>
+                  Retry live directory
+                </button>
+              </p>
+            )}
+            <CommitteeGallery organisers={organisers} coOrganisers={coOrganisers} />
+          </>
+        )}
       </section>
     </ReviewShell>
   );

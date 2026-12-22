@@ -1,6 +1,9 @@
+import { useEffect,useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Clock, Info } from "lucide-react";
-import { PageIntro, ReviewShell } from "@/components/review/ReviewShell";
+import { ArrowRight } from "lucide-react";
+import { ReviewShell } from "@/components/review/ReviewShell";
+import chamber from "@/assets/parliament-chamber.jpg";
+import { KineticText } from "@/components/review/KineticText";
 import { TeamApplication } from "@/components/review/TeamApplication";
 import { useEvent } from "@/components/review/event-data";
 import { eventDate, registrationDeadline } from "@/config/event";
@@ -9,109 +12,99 @@ import { YDS_CONFIG } from "@/config/yds";
 export const Route = createFileRoute("/register")({
   validateSearch: (search: Record<string, unknown>): { test?: boolean } =>
     search["test"] === true || search["test"] === "true" ? { test: true } : { test: false },
-  head: () => ({ meta: [{ title: "Team Registration & Accreditation | Youth Democratic Summit" }] }),
+  head: () => ({
+    meta: [{ title: "Team Registration & Accreditation | Youth Democratic Summit" }],
+  }),
   component: Register,
 });
 
+function DeadlineClock({deadline}:{deadline:string}){
+  const [now,setNow]=useState<number>();
+  useEffect(()=>{setNow(Date.now());const id=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(id)},[]);
+  if(!now)return null;
+  const left=Math.max(0,Math.floor((Date.parse(deadline)-now)/1000));
+  return <span role="timer" aria-live="off">{left ? `${Math.floor(left/86400)}d ${Math.floor(left/3600)%24}h ${Math.floor(left/60)%60}m ${left%60}s remaining` : "Registration closed"}</span>;
+}
 function Register() {
   const { test } = Route.useSearch();
   const event = useEvent();
   const isTest = import.meta.env.DEV && test === true;
   const { teamSize, lsPerTeam, rsPerTeam } = YDS_CONFIG;
 
+  let noticeTitle = event.postponed ? event.title : "Registration is closed.";
+  let noticeText = event.postponed
+    ? event.message
+    : "Selection decisions and party allocations are published by the organising committee.";
+  if (event.loading) {
+    noticeTitle = "Checking registration status…";
+    noticeText = "";
+  } else if (event.unavailable) {
+    noticeTitle = "Registration status is unavailable.";
+    noticeText = "Please check again shortly.";
+  }
+
   return (
     <ReviewShell name="registration-page">
-      <PageIntro
-        label="Accreditation & Enrolment"
-        title={
-          <>
-            Register <em>your delegation.</em>
-          </>
-        }
-        description={`Collegiate delegations of ${teamSize} members represent recognized parliamentary parties across the Lok Sabha (${lsPerTeam} seats) and Rajya Sabha (${rsPerTeam} seats).`}
-      />
-
-      <div className="summit-width registration-container">
-        {/* Navigation & Status Breadcrumb */}
-        <div style={{ marginBottom: "1.5rem", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
-          <Link to="/" className="summit-text-link" style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
-            <ArrowLeft size={16} /> Return to Summit Home
-          </Link>
-
-          <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
-            <span style={{ fontSize: "0.82rem", color: "#64748b" }}>
-              Deadline: {event.open ? eventDate(registrationDeadline(event.record)) : "11th October 2026 (Closed)"}
-            </span>
-            {import.meta.env.DEV && (
-              <Link
-                to="/register"
-                search={{ test: !isTest }}
-                className="summit-button"
-                style={{ minHeight: "36px", padding: "0.3rem 0.75rem", fontSize: "0.78rem" }}
-              >
-                {isTest ? "Exit Test Mode" : "Preview Open Form (Test Mode)"}
-              </Link>
-            )}
+      <header className="registration-cover">
+        <div className="summit-width registration-cover-grid">
+          <div className="registration-cover-copy">
+            <span className="summit-label">{event.info.edition} · Team registration</span>
+            <h1>
+              <KineticText>The road to</KineticText>
+              <br />
+              <em>
+                <KineticText>Parliament.</KineticText>
+              </em>
+            </h1>
+            <p>
+              Apply as a team of {teamSize} students, with {lsPerTeam} delegates in the Lok Sabha
+              and {rsPerTeam} in the Rajya Sabha.
+            </p>
+            <p className="intake-venue">{event.record.revisedDates || YDS_CONFIG.datesShort} · {event.record.revisedVenue || event.info.venue}</p>
+            {event.info.reporting && <p>{event.info.reporting}</p>}
+            {event.open && <a className="intake-begin" href="#application-desk">Begin application <ArrowRight size={17}/></a>}
           </div>
+          <figure className="registration-cover-photo">
+            <img
+              src={chamber}
+              alt="Illustration of the parliamentary chamber"
+              width="1920"
+              height="1088"
+            />
+            <figcaption>Inside the House</figcaption>
+          </figure>
         </div>
-
-        {/* Public Status Notice when Official Registration is Closed */}
-        {!event.open && !isTest && (
-          <div className="summit-empty registration-closed-box" style={{ marginBottom: "2rem", borderLeft: "4px solid #f59e0b", borderRadius: "6px" }}>
-            <div style={{ display: "flex", alignItems: "flex-start", gap: "0.85rem" }}>
-              <Clock size={24} style={{ color: "#f59e0b", flexShrink: 0, marginTop: "2px" }} />
-              <div>
-                <h3 style={{ margin: "0 0 0.4rem", fontFamily: "Poppins, sans-serif", fontSize: "1.2rem" }}>
-                  Official Public Registration Has Closed
-                </h3>
-                <p style={{ margin: "0 0 0.8rem", fontSize: "0.92rem", color: "#475569", lineHeight: 1.6 }}>
-                  The formal submission deadline for collegiate team applications was 11th October 2026.
-                  The organizing committee is actively reviewing submitted delegation dossiers.
-                </p>
-                <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
-                  <Link to="/results" className="summit-text-link">
-                    Check Selection Results & Party Allotments →
-                  </Link>
-                  <Link
-                    to="/register"
-                    search={{ test: true }}
-                    className="summit-button summit-button-gold"
-                    style={{ minHeight: "38px", padding: "0.4rem 0.9rem", fontSize: "0.8rem" }}
-                  >
-                    Explore Redesigned Form (Test Mode Preview)
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Test Mode Banner */}
-        {isTest && (
-          <div
-            style={{
-              padding: "0.85rem 1.25rem",
-              background: "#eff6ff",
-              border: "1px solid #bfdbfe",
-              borderRadius: "6px",
-              marginBottom: "1.5rem",
-              display: "flex",
-              alignItems: "center",
-              gap: "0.75rem",
-              fontSize: "0.85rem",
-              color: "#1e40af",
-            }}
-          >
-            <Info size={18} style={{ flexShrink: 0 }} />
+      </header>
+      <div className="summit-width registration-container" id="application-desk">
+        <div className="registration-meta">
+          {!event.loading && !event.unavailable && (
             <span>
-              <strong>Local Review Preview Mode Active.</strong> You are reviewing the live interactive
-              3-step registration form. Test applications are saved locally to <code>.yds-preview.local/</code> and will not affect production.
+              Application deadline <strong>{eventDate(registrationDeadline(event.record))}</strong>
             </span>
-          </div>
+          )}
+          {(event.open || isTest) && <DeadlineClock deadline={registrationDeadline(event.record)}/>}
+          {isTest && (
+            <Link to="/register" search={{ test: !isTest }} className="summit-text-link">
+              {isTest ? "Exit local preview" : "Preview the application"} <ArrowRight size={14} />
+            </Link>
+          )}
+        </div>
+        {isTest && (
+          <p className="registration-preview-note">
+            Local preview · Sample applications are saved on this computer.
+          </p>
         )}
-
-        {/* Render Application Form and Live Pass */}
-        {(event.open || isTest) && <TeamApplication key={String(isTest)} local={isTest} />}
+        {event.open || isTest ? (
+          <TeamApplication key={String(isTest)} local={isTest} />
+        ) : (
+          <section className="registration-notice" aria-live="polite">
+            <h2>{noticeTitle}</h2>
+            {noticeText && <p>{noticeText}</p>}
+            <Link className="summit-button summit-button-gold" to="/results">
+              View results and allocations <ArrowRight size={16} />
+            </Link>
+          </section>
+        )}
       </div>
     </ReviewShell>
   );

@@ -1,0 +1,46 @@
+/* House workspaces share the summit paper, ink and brass palette. */
+.summit-shell.chamber-page main {background:#f3efe5;color:#1a3029;min-height:70vh}
+.summit-shell.chamber-page .declaration-head {background:#19372e;color:#fff4de;padding:clamp(1.4rem,4vw,3.1rem) 0;border-bottom:3px solid #b38b54}
+.chamber-page .declaration-head .summit-width {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem}
+.chamber-page .declaration-head h1 {font-size:clamp(2rem,4vw,3.65rem);line-height:1.04;letter-spacing:-.035em;color:#fff4de;margin:.45rem 0}
+.chamber-page .declaration-head h1 em,.chamber-page .declaration-head .folio-label {color:#f0c994}
+.chamber-page .declaration-head p {color:#eee9d9;max-width:52ch;font-size:1rem}
+.chamber-page .declaration-head :is(button,a,span.inline-flex,div.font-mono) {color:#fff4de;background:#274a3d;border-color:#aab8a8}
+.chamber-page .declaration-head select {color:#19372e;background:#faf7ef}
+.chamber-page .summit-content {background:transparent;padding-block:clamp(1rem,3vw,2.4rem)}
+.chamber-page .summit-content :is(.sansad-glass-card,.sansad-glass-featured) {background:#fffdf6;color:#20382e;border:0;border-top:2px solid #779081;border-radius:0;box-shadow:none;backdrop-filter:none;min-width:0}
+.chamber-page .summit-content h2 {font-size:clamp(1.25rem,2.1vw,1.8rem);line-height:1.16;letter-spacing:-.018em;color:#1e392d}
+.chamber-page .summit-content h3 {font-size:1.15rem;line-height:1.32;color:#214133}
+.chamber-page .summit-content :is(.text-xs,.text-sm) {font-size:.875rem;line-height:1.45}
+.chamber-page .summit-content :is(input,select,textarea) {color:#172f26;background:#fffefa;border:1px solid #929e92;min-width:0;max-width:100%;font-size:1rem}
+.chamber-page .summit-content ::placeholder {color:#5c6c62;opacity:1}
+.chamber-page .summit-content .summit-button {background:#244837;color:#fffaf0;border-color:#244837}
+.chamber-page .officer-nav button {color:#274836;background:#fcfaf3}
+.chamber-page .officer-nav button[aria-pressed=true] {color:#fffaf0;background:#244837}
+.chamber-page :focus-visible {outline:2px solid #ae672a;outline-offset:3px}
+.small-roster {display:flex;flex-wrap:wrap;border-block:1px solid #cad0c4}
+.small-roster button {flex:1 1 11rem;text-align:left;padding:.85rem;color:#1e392d}
+.small-roster button[aria-pressed=true] {background:#e4ecdf;box-shadow:inset 0 -2px #365c45}
+.small-roster :is(span,em,strong) {display:block}.small-roster span,.small-roster em {font-size:.8rem}
+@media(max-width:600px){.chamber-page .summit-content .grid>*{min-width:0}.chamber-page .summit-content .flex{flex-wrap:wrap}.chamber-page .summit-content :is(.p-5,.p-6){padding:1rem}}
+
+.chamber-page .declaration-head .summit-width:has(>h1) {display:block}
+
+.summit-shell.chamber-broadcast .declaration-head {background:linear-gradient(90deg,rgba(15,37,29,.98) 5%,rgba(15,37,29,.91) 46%,rgba(15,37,29,.35)),url('../../assets/parliament-chamber.jpg') center 55%/cover;padding-block:clamp(2rem,4vw,4rem)}
+.chamber-broadcast .declaration-head h1 {font-size:clamp(3rem,6vw,5.3rem)}
+.broadcast-spread {display:grid;grid-template-columns:minmax(0,2.4fr) minmax(14rem,1fr);border-block:1px solid #99886a}
+.broadcast-floor {min-width:0;padding:1.4rem clamp(1rem,3vw,3rem) 1.4rem 0}
+.broadcast-dateline,.broadcast-topic {display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+.broadcast-dateline,.broadcast-topic span {font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#535c50}
+.broadcast-lead {display:grid;grid-template-columns:minmax(7rem,.75fr) minmax(0,1.4fr);gap:clamp(1rem,3vw,3rem);align-items:center;margin:1.6rem 0}
+.house-portrait {position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:4/5;background:#ded6c4;color:#5c624f;border-bottom:3px solid #b08c57;font:italic clamp(2rem,5vw,5rem)/1 Georgia,serif}
+.house-portrait img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.broadcast-photo {position:relative;margin:0}
+.broadcast-party-mark {position:absolute;bottom:.45rem;right:.45rem;width:clamp(2rem,4vw,3.2rem);aspect-ratio:1;object-fit:contain;padding:3px;background:#fff;border-radius:100%}
+.chamber-broadcast .broadcast-byline h2 {font-size:clamp(1.8rem,3.2vw,3.7rem);line-height:1.04;margin:.65rem 0;overflow-wrap:anywhere}
+.broadcast-byline p {color:#344b40;margin-bottom:.5rem}
+.broadcast-topic {justify-content:flex-start;border-top:1px solid #c6c0b1;padding-top:1rem}
+.broadcast-chair {background:#e7e1d3;padding:clamp(1rem,2.6vw,2.5rem);border-left:1px solid #c5bfaf}
+.broadcast-chair .house-portrait {width:clamp(5rem,10vw,8rem);margin:1rem 0;font-size:2.3rem}
+.chamber-broadcast .broadcast-chair h2 {font-size:clamp(1.3rem,2vw,2rem)}
+@media(max-width:700px){.broadcast-spread{grid-template-columns:1fr}.broadcast-floor{padding-right:0}.broadcast-chair{border-left:0;border-top:1px solid #bbb3a2;display:flow-root}.broadcast-chair .house-portrait{float:left;margin:.5rem 1rem 0 0;width:4.5rem}.broadcast-chair h2{margin-top:1rem}.broadcast-lead{grid-template-columns:minmax(6rem,.7fr) 1.3fr}}

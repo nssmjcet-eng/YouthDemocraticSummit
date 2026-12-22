@@ -1,8 +1,12 @@
+import {PartyAtlas} from '@/components/review/PartyAtlas';
+import { KineticText } from "@/components/review/KineticText";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageIntro, ReviewShell } from "@/components/review/ReviewShell";
-import { PartyChamber } from "@/components/review/PartyChamber";
+import { PartyList } from "@/components/review/PartyDirectory";
 import { usePublicRecords } from "@/components/review/event-data";
 import { partySnapshot } from "@/config/party-snapshot";
+import { BRIEFINGS_LAST_VERIFIED } from "@/config/bloc-briefings";
+import { ParliamentaryBlocCards } from "@/components/review/BlocCards";
 
 export const Route = createFileRoute("/parties/")({
   head: () => ({ meta: [{ title: "Parliamentary Parties | Youth Democratic Summit" }] }),
@@ -17,7 +21,7 @@ export const Route = createFileRoute("/parties/")({
 
 function PartiesPage() {
   const { data } = usePublicRecords();
-  const { q = "", seat = "" } = Route.useSearch();
+  const { q = "" } = Route.useSearch();
   const navigate = Route.useNavigate();
   const searchProps = {
     query: q,
@@ -30,29 +34,28 @@ function PartiesPage() {
   };
   const parties = data?.parties ?? partySnapshot;
   return (
-    <ReviewShell>
+    <ReviewShell name="chamber-page">
       <PageIntro
         label="Parliamentary parties"
         title={
           <>
-            Meet the <em>House.</em>
+            <KineticText>Meet the</KineticText> <em><KineticText>House.</KineticText></em>
           </>
         }
         description="Each five-member delegation represents one of the fictional parties of the YDS Parliament."
       />
       <div className="summit-width summit-content">
-        <PartyChamber
-          parties={parties}
-          {...searchProps}
-          selectedId={seat}
-          onSelect={(seat) =>
-            void navigate({
-              search: (previous) => ({ ...previous, seat }),
-              replace: true,
-              resetScroll: false,
-            })
-          }
-        />
+        <section className="mb-10" aria-labelledby="bloc-cards-heading">
+          <div className="mb-4">
+            <span className="folio-label">Parliamentary Blocs · Verified {BRIEFINGS_LAST_VERIFIED}</span>
+            <h2 id="bloc-cards-heading" className="text-2xl font-semibold text-[#1c2e22]">
+              Coalition &amp; Bloc Roll Call
+            </h2>
+          </div>
+          <ParliamentaryBlocCards parties={parties} />
+        </section>
+        <PartyAtlas parties={parties}/>
+        <PartyList parties={parties} {...searchProps}/>
       </div>
     </ReviewShell>
   );

@@ -17,7 +17,6 @@ export function parseMongoRegistration(id: string, data: any): TeamApplicationPa
     members: data.members || [],
     experience: data.experience || { hasNssMjcetMun: false, strongestAreas: [] },
     politicalAgenda: data.politicalAgenda || '',
-    recommendation: data.recommendation || { hasRecommendation: false },
     declarations: data.declarations || { teamDeclaration: true, teamLeaderConfirmation: true },
     submittedAt: data.submittedAt || new Date().toISOString(),
     status: data.status || 'PENDING',

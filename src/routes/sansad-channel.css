@@ -1,0 +1,35 @@
+
+.sansad-channel {--channel-ink:#122c25;--channel-paper:#faf6eb;--channel-brass:#d9b67a;background:var(--channel-ink)}
+.channel-bar,.channel-footer {display:flex;align-items:center;gap:clamp(.75rem,2.5vw,3rem);padding:1rem max(4vw,calc((100vw - 1380px)/2));background:#10241f;color:#fffaf0;border-bottom:1px solid #53665a}
+.channel-bar {position:sticky;top:0;z-index:40;flex-wrap:wrap}
+.channel-brand {font:600 clamp(1.2rem,2.4vw,1.85rem)/1 Georgia,serif;color:white}.channel-brand i {color:var(--channel-brass)}
+.channel-sections {display:flex;gap:clamp(.8rem,2vw,2rem);margin-left:auto;flex-wrap:wrap}
+.channel-bar a,.channel-footer a,.channel-menu summary {color:#fffaf0}.channel-sections a:hover,.channel-menu nav a:hover {text-decoration:underline;text-underline-offset:.3em}
+.channel-menu {position:relative}.channel-menu summary {display:flex;align-items:center;gap:.35rem;cursor:pointer;list-style:none}.channel-menu summary::-webkit-details-marker{display:none}
+.channel-menu nav {position:absolute;top:calc(100% + 1rem);left:0;display:grid;gap:.8rem;background:#193b30;padding:1.1rem 1.35rem;min-width:12rem;border:1px solid #6b796c}
+.channel-footer {justify-content:space-between;flex-wrap:wrap}.channel-footer a {text-decoration:underline}
+.sansad-channel :is(#floor,#divisions,#activity,#coverage){scroll-margin-top:7rem}
+.sansad-channel .declaration-head h1 {animation:channel-arrival .75s ease-out both}
+.channel-standby {
+  min-height:100svh; box-sizing:border-box; display:grid;grid-template-rows:auto 1fr;
+  padding:0 clamp(1.25rem,6vw,7rem);color:#fff6e4;background-color:#10251e;
+  background-image:linear-gradient(90deg,rgba(10,29,23,.94),rgba(10,29,23,.65) 45%,rgba(10,29,23,.08)),linear-gradient(0deg,rgba(8,22,18,.66),transparent 65%),url("../assets/parliament-chamber.jpg");
+  background-position:center;background-size:cover;
+}
+.standby-masthead {display:flex;gap:1rem;align-items:center;justify-content:space-between;padding-block:1.25rem;border-bottom:1px solid #d6c59b77}
+.standby-masthead span,.standby-masthead a {display:inline-flex;align-items:center;gap:.65rem}
+.standby-masthead span {font:500 clamp(.94rem,1.6vw,1.35rem) var(--serif,Georgia)}
+.standby-masthead img {width:2.6rem;height:2.6rem;object-fit:contain}
+.standby-masthead a,.standby-announcement button {color:#fff6e4;font-size:.85rem;padding:.65rem .9rem;border:1px solid #e2d7b68c;background:#112920;text-decoration:none}
+.standby-masthead a:hover,.standby-masthead a:focus-visible {background:#f6ebd6;color:#16362b}
+.standby-announcement {align-self:end;padding:clamp(5rem,12vh,10rem) 0;max-width:50rem}
+.standby-wordmark {display:flex;align-items:baseline;gap:.3em;color:#f1d5a8;font:600 1.45rem var(--serif,Georgia)}
+.standby-wordmark::before {content:"";width:2rem;align-self:center;border-top:1px solid currentColor;margin-right:.4rem}
+.standby-announcement h1 {font:500 clamp(3.6rem,9vw,9rem)/1 var(--serif,Georgia);color:#fff6e4;letter-spacing:-.05em;margin:.7rem 0 1rem;overflow-wrap:break-word}
+.standby-announcement h1 em {color:#edc795}
+.standby-note {color:#f5eddf;max-width:34ch;font-size:clamp(1rem,1.55vw,1.25rem);line-height:1.55}
+@media(max-width:600px){
+  .channel-standby{background-position:60% center;background-image:linear-gradient(0deg,#10251e 4%,rgba(13,32,25,.83) 35%,rgba(13,32,25,.25) 70%,rgba(13,32,25,.85)),url("../assets/parliament-chamber.jpg")}
+  .standby-masthead img {width:2rem;height:2rem}.standby-masthead a{flex-shrink:0;font-size:.78rem;padding:.6rem}
+  .standby-announcement{padding-bottom:max(3.5rem,9svh)}
+}

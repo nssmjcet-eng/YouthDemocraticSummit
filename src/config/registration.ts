@@ -70,7 +70,7 @@ export const memberDetails = z.object({
 
 export const platformDetails = z.object({
   experience: z.object({
-    hasNssMjcetMun: z.boolean({ invalid_type_error: "Choose Yes or No." }),
+    hasNssMjcetMun: z.boolean({ error: "Choose Yes or No." }),
     munEventDetails: optional,
     strongestAreas: z
       .array(z.enum(strongestAreas))
@@ -86,15 +86,7 @@ export const platformDetails = z.object({
       (text) => text.split(/\s+/).length >= 30,
       "Write at least 30 words about your team’s agenda.",
     ),
-  recommendation: z
-    .object({
-      hasRecommendation: z.boolean({ invalid_type_error: "Choose Yes or No." }),
-      recommenderName: optional,
-    })
-    .refine((value) => !value.hasRecommendation || Boolean(value.recommenderName), {
-      path: ["recommenderName"],
-      message: "Enter the recommender’s name.",
-    }),
+
 });
 
 export const declarations = z.object({

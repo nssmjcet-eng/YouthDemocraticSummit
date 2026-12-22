@@ -1,0 +1,292 @@
+.sponsors-page .partner-spread {
+  padding-block: clamp(2rem, 4vw, 3.5rem) 0;
+}
+.sponsors-page .partner-pair {
+  margin-bottom: 0;
+  padding-bottom: clamp(2rem, 4vw, 3rem);
+}
+@media (max-width: 700px) {
+  .sponsors-page .partners-cover {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .sponsors-page .partners-cover img {
+    position: static;
+    width: 90%;
+    height: auto;
+    aspect-ratio: 2.4;
+    margin-inline: auto;
+  }
+  .sponsors-page .partners-cover .summit-width {
+    padding-block: 2rem 1.6rem;
+  }
+  .sponsors-page .partner-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+    text-align: center;
+  }
+  .sponsors-page .partner-amp {
+    display: none;
+  }
+  .sponsors-page .partner-pair article {
+    display: grid;
+    justify-items: center;
+  }
+  .sponsors-page .partner-pair img {
+    height: 6rem;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+}
+.sponsor-roll {
+  padding-block: clamp(2.6rem, 4.5vw, 4rem) clamp(3rem, 6vw, 6rem);
+  color: #213e32;
+  text-align: center;
+}
+.sponsor-roll h2,
+.archive-partners .sponsor-title {
+  margin: 0 0 clamp(1.75rem, 3.5vw, 3.25rem);
+  font: 500 clamp(2.55rem, 5vw, 5rem)/1 var(--serif, Georgia, serif);
+  letter-spacing: -0.045em;
+  color: inherit;
+  text-align: center;
+}
+.sponsor-roll h2::after,
+.archive-partners .sponsor-title::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 2px;
+  margin: 1.15rem auto 0;
+  background: #ca9056;
+}
+.archive-partners .sponsor-title {
+  margin-top: clamp(2.7rem, 5vw, 5rem);
+  border-top: 1px solid #584c373a;
+  padding-top: clamp(2.3rem, 4vw, 4rem);
+}
+.archive-partners .sponsors-page-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1.6rem;
+}
+.sponsor-honours {
+  container-type: inline-size;
+  text-align: center;
+  margin-inline: auto;
+  color: #183d31;
+}
+.sponsor-notice {
+  font:
+    400 1rem/1.55 "DM Sans",
+    sans-serif;
+  text-wrap: balance;
+}
+.sponsor-notice button {
+  min-height: 44px;
+  text-decoration: underline;
+}
+.sponsor-tier {
+  --space: clamp(0.8rem, 2.15cqw, 2rem);
+  --columns: 4;
+  --width: 19rem;
+  --ratio: 1.75;
+  --name: 1rem;
+}
+.sponsor-tier + .sponsor-tier {
+  margin-top: clamp(2rem, 4cqw, 3.8rem);
+}
+.sponsor-tier[data-tier="Platinum"] {
+  --columns: 3;
+  --width: min(100%, clamp(28rem, 60cqw, 48rem));
+  --ratio: 2.38;
+  --name: clamp(1.22rem, 2.3cqw, 1.65rem);
+}
+.sponsor-tier[data-tier="Gold"] {
+  --columns: 3;
+  --width: min(89%, clamp(22rem, 45cqw, 35rem));
+  --ratio: 2.28;
+  --name: clamp(1.12rem, 1.95cqw, 1.45rem);
+}
+.sponsor-tier[data-tier="Silver"] {
+  --columns: 3;
+  --width: min(78%, clamp(18rem, 36cqw, 27rem));
+  --ratio: 1.98;
+  --name: clamp(1.05rem, 1.72cqw, 1.26rem);
+}
+.sponsor-tier[data-tier="Bronze"] {
+  --width: min(70%, 20rem);
+  --name: 1.08rem;
+}
+.sponsor-tier[data-tier="Other"] {
+  --width: min(64%, 18rem);
+}
+.sponsor-tier ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space);
+  justify-content: center;
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 72rem;
+}
+.sponsor-tier ul[data-count="2"],
+.sponsor-tier ul[data-count="4"] {
+  --columns: 2;
+}
+.sponsor-tier ul[data-count="5"],
+.sponsor-tier ul[data-count="6"] {
+  --columns: 3;
+}
+.sponsor-tier li {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 min(var(--width), calc((100% + var(--space)) / var(--columns) - var(--space) - 0.1px));
+}
+.sponsor-tier li:only-child {
+  flex-basis: var(--width);
+}
+.sponsor-honours .sponsor-tier li > :is(a, div) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  text-decoration: none;
+  color: inherit;
+}
+.sponsor-honours .sponsor-plate {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+  background: #fffefa;
+  border-radius: clamp(0.6rem, 1cqw, 1rem);
+  box-shadow:
+    0 5px 18px #432a1610,
+    inset 0 0 0 1px #775e391f;
+  color: #1e4236;
+  padding: 6% 8%;
+  font: 600 calc(var(--name) * 1.65)/1.03 var(--serif, Georgia, serif);
+}
+.sponsor-honours li:only-child .sponsor-plate[data-portrait="true"] {
+  width: calc(1.06 * 100% / var(--ratio));
+  aspect-ratio: 1.06;
+  padding: 0;
+}
+.sponsor-honours .sponsor-plate img {
+  position: absolute;
+  inset: 10% 8%;
+  width: 84%;
+  height: 80%;
+  object-fit: contain;
+}
+.sponsor-honours .sponsor-tier strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  text-wrap: balance;
+}
+.sponsor-honours .sponsor-caption {
+  display: grid;
+  justify-items: center;
+  max-width: 100%;
+  gap: 0.23rem;
+  margin-top: clamp(0.65rem, 1.15cqw, 1rem);
+  font:
+    600 var(--name)/1.25 "DM Sans",
+    sans-serif;
+}
+.sponsor-honours .sponsor-caption small {
+  font:
+    500 clamp(0.83rem, 1.2cqw, 1rem)/1.35 "DM Sans",
+    sans-serif;
+  color: #85451c;
+  overflow-wrap: break-word;
+  max-width: 100%;
+  text-wrap: balance;
+}
+.sponsor-caption svg {
+  display: inline-block;
+  vertical-align: -0.16em;
+  margin-left: 0.2em;
+}
+.sponsor-honours .sponsor-tier a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+  border-radius: 1rem;
+}
+@container (max-width: 840px) {
+  .sponsor-tier ul[data-count] {
+    --columns: 2;
+  }
+  .sponsor-tier li:not(:only-child) {
+    --ratio: 1.62;
+  }
+}
+@container (max-width: 540px) {
+  .sponsor-tier[data-tier="Platinum"] li:only-child {
+    --ratio: 1.52;
+  }
+  .sponsor-tier[data-tier="Gold"] li:only-child {
+    --ratio: 1.78;
+  }
+  .sponsor-tier li:not(:only-child) {
+    --name: 1rem;
+    --ratio: 1.5;
+  }
+  .sponsor-tier[data-tier="Platinum"] li:not(:only-child) {
+    --columns: 1;
+    --ratio: 2.38;
+    --name: 1.2rem;
+  }
+  .sponsor-tier[data-tier="Gold"] li:not(:only-child) {
+    --ratio: 1.38;
+    --name: 1.08rem;
+  }
+  .sponsor-tier li:not(:only-child) .sponsor-plate {
+    font-size: 1.35rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sponsor-honours li.sponsor-arrived .sponsor-plate {
+    animation: sponsor-unfold 0.78s cubic-bezier(0.17, 0.75, 0.22, 1) var(--delay) backwards;
+  }
+  .sponsor-honours li.sponsor-arrived .sponsor-caption {
+    animation: sponsor-caption-in 0.55s ease-out var(--delay) backwards;
+  }
+  .sponsor-honours a .sponsor-plate,
+  .sponsor-honours a svg {
+    transition: transform 0.35s ease;
+  }
+  .sponsor-honours a:is(:hover, :focus-visible) .sponsor-plate {
+    transform: translateY(-4px);
+  }
+  .sponsor-honours a:is(:hover, :focus-visible) svg {
+    transform: translate(2px, -2px);
+  }
+}
+@keyframes sponsor-unfold {
+  from {
+    opacity: 0.24;
+    transform: perspective(850px) translateY(9%) scale(0.88) rotateX(-36deg);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(850px) translateY(0) scale(1) rotateX(0);
+  }
+}
+@keyframes sponsor-caption-in {
+  from {
+    opacity: 0.15;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

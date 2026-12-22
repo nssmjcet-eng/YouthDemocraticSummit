@@ -1,6 +1,7 @@
 import { YDS_CONFIG } from "./yds";
 
 export type EventRecord = {
+  officialInfo?: {opensAt:string|null;deadline:string};
   eventStatus: string;
   freshRegistrationStatus: string;
   registrationDeadlineOverride: string | null;
@@ -9,13 +10,14 @@ export type EventRecord = {
 };
 
 export function registrationDeadline(record?: EventRecord) {
-  return record?.registrationDeadlineOverride ?? YDS_CONFIG.registrationDeadlineDate;
+  return record?.registrationDeadlineOverride ?? record?.officialInfo?.deadline ?? YDS_CONFIG.registrationDeadlineDate;
 }
 
 export function isRegistrationOpen(record?: EventRecord, now = Date.now()) {
   return (
     record?.freshRegistrationStatus === "OPEN" &&
     ["SCHEDULED", "REGISTRATION_OPEN"].includes(record.eventStatus) &&
+    (!record?.officialInfo?.opensAt || now >= Date.parse(record.officialInfo.opensAt)) &&
     now <= Date.parse(registrationDeadline(record))
   );
 }

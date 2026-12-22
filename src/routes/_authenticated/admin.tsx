@@ -1,3 +1,7 @@
+import { SponsorManager } from '@/components/SponsorManager';
+import { committeeSections } from "@/config/committee";
+import { OfficialEventEditor } from '@/components/OfficialEventEditor';
+import { defaultEvent } from '@/config/official-event';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useEffect, useState, useMemo, Fragment } from 'react';
@@ -51,8 +55,6 @@ import {
   adminDeleteParty,
   adminAllocateParty,
   adminGetSponsors,
-  adminUpsertSponsor,
-  adminDeleteSponsor,
   adminGetResultsStatus,
   adminSetResultsStatus,
   adminGetAdminUsers,
@@ -73,6 +75,7 @@ import {
   adminGetCompendium,
   adminExportCompendium,
   adminClearApplications,
+  adminDeleteResponse,
 } from '@/functions/admin';
 import {
   adminGetAnnouncement,
@@ -83,8 +86,19 @@ import {
   adminQuickToggleRegistration,
 } from '@/functions/announcement';
 import type { TeamApplicationPayload } from '@/types/yds';
+import { AdminSansadModule } from '@/components/sansad/AdminSansadModule';
 
+import { adminTabSearch, type AdminNavTab } from '@/config/admin-navigation';
+
+const publicDestination: Partial<Record<AdminNavTab,[string,string]>> = {
+  applications:['/register','View team registration'], results:['/results','View public results'],
+  'party-allocation':['/results','View published allocations'], 'parties-config':['/parties','View party directory'],
+  sponsors:['/sponsors','View sponsors'], organisers:['/organisers','View organising committee'],
+  'co-organisers':['/organisers','View organising committee'], developers:['/developers','View developer credits'],
+  announcement:['/','View public announcement'], 'sansad-live':['/sansad-live','View Sansad Live'],
+};
 export const Route = createFileRoute('/_authenticated/admin')({
+  validateSearch: adminTabSearch,
   head: () => ({
     meta: [
       { title: 'Admin Panel — Youth Democratic Summit 2026' },
@@ -94,23 +108,9 @@ export const Route = createFileRoute('/_authenticated/admin')({
   component: AdminPanel,
 });
 
-type AdminNavTab =
-  | 'overview'
-  | 'applications'
-  | 'party-allocation'
-  | 'parties-config'
-  | 'results'
-  | 'compendium'
-  | 'sponsors'
-  | 'organisers'
-  | 'co-organisers'
-  | 'developers'
-  | 'storage'
-  | 'admins'
-  | 'audit'
-  | 'announcement';
 
-type AppFilterStatus = 'ALL' | 'PENDING' | 'ACCEPTED' | 'WAITLISTED' | 'DECLINED';
+
+type AppFilterStatus = 'ALL' | 'PENDING' | 'ACCEPTED' | 'SHORTLISTED' | 'WAITLISTED' | 'DECLINED';
 
 type RegistrationRow = {
   id: string;
@@ -128,7 +128,13 @@ function AdminPanel() {
   const queryClient = useQueryClient();
   const routeCtx = Route.useRouteContext();
 
-  const [activeTab, setActiveTab] = useState<AdminNavTab>('overview');
+  const {tab:requestedTab} = Route.useSearch();
+  const [selectedTab, setSelectedTab] = useState<AdminNavTab>(requestedTab ?? 'overview');
+  useEffect(() => { setSelectedTab(requestedTab ?? 'overview'); }, [requestedTab]);
+  function setActiveTab(tab: AdminNavTab) {
+    setSelectedTab(tab);
+    void navigate({ to: '/admin', search: { tab }, resetScroll: false });
+  }
   const [appFilter, setAppFilter] = useState<AppFilterStatus>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [appPage, setAppPage] = useState(1);
@@ -141,13 +147,6 @@ function AdminPanel() {
   const [isAddingAdmin, setIsAddingAdmin] = useState(false);
 
   const [showReleaseModal, setShowReleaseModal] = useState(false);
-
-  const [showAddSponsorModal, setShowAddSponsorModal] = useState(false);
-  const [editSponsorId, setEditSponsorId] = useState<string | null>(null);
-  const [sponsorForm, setSponsorForm] = useState({ name: '', category: 'Title Sponsor', websiteUrl: '', description: '', displayOrder: 99, isActive: true });
-  const [sponsorLogoBase64, setSponsorLogoBase64] = useState<string | null>(null);
-  const [sponsorLogoName, setSponsorLogoName] = useState('');
-  const [sponsorLogoType, setSponsorLogoType] = useState('');
 
   const [showAddPartyModal, setShowAddPartyModal] = useState(false);
   const [editPartyId, setEditPartyId] = useState<string | null>(null);
@@ -167,7 +166,7 @@ function AdminPanel() {
   // ── Organisers state ──────────────────────────────────────────────────────
   const [showAddOrganiserModal, setShowAddOrganiserModal] = useState(false);
   const [editOrganiserId, setEditOrganiserId] = useState<string | null>(null);
-  const [organiserForm, setOrganiserForm] = useState({ name: '', designation: '', displayOrder: 1, isActive: true, linkedinUrl: '' });
+  const [organiserForm, setOrganiserForm] = useState({ committeeGroup: 'Organiser', name: '', designation: '', displayOrder: 1, isActive: true, linkedinUrl: '' });
   const [organiserPhotoBase64, setOrganiserPhotoBase64] = useState<string | null>(null);
   const [organiserPhotoName, setOrganiserPhotoName] = useState('');
   const [organiserPhotoType, setOrganiserPhotoType] = useState('');
@@ -175,13 +174,14 @@ function AdminPanel() {
   // ── Co-Organisers state ───────────────────────────────────────────────────
   const [showAddCoOrganiserModal, setShowAddCoOrganiserModal] = useState(false);
   const [editCoOrganiserId, setEditCoOrganiserId] = useState<string | null>(null);
-  const [coOrganiserForm, setCoOrganiserForm] = useState({ name: '', designation: '', displayOrder: 1, isActive: true, linkedinUrl: '' });
+  const [coOrganiserForm, setCoOrganiserForm] = useState({ committeeGroup: 'Co-organiser', name: '', designation: '', displayOrder: 1, isActive: true, linkedinUrl: '' });
   const [coOrganiserPhotoBase64, setCoOrganiserPhotoBase64] = useState<string | null>(null);
   const [coOrganiserPhotoName, setCoOrganiserPhotoName] = useState('');
   const [coOrganiserPhotoType, setCoOrganiserPhotoType] = useState('');
 
   // ── Developers state ──────────────────────────────────────────────────────
   const [showEditDevModal, setShowEditDevModal] = useState(false);
+  const [devPortrait,setDevPortrait]=useState<{base64:string;filename:string;contentType:string}|null>(null);
   const [devForm, setDevForm] = useState({ id: '', name: '', githubUrl: '', linkedinUrl: '' });
 
   // ── Export state ──────────────────────────────────────────────────────────
@@ -219,13 +219,25 @@ function AdminPanel() {
 
   const adminUserEmail: string = (routeCtx as any)?.user?.email ?? firebaseAuth?.currentUser?.email ?? '';
   const isSuperAdmin: boolean = (routeCtx as any)?.isSuperAdmin ?? false;
-  const idTokenFromCtx: string = (routeCtx as any)?.idToken ?? '';
+  const permissions: readonly string[] = routeCtx.permissions || [];
+  const mayOpenTab = (tab: AdminNavTab) => {
+    if (isSuperAdmin) return true;
+    switch (tab) {
+      case 'admins': case 'audit': case 'storage': case 'party-allocation': return false;
+      case 'applications': case 'results': case 'compendium': return permissions.includes('REGISTRATION_MONITORING');
+      case 'sponsors': return permissions.includes('SPONSOR_MANAGEMENT');
+      case 'developers': case 'organisers': case 'co-organisers': case 'parties-config': return permissions.includes('WEBSITE_MANAGEMENT');
+      default: return true;
+    }
+  };
+  const activeTab = mayOpenTab(selectedTab) ? selectedTab : 'overview';
 
   // ── Stats ─────────────────────────────────────────────────────────────────
   const statsQuery = useQuery({
+    retry: false,
     queryKey: ['admin-stats'],
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetStats({ data: { idToken: tok } });
     },
     refetchInterval: 30_000,
@@ -233,10 +245,11 @@ function AdminPanel() {
 
   // ── Announcement query ────────────────────────────────────────────────────
   const announcementQuery = useQuery({
+    retry: false,
     queryKey: ['admin-announcement'],
     enabled: activeTab === 'announcement',
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetAnnouncement({ data: { idToken: tok } });
     },
   });
@@ -276,10 +289,10 @@ function AdminPanel() {
     setIsTogglingReg(true);
     setAnnouncementMsg('');
     try {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       await adminQuickToggleRegistration({ data: { idToken: tok, allow } });
       await queryClient.invalidateQueries({ queryKey: ['admin-announcement'] });
-      await queryClient.invalidateQueries({ queryKey: ['public-announcement'] });
+      await queryClient.invalidateQueries({ queryKey: ['event-announcement'] });
       setAnnouncementMsg(
         allow
           ? '✅ Registrations are now OPEN on the website.'
@@ -296,9 +309,11 @@ function AdminPanel() {
 
   // ── Applications (Server-side paginated & filtered) ──────────────────────
   const registrationsQuery = useQuery({
+    retry: false,
     queryKey: ['admin-registrations', appFilter, searchQuery, appPage],
+    enabled: activeTab === 'applications',
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       const res = await adminGetApplications({
         data: {
           idToken: tok,
@@ -335,9 +350,11 @@ function AdminPanel() {
 
   // ── Accepted Applications (for Party Allocation across all pages) ─────────
   const acceptedAppsQuery = useQuery({
+    retry: false,
     queryKey: ['admin-accepted-apps'],
+    enabled: activeTab === 'party-allocation' || activeTab === 'results',
     queryFn: async (): Promise<RegistrationRow[]> => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       const res = await adminGetApplications({ data: { idToken: tok, statusFilter: 'ACCEPTED' } });
       const docs = Array.isArray(res) ? res : (res as any).applications || [];
       return docs.map((d: any) => ({
@@ -349,11 +366,12 @@ function AdminPanel() {
 
   // ── Application Detail (when viewing full application) ────────────────────
   const applicationDetailQuery = useQuery({
+    retry: false,
     queryKey: ['admin-app-detail', selectedAppId],
     enabled: Boolean(selectedAppId),
     queryFn: async () => {
       if (!selectedAppId) return null;
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       const doc = await adminGetApplication({ data: { idToken: tok, id: selectedAppId } });
       return {
         id: doc.id,
@@ -364,94 +382,109 @@ function AdminPanel() {
 
   // ── Parties ───────────────────────────────────────────────────────────────
   const partiesQuery = useQuery({
+    retry: false,
     queryKey: ['admin-parties'],
+    enabled: activeTab === 'parties-config' || activeTab === 'party-allocation',
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetParties({ data: { idToken: tok } });
     },
   });
 
   // ── Sponsors ──────────────────────────────────────────────────────────────
   const sponsorsQuery = useQuery({
+    retry: false,
     queryKey: ['admin-sponsors'],
+    enabled: activeTab === 'sponsors',
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetSponsors({ data: { idToken: tok } });
     },
   });
 
   // ── Results Status ────────────────────────────────────────────────────────
   const resultsStatusQuery = useQuery({
+    retry: false,
     queryKey: ['admin-results-status'],
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetResultsStatus({ data: { idToken: tok } });
     },
   });
 
   // ── Admin Users ───────────────────────────────────────────────────────────
   const adminUsersQuery = useQuery({
+    retry: false,
     queryKey: ['admin-users'],
-    enabled: isSuperAdmin,
+    enabled: isSuperAdmin && activeTab === 'admins',
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetAdminUsers({ data: { idToken: tok } });
     },
   });
 
   // ── Audit Logs (Super Admin only) ─────────────────────────────────────────
   const auditLogsQuery = useQuery({
+    retry: false,
     queryKey: ['admin-audit-logs'],
     enabled: isSuperAdmin && activeTab === 'audit',
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetAuditLogs({ data: { idToken: tok, limit: 500 } });
     },
   });
 
   // ── Organisers ────────────────────────────────────────────────────────────
   const organisersQuery = useQuery({
+    retry: false,
     queryKey: ['admin-organisers'],
+    enabled: activeTab === 'organisers',
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetOrganisers({ data: { idToken: tok } });
     },
   });
 
   // ── Co-Organisers ─────────────────────────────────────────────────────────
   const coOrganisersQuery = useQuery({
+    retry: false,
     queryKey: ['admin-co-organisers'],
+    enabled: activeTab === 'co-organisers',
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetCoOrganisers({ data: { idToken: tok } });
     },
   });
 
   // ── Developers ────────────────────────────────────────────────────────────
   const developersQuery = useQuery({
+    retry: false,
     queryKey: ['admin-developers'],
+    enabled: activeTab === 'developers',
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetDevelopers({ data: { idToken: tok } });
     },
   });
 
   // ── DB Stats & Storage ────────────────────────────────────────────────────
   const dbStatsQuery = useQuery({
+    retry: false,
     queryKey: ['admin-db-stats'],
     enabled: activeTab === 'storage',
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetDbStats({ data: { idToken: tok } });
     },
   });
 
   // ── Master Compendium ─────────────────────────────────────────────────────
   const compendiumQuery = useQuery({
+    retry: false,
     queryKey: ['admin-compendium', compendiumStatusFilter, compendiumSearch, compendiumPage, compendiumSortBy, compendiumSortOrder],
     enabled: activeTab === 'compendium',
     queryFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       return adminGetCompendium({ data: { idToken: tok, statusFilter: compendiumStatusFilter, searchQuery: compendiumSearch, page: compendiumPage, pageSize: 50, sortBy: compendiumSortBy, sortOrder: compendiumSortOrder } });
     },
   });
@@ -464,10 +497,10 @@ function AdminPanel() {
       adminNotes,
     }: {
       rowId: string;
-      newStatus: 'ACCEPTED' | 'WAITLISTED' | 'DECLINED' | 'PENDING';
+      newStatus: 'ACCEPTED' | 'SHORTLISTED' | 'WAITLISTED' | 'DECLINED' | 'PENDING';
       adminNotes?: string;
     }) => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       await adminUpdateApplicationStatus({ data: { idToken: tok, id: rowId, status: newStatus as any, adminNotes: adminNotes ?? '' } });
     },
     onSuccess: () => {
@@ -481,7 +514,7 @@ function AdminPanel() {
   // ── Mutation: Allocate Party ──────────────────────────────────────────────
   const allocatePartyMutation = useMutation({
     mutationFn: async ({ applicationId, partyId }: { applicationId: string; partyId: string }) => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       await adminAllocateParty({ data: { idToken: tok, applicationId, partyId } });
     },
     onSuccess: () => {
@@ -494,58 +527,25 @@ function AdminPanel() {
   });
 
   // ── Mutation: Toggle Results Release ─────────────────────────────────────
+  const [publication,setPublication] = useState<"shortlist"|"final"|"hide">("shortlist");
   const toggleResultsMutation = useMutation({
     mutationFn: async (released: boolean) => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
-      await adminSetResultsStatus({ data: { idToken: tok, released } });
+      const tok = await getIdToken() || '';
+      await adminSetResultsStatus({ data: { idToken: tok, released,stage:publication==="shortlist"?"shortlist":"final" } });
     },
     onSuccess: () => {
+      try { localStorage.setItem('yds-publication-updated', String(Date.now())); } catch { /* Other tabs also poll. */ }
+      queryClient.invalidateQueries({ queryKey: ['result-publication'] });
       queryClient.invalidateQueries({ queryKey: ['admin-results-status'] });
       queryClient.invalidateQueries({ queryKey: ['public-data'] });
       setShowReleaseModal(false);
     },
   });
 
-  // ── Mutation: Upsert Sponsor ──────────────────────────────────────────────
-  const upsertSponsorMutation = useMutation({
-    mutationFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
-      let logoId: string | undefined = undefined;
-      if (sponsorLogoBase64) {
-        const uploadResult = await uploadImage({ data: { idToken: tok, filename: sponsorLogoName, contentType: sponsorLogoType, base64: sponsorLogoBase64 } });
-        logoId = uploadResult.id;
-      }
-      const sponsorData: any = { idToken: tok, ...sponsorForm };
-      if (editSponsorId) sponsorData.id = editSponsorId;
-      if (logoId) sponsorData.logoId = logoId;
-      await adminUpsertSponsor({ data: sponsorData });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
-      queryClient.invalidateQueries({ queryKey: ['public-data'] });
-      setShowAddSponsorModal(false);
-      setSponsorLogoBase64(null);
-      setEditSponsorId(null);
-      setSponsorForm({ name: '', category: 'Title Sponsor', websiteUrl: '', description: '', displayOrder: 99, isActive: true });
-    },
-  });
-
-  // ── Mutation: Delete Sponsor ──────────────────────────────────────────────
-  const deleteSponsorMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
-      await adminDeleteSponsor({ data: { idToken: tok, id } });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-sponsors'] });
-      queryClient.invalidateQueries({ queryKey: ['public-data'] });
-    },
-  });
-
   // ── Mutation: Upsert Party ────────────────────────────────────────────────
   const upsertPartyMutation = useMutation({
     mutationFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       let logoId: string | undefined = undefined;
       if (partyLogoBase64) {
         const uploadResult = await uploadImage({ data: { idToken: tok, filename: partyLogoName, contentType: partyLogoType, base64: partyLogoBase64 } });
@@ -569,7 +569,7 @@ function AdminPanel() {
   // ── Mutation: Delete Party ────────────────────────────────────────────────
   const deletePartyMutation = useMutation({
     mutationFn: async (id: string) => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       await adminDeleteParty({ data: { idToken: tok, id } });
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['admin-parties'] }),
@@ -578,7 +578,7 @@ function AdminPanel() {
   // ── Mutation: Upsert Organiser ────────────────────────────────────────────
   const upsertOrganiserMutation = useMutation({
     mutationFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       let photoId: string | undefined = undefined;
       if (organiserPhotoBase64) {
         const uploadResult = await uploadImage({
@@ -597,13 +597,13 @@ function AdminPanel() {
       setShowAddOrganiserModal(false);
       setOrganiserPhotoBase64(null);
       setEditOrganiserId(null);
-      setOrganiserForm({ name: '', designation: '', displayOrder: 1, isActive: true, linkedinUrl: '' });
+      setOrganiserForm({ committeeGroup: 'Organiser', name: '', designation: '', displayOrder: 1, isActive: true, linkedinUrl: '' });
     },
   });
 
   const deleteOrganiserMutation = useMutation({
     mutationFn: async (id: string) => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       await adminDeleteOrganiser({ data: { idToken: tok, id } });
     },
     onSuccess: () => {
@@ -615,7 +615,7 @@ function AdminPanel() {
   // ── Mutation: Upsert Co-Organiser ─────────────────────────────────────────
   const upsertCoOrganiserMutation = useMutation({
     mutationFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       let photoId: string | undefined = undefined;
       if (coOrganiserPhotoBase64) {
         const uploadResult = await uploadImage({
@@ -634,13 +634,13 @@ function AdminPanel() {
       setShowAddCoOrganiserModal(false);
       setCoOrganiserPhotoBase64(null);
       setEditCoOrganiserId(null);
-      setCoOrganiserForm({ name: '', designation: '', displayOrder: 1, isActive: true, linkedinUrl: '' });
+      setCoOrganiserForm({ committeeGroup: 'Co-organiser', name: '', designation: '', displayOrder: 1, isActive: true, linkedinUrl: '' });
     },
   });
 
   const deleteCoOrganiserMutation = useMutation({
     mutationFn: async (id: string) => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       await adminDeleteCoOrganiser({ data: { idToken: tok, id } });
     },
     onSuccess: () => {
@@ -652,8 +652,9 @@ function AdminPanel() {
   // ── Mutation: Upsert Developer ────────────────────────────────────────────
   const upsertDeveloperMutation = useMutation({
     mutationFn: async () => {
-      const tok = idTokenFromCtx || await getIdToken() || '';
-      await adminUpsertDeveloper({ data: { idToken: tok, ...devForm } });
+      const tok = await getIdToken() || '';
+      const photo = devPortrait ? await uploadImage({data:{idToken:tok,...devPortrait,kind:"portrait"}}) : null;
+      await adminUpsertDeveloper({ data: { idToken: tok, ...devForm, ...(photo ? { photoId: photo.id } : {}) } });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-developers'] });
@@ -666,7 +667,7 @@ function AdminPanel() {
   const handleExportData = async () => {
     setIsExporting(true);
     try {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       const backup = await adminExportData({ data: { idToken: tok } });
       const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -687,7 +688,7 @@ function AdminPanel() {
   const handleCompendiumCsvExport = async (statusFilter: string) => {
     setIsExportingCompendium(true);
     try {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       const data = await adminExportCompendium({ data: { idToken: tok, statusFilter, format: 'CSV', includePartyAllocation: exportIncludeParty } });
       const teams: any[] = data.teams ?? [];
       const headers = ['S.No', 'App ID', 'Team Name', 'Status', 'Member 1 Name', 'Member 1 Email', 'Member 1 Phone', 'Member 1 College', 'Member 1 Year',
@@ -727,13 +728,18 @@ function AdminPanel() {
     }
   };
 
+  const deleteResponse = useMutation({
+    mutationFn: async (id:string) => adminDeleteResponse({data:{id,idToken:await getIdToken() || ''}}),
+    onSuccess:async()=>{setSelectedAppId(null);await queryClient.invalidateQueries({predicate:q=>String(q.queryKey[0]).startsWith('admin-')});},
+  });
+
   const handleClearApplications = async () => {
     if (!confirm('⚠️ DANGER: This will permanently delete ALL application documents from the database. This cannot be undone. Type "DELETE ALL" to confirm.')) return;
     const confirm2 = window.prompt('Type DELETE ALL to confirm permanent deletion:');
     if (confirm2 !== 'DELETE ALL') { alert('Cancelled — text did not match.'); return; }
     setIsClearingApps(true);
     try {
-      const tok = idTokenFromCtx || await getIdToken() || '';
+      const tok = await getIdToken() || '';
       const res = await adminClearApplications({ data: { idToken: tok } });
       alert(`✅ Deleted ${(res as any).deletedCount} application records successfully.`);
       queryClient.invalidateQueries({ queryKey: ['admin-registrations'] });
@@ -753,10 +759,10 @@ function AdminPanel() {
     navigate({ to: '/auth', replace: true });
   };
 
-  const applications = registrationsQuery.data?.applications ?? [];
+  const applications: RegistrationRow[] = useMemo(() => registrationsQuery.data?.applications ?? [], [registrationsQuery.data]);
   const totalPages = registrationsQuery.data?.totalPages ?? 1;
   const totalCount = registrationsQuery.data?.totalCount ?? 0;
-  const acceptedApps = acceptedAppsQuery.data ?? [];
+  const acceptedApps = useMemo(() => acceptedAppsQuery.data ?? [], [acceptedAppsQuery.data]);
   const parties = partiesQuery.data ?? [];
   const sponsors = sponsorsQuery.data ?? [];
   const organisers = organisersQuery.data ?? [];
@@ -764,8 +770,23 @@ function AdminPanel() {
   const developers = developersQuery.data ?? [];
   const dbStats = dbStatsQuery.data;
   const resultsReleased = resultsStatusQuery.data?.released ?? false;
+  const tabQueries = {
+    applications: [registrationsQuery, applicationDetailQuery],
+    'party-allocation': [acceptedAppsQuery, partiesQuery],
+    'parties-config': [partiesQuery],
+    results: [resultsStatusQuery, acceptedAppsQuery],
+    sponsors: [sponsorsQuery],
+    organisers: [organisersQuery],
+    'co-organisers': [coOrganisersQuery],
+    developers: [developersQuery],
+    compendium: [compendiumQuery],
+    admins: [adminUsersQuery],
+    audit: [auditLogsQuery],
+    overview: [], announcement: [], storage: [], 'sansad-live': [],
+  };
+  const failedQuery = tabQueries[activeTab].find(query => query.isError);
   const stats = statsQuery.data ?? {
-    total: 0, pending: 0, accepted: 0, waitlisted: 0, declined: 0,
+    total: 0, pending: 0, accepted: 0, shortlisted: 0, waitlisted: 0, declined: 0,
     partiesAllocated: 0, partiesRemaining: YDS_CONFIG.totalParties, activeSponsors: 0,
   };
 
@@ -827,21 +848,22 @@ function AdminPanel() {
         </div>
       </header>
 
-      {/* Navigation */}
+      {statsQuery.isError && <p role="alert">Dashboard totals could not be loaded. <Button size="sm" variant="outline" onClick={()=>statsQuery.refetch()}>Retry</Button></p>}
+            {/* Navigation */}
       <nav className="yds-admin-nav">
         {([
           ['overview', 'Overview', null],
-          ['applications', 'Applications', stats.total],
-          ['party-allocation', 'Party Allocation', stats.accepted],
-          ['parties-config', 'Parties Master', parties.length],
+          ['applications', 'Applications', statsQuery.data?.total ?? null],
+          ['party-allocation', 'Party Allocation', statsQuery.data?.accepted ?? null],
+          ['parties-config', 'Parties Master', partiesQuery.data ? parties.length : null],
           ['results', 'Results', null],
-          ['compendium', 'Master Compendium', stats.total],
-          ['sponsors', 'Sponsors', sponsors.length],
-          ['organisers', 'Organisers', organisers.length],
-          ['co-organisers', 'Co-Organisers', coOrganisers.length],
+          ['compendium', 'Master Compendium', statsQuery.data?.total ?? null],
+          ['sponsors', 'Sponsors', sponsorsQuery.data ? sponsors.length : null],
+          ['organisers', 'Organisers', organisersQuery.data ? organisers.length : null],
+          ['co-organisers', 'Co-Organisers', coOrganisersQuery.data ? coOrganisers.length : null],
           ['developers', 'Developers', null],
           ['storage', 'Storage & Backup', null],
-        ] as [AdminNavTab, string, number | null][]).map(([tab, label, count]) => (
+        ] as [AdminNavTab, string, number | null][]).filter(([tab]) => mayOpenTab(tab)).map(([tab, label, count]) => (
           <button
             key={tab}
             type="button"
@@ -859,7 +881,14 @@ function AdminPanel() {
           className={activeTab === 'announcement' ? 'yds-nav-btn active' : 'yds-nav-btn'}
           onClick={() => { setActiveTab('announcement'); setSelectedAppId(null); }}
         >
-          📣 Event Status
+          Event Status
+        </button>
+        <button
+          type="button"
+          className={activeTab === 'sansad-live' ? 'yds-nav-btn active' : 'yds-nav-btn'}
+          onClick={() => { setActiveTab('sansad-live'); setSelectedAppId(null); }}
+        >
+          <Shield size={13} /> Sansad Live
         </button>
         {isSuperAdmin && (
           <>
@@ -882,18 +911,21 @@ function AdminPanel() {
       </nav>
 
       {/* ── TAB: OVERVIEW ───────────────────────────────────────────────────── */}
-      {activeTab === 'overview' && (
+      {failedQuery && <p role="alert">This section could not load its records. <Button variant="outline" size="sm" onClick={() => failedQuery.refetch()}>Retry</Button></p>}
+      {publicDestination[activeTab] && <p className="text-sm my-3"><a className="underline" href={publicDestination[activeTab]?.[0]}>{publicDestination[activeTab]?.[1]} ↗</a></p>}
+      {activeTab === 'overview' && statsQuery.isLoading && <p role="status">Loading dashboard totals…</p>}
+      {activeTab === 'overview' && statsQuery.data && (
         <section className="space-y-6 animate-in fade-in-50">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="yds-stat-box"><span className="stat-label">TOTAL APPLICATIONS</span><span className="stat-val">{stats.total}</span><span className="stat-sub">5 members per team</span></div>
-            <div className="yds-stat-box border-gold/40"><span className="stat-label text-gold">PENDING REVIEW</span><span className="stat-val">{stats.pending}</span><span className="stat-sub">Awaiting decision</span></div>
-            <div className="yds-stat-box border-green-500/40"><span className="stat-label text-green-600">ACCEPTED</span><span className="stat-val text-green-600">{stats.accepted}</span><span className="stat-sub">Target: 25 teams</span></div>
-            <div className="yds-stat-box"><span className="stat-label text-amber-600">WAITLISTED</span><span className="stat-val text-amber-600">{stats.waitlisted}</span><span className="stat-sub">Kept on standby</span></div>
+            <button type="button" onClick={()=>{setAppFilter('ALL');setAppPage(1);setActiveTab('applications')}} className="yds-stat-box text-left cursor-pointer"><span className="stat-label">TOTAL APPLICATIONS</span><span className="stat-val">{stats.total}</span><span className="stat-sub">5 members per team</span></button>
+            <button type="button" onClick={()=>{setAppFilter('PENDING');setAppPage(1);setActiveTab('applications')}} className="yds-stat-box border-gold/40 text-left cursor-pointer"><span className="stat-label text-gold">PENDING REVIEW</span><span className="stat-val">{stats.pending}</span><span className="stat-sub">Awaiting decision</span></button>
+            <button type="button" onClick={()=>{setAppFilter('ACCEPTED');setAppPage(1);setActiveTab('applications')}} className="yds-stat-box border-green-500/40 text-left cursor-pointer"><span className="stat-label text-green-600">FINALISTS</span><span className="stat-val text-green-600">{stats.accepted}</span><span className="stat-sub">Target: 25 teams</span></button>
+            <button type="button" onClick={()=>{setAppFilter('WAITLISTED');setAppPage(1);setActiveTab('applications')}} className="yds-stat-box text-left cursor-pointer"><span className="stat-label text-amber-600">WAITLISTED</span><span className="stat-val text-amber-600">{stats.waitlisted}</span><span className="stat-sub">Kept on standby</span></button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="yds-stat-box"><span className="stat-label text-destructive">DECLINED</span><span className="stat-val text-destructive">{stats.declined}</span><span className="stat-sub">Preserved in system</span></div>
-            <div className="yds-stat-box"><span className="stat-label">PARTIES ALLOCATED</span><span className="stat-val">{stats.partiesAllocated} / {YDS_CONFIG.totalParties}</span><span className="stat-sub">{stats.partiesRemaining} remaining</span></div>
-            <div className="yds-stat-box"><span className="stat-label">PUBLIC RESULTS</span><span className={`stat-val ${resultsReleased ? 'text-green-600' : 'text-muted-foreground'}`}>{resultsReleased ? 'RELEASED' : 'HIDDEN'}</span><span className="stat-sub">{resultsReleased ? 'Visible to public' : 'Hidden from public'}</span></div>
+            <button type="button" onClick={()=>{setAppFilter('DECLINED');setAppPage(1);setActiveTab('applications')}} className="yds-stat-box text-left cursor-pointer"><span className="stat-label text-destructive">DECLINED</span><span className="stat-val text-destructive">{stats.declined}</span><span className="stat-sub">Preserved in system</span></button>
+            <button type="button" onClick={()=>{setActiveTab('party-allocation')}} className="yds-stat-box text-left cursor-pointer"><span className="stat-label">PARTIES ALLOCATED</span><span className="stat-val">{stats.partiesAllocated} / {YDS_CONFIG.totalParties}</span><span className="stat-sub">{stats.partiesRemaining} remaining</span></button>
+            <button type="button" onClick={()=>{setActiveTab('results')}} className="yds-stat-box text-left cursor-pointer"><span className="stat-label">PUBLIC RESULTS</span><span className={`stat-val ${resultsReleased ? 'text-green-600' : 'text-muted-foreground'}`}>{resultsReleased ? 'RELEASED' : 'HIDDEN'}</span><span className="stat-sub">{resultsReleased ? 'Visible to public' : 'Hidden from public'}</span></button>
           </div>
           <div className="yds-card p-6 space-y-4">
             <h3 className="font-serif text-xl">Quick Actions</h3>
@@ -913,7 +945,7 @@ function AdminPanel() {
             <>
               <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center justify-between">
                 <div className="flex flex-wrap gap-2">
-                  {(['ALL', 'PENDING', 'ACCEPTED', 'WAITLISTED', 'DECLINED'] as const).map((st) => (
+                  {(['ALL', 'PENDING', 'SHORTLISTED', 'ACCEPTED', 'WAITLISTED', 'DECLINED'] as const).map((st) => (
                     <button
                       key={st}
                       type="button"
@@ -923,7 +955,7 @@ function AdminPanel() {
                         setAppPage(1);
                       }}
                     >
-                      {st} <span className="opacity-60 text-xs">{st === 'ALL' ? stats.total : st === 'PENDING' ? stats.pending : st === 'ACCEPTED' ? stats.accepted : st === 'WAITLISTED' ? stats.waitlisted : stats.declined}</span>
+                      {st === 'ACCEPTED' ? 'FINALISTS' : st} <span className="opacity-60 text-xs">{st === 'SHORTLISTED' ? stats.shortlisted : st === 'ALL' ? stats.total : st === 'PENDING' ? stats.pending : st === 'ACCEPTED' ? stats.accepted : st === 'WAITLISTED' ? stats.waitlisted : stats.declined}</span>
                     </button>
                   ))}
                 </div>
@@ -955,9 +987,6 @@ function AdminPanel() {
                           <div className="flex items-center gap-2">
                             <span className="yds-app-id">{parsed.applicationId}</span>
                             <span className={`yds-status-badge status-${parsed.status.toLowerCase()}`}>{parsed.status}</span>
-                            {parsed.recommendation.hasRecommendation && (
-                              <span className="text-[10px] bg-gold/10 text-gold border border-gold/40 px-2 py-0.5 rounded font-semibold">RECOMMENDED</span>
-                            )}
                           </div>
                           <h3 className="font-serif text-xl font-medium">{parsed.temporaryTeamName}</h3>
                           <div className="text-xs text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
@@ -1041,11 +1070,7 @@ function AdminPanel() {
                       <p><strong>Year:</strong> {activeDetailApp.parsed.teamLeader.yearOfStudy}</p>
                     </div>
                   </div>
-                  <div className="yds-card-sub p-4 space-y-3">
-                    <span className="eyebrow">RECOMMENDATION</span>
-                    <p className="text-sm"><strong>Recommended?</strong> <span className={activeDetailApp.parsed.recommendation.hasRecommendation ? 'text-green-600 font-bold' : ''}>{activeDetailApp.parsed.recommendation.hasRecommendation ? 'YES' : 'NO'}</span></p>
-                    {activeDetailApp.parsed.recommendation.hasRecommendation && <p className="text-xs text-muted-foreground"><strong>Recommender:</strong> {activeDetailApp.parsed.recommendation.recommenderName}</p>}
-                  </div>
+
                 </div>
 
                 <div className="space-y-3">
@@ -1094,18 +1119,26 @@ function AdminPanel() {
                 </div>
 
                 <div className="p-4 bg-muted/40 border rounded space-y-4">
-                  <span className="eyebrow">ADMIN DECISION</span>
+                  {isSuperAdmin && ['PENDING','DECLINED'].includes(activeDetailApp.parsed.status) && <div>
+                    <Button type="button" variant="destructive" disabled={deleteResponse.isPending} onClick={()=>{
+                      if(window.confirm('Permanently delete this application response?')) deleteResponse.mutate(activeDetailApp.id);
+                    }}>Delete this response</Button>
+                    {deleteResponse.isError && <p role="alert">{deleteResponse.error.message}</p>}
+                  </div>}
+                  <span className="eyebrow">Selection decision</span>{!isSuperAdmin && <p>Only the super admin can change selection decisions.</p>}
                   <div className="flex flex-wrap items-center gap-3">
-                    <Button type="button" className="bg-green-700 hover:bg-green-800 text-white gap-1.5" disabled={updateStatusMutation.isPending} onClick={() => updateStatusMutation.mutate({ rowId: activeDetailApp.id, newStatus: 'ACCEPTED', adminNotes: selectedAppNotes })}>
-                      <Check size={16} /> ACCEPT TEAM
+                    {updateStatusMutation.isError && <p role="alert">{updateStatusMutation.error.message}</p>}
+                    <Button type="button" variant="outline" disabled={!isSuperAdmin || updateStatusMutation.isPending} onClick={()=>updateStatusMutation.mutate({rowId:activeDetailApp.id,newStatus:"SHORTLISTED",adminNotes:selectedAppNotes})}>Shortlist team</Button>
+                    <Button type="button" className="bg-green-700 hover:bg-green-800 text-white gap-1.5" disabled={!isSuperAdmin || updateStatusMutation.isPending || !['SHORTLISTED','WAITLISTED'].includes(activeDetailApp.parsed.status)} onClick={() => updateStatusMutation.mutate({ rowId: activeDetailApp.id, newStatus: 'ACCEPTED', adminNotes: selectedAppNotes })}>
+                      <Check size={16} /> Confirm finalist
                     </Button>
-                    <Button type="button" variant="outline" className="text-amber-700 border-amber-600 hover:bg-amber-50" disabled={updateStatusMutation.isPending} onClick={() => updateStatusMutation.mutate({ rowId: activeDetailApp.id, newStatus: 'WAITLISTED', adminNotes: selectedAppNotes })}>
+                    <Button type="button" variant="outline" className="text-amber-700 border-amber-600 hover:bg-amber-50" disabled={!isSuperAdmin || updateStatusMutation.isPending} onClick={() => updateStatusMutation.mutate({ rowId: activeDetailApp.id, newStatus: 'WAITLISTED', adminNotes: selectedAppNotes })}>
                       <Clock size={16} /> WAITLIST TEAM
                     </Button>
-                    <Button type="button" variant="destructive" disabled={updateStatusMutation.isPending} onClick={() => updateStatusMutation.mutate({ rowId: activeDetailApp.id, newStatus: 'DECLINED', adminNotes: selectedAppNotes })}>
+                    <Button type="button" variant="destructive" disabled={!isSuperAdmin || updateStatusMutation.isPending} onClick={() => updateStatusMutation.mutate({ rowId: activeDetailApp.id, newStatus: 'DECLINED', adminNotes: selectedAppNotes })}>
                       <X size={16} /> DECLINE
                     </Button>
-                    <Button type="button" variant="ghost" disabled={updateStatusMutation.isPending} onClick={() => updateStatusMutation.mutate({ rowId: activeDetailApp.id, newStatus: 'PENDING', adminNotes: selectedAppNotes })}>
+                    <Button type="button" variant="ghost" disabled={!isSuperAdmin || updateStatusMutation.isPending} onClick={() => updateStatusMutation.mutate({ rowId: activeDetailApp.id, newStatus: 'PENDING', adminNotes: selectedAppNotes })}>
                       Reset to Pending
                     </Button>
                   </div>
@@ -1164,7 +1197,7 @@ function AdminPanel() {
                     <select
                       className="yds-search-input text-xs w-full"
                       value={parsed.assignedPartyId ?? ''}
-                      disabled={allocatePartyMutation.isPending}
+                      disabled={!isSuperAdmin || allocatePartyMutation.isPending}
                       onChange={(e) => {
                         if (!e.target.value) return;
                         allocatePartyMutation.mutate({ applicationId: id, partyId: e.target.value });
@@ -1235,32 +1268,21 @@ function AdminPanel() {
         <section className="space-y-6 animate-in fade-in-50">
           <div className="yds-card p-6 space-y-4">
             <span className="eyebrow">RESULTS MANAGEMENT</span>
-            <h2 className="font-serif text-2xl">Public Results Gate</h2>
+            <h2 className="font-serif text-2xl">Selection bulletin</h2>
             <div className={`inline-flex items-center gap-2 px-4 py-2 rounded border ${resultsReleased ? 'bg-green-50 border-green-300 text-green-700' : 'bg-muted border-border text-muted-foreground'}`}>
-              {resultsReleased ? <><CheckCircle2 size={16} /> Results are LIVE — visible to the public</> : <><Lock size={16} /> Results are HIDDEN — not yet visible to the public</>}
+              {resultsReleased ? <><CheckCircle2 size={16} /> {resultsStatusQuery.data?.stage === "shortlist" ? "Shortlist published" : "Final roll published"}</> : <><Lock size={16} /> Results are HIDDEN — not yet visible to the public</>}
             </div>
-            {isSuperAdmin ? (
-              resultsReleased ? (
-                <Button variant="destructive" onClick={() => setShowReleaseModal(true)}>
-                  <Lock size={16} /> Hide Results from Public
-                </Button>
-              ) : (
-                <Button className="bg-green-700 hover:bg-green-800 text-white" onClick={() => setShowReleaseModal(true)}>
-                  <Unlock size={16} /> Release Results to Public
-                </Button>
-              )
-            ) : (
-              <p className="text-xs text-muted-foreground">Only the Super Admin can release or hide results.</p>
-            )}
+            <p>Publish the shortlist and waitlist together. The super admin can confirm finalists from either list, assign their parties and publish the final roll.</p>
+            {isSuperAdmin && <div className="flex gap-2 flex-wrap">{(["shortlist","final","hide"] as const).filter(action=>action!=="hide"||resultsReleased).map(action=><Button key={action} variant="outline" onClick={()=>{toggleResultsMutation.reset();setPublication(action);setShowReleaseModal(true)}}>{action==="hide"?"Hide publication":action==="final"?"Publish finalists":"Publish shortlist and waitlist"}</Button>)}</div>}
           </div>
 
           <div className="yds-card p-6 space-y-4">
-            <span className="eyebrow">ADMIN PREVIEW — ACCEPTED TEAMS</span>
-            {applications.filter((a) => a.parsed.status === 'ACCEPTED').length === 0 ? (
+            <span className="eyebrow">FINALISTS — ADMIN PREVIEW</span>
+            {acceptedApps.length === 0 ? (
               <p className="text-muted-foreground text-sm">No accepted teams yet.</p>
             ) : (
               <div className="space-y-3">
-                {applications.filter((a) => a.parsed.status === 'ACCEPTED').map(({ id, parsed }) => (
+                {acceptedApps.map(({ id, parsed }) => (
                   <div key={id} className="text-sm flex items-center justify-between border rounded p-3">
                     <div>
                       <span className="font-semibold">{parsed.temporaryTeamName}</span>
@@ -1303,7 +1325,7 @@ function AdminPanel() {
                 <Button variant="outline" size="sm" className="gap-1" onClick={() => window.print()}>
                   <Printer size={14} /> Print
                 </Button>
-                <Button size="sm" className="gap-1 bg-gold text-deep hover:bg-gold/90 font-bold" onClick={() => setShowExportModal(true)}>
+                <Button size="sm" className="gap-1 bg-gold text-deep hover:bg-gold/90 font-bold" disabled={!isSuperAdmin} onClick={() => setShowExportModal(true)}>
                   <Download size={14} /> Export CSV
                 </Button>
               </div>
@@ -1332,7 +1354,7 @@ function AdminPanel() {
                   />
                 </div>
                 <div className="flex gap-2 flex-wrap">
-                  {(['ALL', 'PENDING', 'ACCEPTED', 'WAITLISTED', 'DECLINED'] as const).map((s) => (
+                  {(['ALL', 'PENDING', 'SHORTLISTED', 'ACCEPTED', 'WAITLISTED', 'DECLINED'] as const).map((s) => (
                     <button
                       key={s}
                       type="button"
@@ -1451,7 +1473,7 @@ function AdminPanel() {
                   </div>
                   <div className="flex gap-2 flex-wrap">
                     {['ALL', 'ACCEPTED', 'WAITLISTED', 'DECLINED', 'PENDING'].map((s) => (
-                      <Button key={s} size="sm" variant="outline" disabled={isExportingCompendium}
+                      <Button key={s} size="sm" variant="outline" disabled={!isSuperAdmin || isExportingCompendium}
                         onClick={() => handleCompendiumCsvExport(s)}>
                         <Download size={12} className="mr-1" />
                         {s === 'ALL' ? 'All Teams' : s === 'ACCEPTED' ? 'Selected Only' : s.charAt(0) + s.slice(1).toLowerCase()} CSV
@@ -1468,46 +1490,7 @@ function AdminPanel() {
         );
       })()}
 
-      {/* ── TAB: SPONSORS ────────────────────────────────────────────────── */}
-      {activeTab === 'sponsors' && (
-        <section className="space-y-6 animate-in fade-in-50">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="eyebrow">SPONSORS & PARTNERS</span>
-              <h2 className="font-serif text-2xl">Sponsor Management</h2>
-            </div>
-            <Button onClick={() => { setEditSponsorId(null); setSponsorForm({ name: '', category: 'Title Sponsor', websiteUrl: '', description: '', displayOrder: 99, isActive: true }); setSponsorLogoBase64(null); setShowAddSponsorModal(true); }} className="gap-2">
-              <Plus size={16} /> Add Sponsor
-            </Button>
-          </div>
-
-          {sponsors.length === 0 ? (
-            <div className="yds-card p-10 text-center"><p className="text-muted-foreground">No sponsors added yet.</p></div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {sponsors.map((s: any) => (
-                <div key={s.id} className="yds-card p-4 space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      {s.logoId && <img src={`/api/images/${s.logoId}`} alt={s.name} className="w-12 h-12 object-contain rounded" />}
-                      <div>
-                        <p className="font-semibold">{s.name}</p>
-                        <p className="text-xs text-muted-foreground">{s.category}</p>
-                        {s.websiteUrl && <a href={s.websiteUrl} target="_blank" rel="noreferrer" className="text-xs text-primary underline">Website</a>}
-                      </div>
-                    </div>
-                    <div className="flex gap-1">
-                      <Button size="sm" variant="ghost" onClick={() => { setEditSponsorId(s.id); setSponsorForm({ name: s.name, category: s.category, websiteUrl: s.websiteUrl || '', description: s.description || '', displayOrder: s.displayOrder ?? 99, isActive: s.isActive !== false }); setSponsorLogoBase64(null); setShowAddSponsorModal(true); }}>Edit</Button>
-                      <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => { if (confirm(`Delete sponsor "${s.name}"?`)) deleteSponsorMutation.mutate(s.id); }}><Trash2 size={14} /></Button>
-                    </div>
-                  </div>
-                  {!s.isActive && <span className="text-xs text-amber-600 font-medium">INACTIVE (hidden from public)</span>}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
+      {activeTab === 'sponsors' && (sponsorsQuery.isPending ? <p role="status">Loading sponsors…</p> : !sponsorsQuery.isError && <SponsorManager records={sponsors} getToken={getIdToken} />)}
 
       {/* ── TAB: ORGANISERS ──────────────────────────────────────────────── */}
       {activeTab === 'organisers' && (
@@ -1521,7 +1504,7 @@ function AdminPanel() {
             <Button
               onClick={() => {
                 setEditOrganiserId(null);
-                setOrganiserForm({ name: '', designation: '', displayOrder: organisers.length + 1, isActive: true, linkedinUrl: '' });
+                setOrganiserForm({ committeeGroup: 'Organiser', name: '', designation: '', displayOrder: organisers.length + 1, isActive: true, linkedinUrl: '' });
                 setOrganiserPhotoBase64(null);
                 setShowAddOrganiserModal(true);
               }}
@@ -1568,7 +1551,7 @@ function AdminPanel() {
                         variant="ghost"
                         onClick={() => {
                           setEditOrganiserId(o.id);
-                          setOrganiserForm({ name: o.name, designation: o.designation, displayOrder: o.displayOrder ?? 99, isActive: o.isActive !== false, linkedinUrl: o.linkedinUrl || '' });
+                          setOrganiserForm({ committeeGroup: o.committeeGroup || 'Organiser', name: o.name, designation: o.designation, displayOrder: o.displayOrder ?? 99, isActive: o.isActive !== false, linkedinUrl: o.linkedinUrl || '' });
                           setOrganiserPhotoBase64(null);
                           setShowAddOrganiserModal(true);
                         }}
@@ -1606,7 +1589,7 @@ function AdminPanel() {
             <Button
               onClick={() => {
                 setEditCoOrganiserId(null);
-                setCoOrganiserForm({ name: '', designation: '', displayOrder: coOrganisers.length + 1, isActive: true, linkedinUrl: '' });
+                setCoOrganiserForm({ committeeGroup: 'Co-organiser', name: '', designation: '', displayOrder: coOrganisers.length + 1, isActive: true, linkedinUrl: '' });
                 setCoOrganiserPhotoBase64(null);
                 setShowAddCoOrganiserModal(true);
               }}
@@ -1653,7 +1636,7 @@ function AdminPanel() {
                         variant="ghost"
                         onClick={() => {
                           setEditCoOrganiserId(o.id);
-                          setCoOrganiserForm({ name: o.name, designation: o.designation, displayOrder: o.displayOrder ?? 99, isActive: o.isActive !== false, linkedinUrl: o.linkedinUrl || '' });
+                          setCoOrganiserForm({ committeeGroup: o.committeeGroup || 'Co-organiser', name: o.name, designation: o.designation, displayOrder: o.displayOrder ?? 99, isActive: o.isActive !== false, linkedinUrl: o.linkedinUrl || '' });
                           setCoOrganiserPhotoBase64(null);
                           setShowAddCoOrganiserModal(true);
                         }}
@@ -1686,7 +1669,7 @@ function AdminPanel() {
             <span className="eyebrow">SYSTEM AUTHORS</span>
             <h2 className="font-serif text-2xl">Developers Configuration</h2>
             <p className="text-xs text-muted-foreground max-w-2xl">
-              Configure GitHub and LinkedIn profile links for the two official developers. Only professional links are displayed publicly.
+              Manage developer portraits and professional profile links.
             </p>
           </div>
 
@@ -1700,11 +1683,12 @@ function AdminPanel() {
                     variant="outline"
                     className="gap-1.5"
                     onClick={() => {
+                      setDevPortrait(null); upsertDeveloperMutation.reset();
                       setDevForm({ id: dev.id, name: dev.name, githubUrl: dev.githubUrl || '', linkedinUrl: dev.linkedinUrl || '' });
                       setShowEditDevModal(true);
                     }}
                   >
-                    <Edit size={13} /> Edit Links
+                    <Edit size={13} /> Edit profile
                   </Button>
                 </div>
                 <div className="text-xs space-y-1.5 text-muted-foreground">
@@ -1744,19 +1728,20 @@ function AdminPanel() {
                 <span className="eyebrow">FREE TIER STORAGE MONITORING</span>
                 <h2 className="font-serif text-2xl">Database Storage &amp; Backup</h2>
                 <p className="text-xs text-muted-foreground mt-1 max-w-xl">
-                  MongoDB Atlas Free tier provides a <strong>512 MB total storage limit</strong> without built-in automated backups. Use the export tool below to safely archive summit data.
+                  Database usage is measured against a 512 MB planning budget. The JSON export contains registrations, directory records, administrators and recent audit entries.
                 </p>
               </div>
               <Button
-                disabled={isExporting}
+                disabled={isExporting || !isSuperAdmin}
+                title={isSuperAdmin ? "Download event records" : "Super admin access required"}
                 onClick={handleExportData}
                 className="gap-2 self-start bg-gold text-deep hover:bg-gold/90 font-bold"
               >
-                <Download size={16} /> {isExporting ? 'Exporting…' : 'Export All Data (JSON)'}
+                <Download size={16} /> {isExporting ? 'Exporting…' : 'Export event records (JSON)'}
               </Button>
             </div>
 
-            {/* Storage Progress Bar */}
+            {dbStatsQuery.isError ? <p role="alert">Storage usage could not be read. <Button variant="outline" size="sm" onClick={()=>dbStatsQuery.refetch()}>Retry storage check</Button></p> : !dbStats ? <p role="status">Reading database usage…</p> : <>
             <div className="p-5 bg-muted/20 border rounded-lg space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">Storage Usage</span>
@@ -1775,7 +1760,7 @@ function AdminPanel() {
                     dbStats?.level === 'critical' ? 'bg-destructive' :
                     dbStats?.level === 'warning' ? 'bg-amber-500' : 'bg-gold'
                   }`}
-                  style={{ width: `${Math.min(100, Math.max(2, dbStats?.usedPct ?? 1))}%` }}
+                  style={{ width: `${Math.min(100, Math.max(0, dbStats?.usedPct ?? 0))}%` }}
                 />
               </div>
 
@@ -1799,6 +1784,7 @@ function AdminPanel() {
                 <p className="font-bold text-base mt-0.5">{dbStats?.indexSize ?? 0} MB</p>
               </div>
             </div>
+            </>}
           </div>
 
           {/* Danger Zone — Super Admin Only */}
@@ -1850,7 +1836,7 @@ function AdminPanel() {
                   setAdminError('');
                   setAdminSuccess('');
                   try {
-                    const tok = idTokenFromCtx || await getIdToken() || '';
+                    const tok = await getIdToken() || '';
                     await adminAddAdminUser({ data: { idToken: tok, email: newAdminEmail.trim() } });
                     setAdminSuccess(`${newAdminEmail.trim()} has been authorized as an admin.`);
                     setNewAdminEmail('');
@@ -1886,17 +1872,17 @@ function AdminPanel() {
                     <p className="text-xs text-muted-foreground">Added by {a.addedBy} · {a.addedAt ? new Date(a.addedAt).toLocaleDateString() : ''}</p>
                     {a.lastLoginAt && <p className="text-xs text-muted-foreground">Last login: {new Date(a.lastLoginAt).toLocaleString()}</p>}
                   </div>
-                  {a.role !== 'SUPER_ADMIN' && a.status === 'ACTIVE' && a.email.toLowerCase() !== 'nssmjcet@mjcollege.ac.in' && (
+                  {a.role !== 'SUPER_ADMIN' && a.status === 'ACTIVE' && (
                     <Button size="sm" variant="outline" className="text-destructive border-destructive/50 hover:bg-destructive/5" onClick={async () => {
                       if (!confirm(`Deactivate ${a.email}?`)) return;
-                      const tok = idTokenFromCtx || await getIdToken() || '';
+                      const tok = await getIdToken() || '';
                       await adminRemoveAdminUser({ data: { idToken: tok, email: a.email } });
                       queryClient.invalidateQueries({ queryKey: ['admin-users'] });
                     }}>
                       <Trash2 size={14} /> Deactivate
                     </Button>
                   )}
-                  {a.email.toLowerCase() === 'nssmjcet@mjcollege.ac.in' && (
+                  {a.role === 'SUPER_ADMIN' && (
                     <span className="text-[10px] text-muted-foreground italic px-2">Permanent Admin</span>
                   )}
                 </div>
@@ -1988,75 +1974,20 @@ function AdminPanel() {
           <div className="bg-background border rounded-xl shadow-2xl p-8 max-w-md w-full mx-4 space-y-4">
             <div className="flex items-center gap-3">
               <AlertTriangle size={24} className="text-amber-500" />
-              <h3 className="font-serif text-2xl">{resultsReleased ? 'Hide Results?' : 'Release Results?'}</h3>
+              <h3 className="font-serif text-2xl">{publication==='hide'?'Hide results?':publication==='final'?'Publish finalists?':'Publish shortlist and waitlist?'}</h3>
             </div>
             <p className="text-sm text-muted-foreground">
-              {resultsReleased
-                ? 'This will immediately hide the results from the public website. You can re-release them at any time.'
-                : 'This will immediately publish the selected team results and party allocations to the public website. Make sure all party assignments are final before releasing.'}
+              {publication==="hide"?"Withdraw the current list from the website.":publication==="final"?"Publish finalist names and party assignments on the results page and announce them on the homepage.":"Publish shortlist and waitlisted member names on the results page and announce the shortlist on the homepage."}
+              {toggleResultsMutation.isError && <strong role="alert">{toggleResultsMutation.error.message}</strong>}
             </p>
             <div className="flex gap-3 justify-end pt-2">
               <Button variant="outline" onClick={() => setShowReleaseModal(false)}>Cancel</Button>
               <Button
                 className={resultsReleased ? 'bg-destructive hover:bg-destructive/90 text-white' : 'bg-green-700 hover:bg-green-800 text-white'}
                 disabled={toggleResultsMutation.isPending}
-                onClick={() => toggleResultsMutation.mutate(!resultsReleased)}
+                onClick={() => toggleResultsMutation.mutate(publication!=="hide")}
               >
-                {toggleResultsMutation.isPending ? 'Processing…' : resultsReleased ? 'Hide Results' : 'Release Results'}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── MODAL: Add/Edit Sponsor ───────────────────────────────────────── */}
-      {showAddSponsorModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm overflow-y-auto py-8">
-          <div className="bg-background border rounded-xl shadow-2xl p-6 max-w-lg w-full mx-4 space-y-4">
-            <h3 className="font-serif text-xl">{editSponsorId ? 'Edit Sponsor' : 'Add New Sponsor'}</h3>
-
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs font-semibold text-muted-foreground uppercase">Name *</label>
-                <input className="yds-search-input w-full mt-1" value={sponsorForm.name} onChange={(e) => setSponsorForm((f) => ({ ...f, name: e.target.value }))} placeholder="Sponsor name" />
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-muted-foreground uppercase">Category *</label>
-                <select className="yds-search-input w-full mt-1" value={sponsorForm.category} onChange={(e) => setSponsorForm((f) => ({ ...f, category: e.target.value }))}>
-                  {['Title Sponsor', 'Co-Sponsor', 'Associate Sponsor', 'Powered By', 'Knowledge Partner', 'Media Partner', 'Community Partner', 'Outreach Partner'].map((c) => <option key={c}>{c}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-muted-foreground uppercase">Website URL</label>
-                <input className="yds-search-input w-full mt-1" value={sponsorForm.websiteUrl} onChange={(e) => setSponsorForm((f) => ({ ...f, websiteUrl: e.target.value }))} placeholder="https://..." />
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-muted-foreground uppercase">Logo (Image Upload)</label>
-                <ImageInput
-                  onImageSelect={(b64, name, type) => { setSponsorLogoBase64(b64); setSponsorLogoName(name); setSponsorLogoType(type); }}
-                  currentImageUrl={null}
-                  className="mt-1"
-                />
-                {sponsorLogoBase64 && <img src={`data:${sponsorLogoType};base64,${sponsorLogoBase64}`} alt="preview" className="mt-2 h-12 object-contain rounded border" />}
-              </div>
-              <div className="flex gap-3">
-                <div className="flex-1">
-                  <label className="text-xs font-semibold text-muted-foreground uppercase">Display Order</label>
-                  <input type="number" className="yds-search-input w-full mt-1" value={sponsorForm.displayOrder} onChange={(e) => setSponsorForm((f) => ({ ...f, displayOrder: parseInt(e.target.value) || 99 }))} />
-                </div>
-                <div className="flex items-end pb-1">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={sponsorForm.isActive} onChange={(e) => setSponsorForm((f) => ({ ...f, isActive: e.target.checked }))} />
-                    <span className="text-sm">Active (show on website)</span>
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-3 justify-end pt-2">
-              <Button variant="outline" onClick={() => setShowAddSponsorModal(false)}>Cancel</Button>
-              <Button disabled={upsertSponsorMutation.isPending || !sponsorForm.name.trim()} onClick={() => upsertSponsorMutation.mutate()}>
-                {upsertSponsorMutation.isPending ? 'Saving…' : editSponsorId ? 'Save Changes' : 'Add Sponsor'}
+                {toggleResultsMutation.isPending ? 'Processing…' : publication==='hide'?'Hide results':'Publish list'}
               </Button>
             </div>
           </div>
@@ -2139,6 +2070,11 @@ function AdminPanel() {
             <h3 className="font-serif text-xl">{editOrganiserId ? 'Edit Organiser' : 'Add New Organiser'}</h3>
 
             <div className="space-y-3">
+              <label className="block text-sm font-semibold">Public section
+                <select className="yds-search-input w-full mt-1" value={organiserForm.committeeGroup} onChange={e => setOrganiserForm(f => ({ ...f, committeeGroup: e.target.value }))}>
+                  {Object.entries(committeeSections).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
               <div>
                 <label className="text-xs font-semibold text-muted-foreground uppercase">Full Name *</label>
                 <input
@@ -2169,6 +2105,8 @@ function AdminPanel() {
               <div>
                 <label className="text-xs font-semibold text-muted-foreground uppercase">Photograph (Portrait)</label>
                 <ImageInput
+                  portrait
+                  label="Use a transparent PNG or WebP for a cutout portrait."
                   onImageSelect={(b64, name, type) => { setOrganiserPhotoBase64(b64); setOrganiserPhotoName(name); setOrganiserPhotoType(type); }}
                   currentImageUrl={null}
                   className="mt-1"
@@ -2220,6 +2158,11 @@ function AdminPanel() {
             <h3 className="font-serif text-xl">{editCoOrganiserId ? 'Edit Co-Organiser' : 'Add New Co-Organiser'}</h3>
 
             <div className="space-y-3">
+              <label className="block text-sm font-semibold">Public section
+                <select className="yds-search-input w-full mt-1" value={coOrganiserForm.committeeGroup} onChange={e => setCoOrganiserForm(f => ({ ...f, committeeGroup: e.target.value }))}>
+                  {Object.entries(committeeSections).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
               <div>
                 <label className="text-xs font-semibold text-muted-foreground uppercase">Full Name *</label>
                 <input
@@ -2250,6 +2193,8 @@ function AdminPanel() {
               <div>
                 <label className="text-xs font-semibold text-muted-foreground uppercase">Photograph (Portrait)</label>
                 <ImageInput
+                  portrait
+                  label="Use a transparent PNG or WebP for a cutout portrait."
                   onImageSelect={(b64, name, type) => { setCoOrganiserPhotoBase64(b64); setCoOrganiserPhotoName(name); setCoOrganiserPhotoType(type); }}
                   currentImageUrl={null}
                   className="mt-1"
@@ -2298,8 +2243,10 @@ function AdminPanel() {
       {showEditDevModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm overflow-y-auto py-8">
           <div className="bg-background border rounded-xl shadow-2xl p-6 max-w-md w-full mx-4 space-y-4">
-            <h3 className="font-serif text-xl">Edit Developer Links — {devForm.name}</h3>
-            <p className="text-xs text-muted-foreground">Only professional GitHub and LinkedIn profile links are allowed.</p>
+            <h3 className="font-serif text-xl">Edit developer profile — {devForm.name}</h3>
+            <label className="block">Developer portrait</label>
+            <ImageInput currentImageUrl={devPortrait ? `data:${devPortrait.contentType};base64,${devPortrait.base64}` : developers.find((person:any)=>person.id===devForm.id)?.photoId ? `/api/images/${developers.find((person:any)=>person.id===devForm.id)?.photoId}` : null} onImageSelect={(base64,filename,contentType)=>setDevPortrait({base64,filename,contentType})}/>
+            {upsertDeveloperMutation.isError && <p role="alert">{upsertDeveloperMutation.error.message}</p>}
 
             <div className="space-y-3">
               <div>
@@ -2325,7 +2272,7 @@ function AdminPanel() {
             <div className="flex gap-3 justify-end pt-2">
               <Button variant="outline" onClick={() => setShowEditDevModal(false)}>Cancel</Button>
               <Button disabled={upsertDeveloperMutation.isPending} onClick={() => upsertDeveloperMutation.mutate()}>
-                {upsertDeveloperMutation.isPending ? 'Saving…' : 'Save Links'}
+                {upsertDeveloperMutation.isPending ? 'Saving…' : 'Save profile'}
               </Button>
             </div>
           </div>
@@ -2353,8 +2300,10 @@ function AdminPanel() {
             </div>
           )}
 
-          {announcementQuery.data && (
+          {announcementQuery.data && !isSuperAdmin && <p>Registration is {announcementQuery.data.freshRegistrationStatus.toLowerCase()}. The super admin manages event settings.</p>}
+          {announcementQuery.data && isSuperAdmin && (
             <>
+              <OfficialEventEditor info={announcementQuery.data.officialInfo ?? defaultEvent}/>
               {/* Master Registration Intake Control Card */}
               <div className="yds-card p-6 border-gold/60 bg-card space-y-4 shadow-sm">
                 <div className="flex items-center justify-between flex-wrap gap-4">
@@ -2551,7 +2500,7 @@ function AdminPanel() {
                       setAnnouncementSaving(true);
                       setAnnouncementMsg('');
                       try {
-                        const tok = idTokenFromCtx || await getIdToken() || '';
+                        const tok = await getIdToken() || '';
                         await adminSaveDraftAnnouncement({
                           data: {
                             idToken: tok,
@@ -2589,7 +2538,7 @@ function AdminPanel() {
                       setAnnouncementPublishing(true);
                       setAnnouncementMsg('');
                       try {
-                        const tok = idTokenFromCtx || await getIdToken() || '';
+                        const tok = await getIdToken() || '';
                         await adminPublishAnnouncement({
                           data: {
                             idToken: tok,
@@ -2600,7 +2549,7 @@ function AdminPanel() {
                           },
                         });
                         queryClient.invalidateQueries({ queryKey: ['admin-announcement'] });
-                        queryClient.invalidateQueries({ queryKey: ['public-announcement'] });
+                        queryClient.invalidateQueries({ queryKey: ['event-announcement'] });
                         setAnnouncementMsg('✅ Announcement published successfully. It is now live on the public homepage.');
                         setAnnouncementFormLoaded(false);
                       } catch (err: any) {
@@ -2621,10 +2570,10 @@ function AdminPanel() {
                       onClick={async () => {
                         if (!confirm('Hide the public announcement? Visitors will no longer see the postponement notice until you publish again.')) return;
                         try {
-                          const tok = idTokenFromCtx || await getIdToken() || '';
+                          const tok = await getIdToken() || '';
                           await adminHideAnnouncement({ data: { idToken: tok } });
                           queryClient.invalidateQueries({ queryKey: ['admin-announcement'] });
-                          queryClient.invalidateQueries({ queryKey: ['public-announcement'] });
+                          queryClient.invalidateQueries({ queryKey: ['event-announcement'] });
                           setAnnouncementMsg('✅ Announcement hidden from public view.');
                           setAnnouncementFormLoaded(false);
                         } catch (err: any) {
@@ -2641,10 +2590,10 @@ function AdminPanel() {
                       className="border-green-500/50 text-green-700 hover:bg-green-500/10"
                       onClick={async () => {
                         try {
-                          const tok = idTokenFromCtx || await getIdToken() || '';
+                          const tok = await getIdToken() || '';
                           await adminShowAnnouncement({ data: { idToken: tok } });
                           queryClient.invalidateQueries({ queryKey: ['admin-announcement'] });
-                          queryClient.invalidateQueries({ queryKey: ['public-announcement'] });
+                          queryClient.invalidateQueries({ queryKey: ['event-announcement'] });
                           setAnnouncementMsg('✅ Announcement restored to public view.');
                           setAnnouncementFormLoaded(false);
                         } catch (err: any) {
@@ -2711,6 +2660,18 @@ function AdminPanel() {
               </div>
             </>
           )}
+        </section>
+      )}
+
+      {activeTab === 'sansad-live' && (
+        <section className="space-y-6 animate-in fade-in-50">
+          <AdminSansadModule
+            getFreshToken={async () => {
+              const t = await getIdToken();
+              if (!t) throw new Error('Not signed in');
+              return t;
+            }}
+          />
         </section>
       )}
 

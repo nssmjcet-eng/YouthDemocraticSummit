@@ -1,0 +1,359 @@
+.directorate {
+  padding-block: clamp(2rem, 5vw, 5rem);
+  color: #16181d;
+  scroll-margin-top: 6rem;
+}
+
+.directorate-heading {
+  border-top: 1px solid #b5a78c;
+  padding-block: 1.4rem 2rem;
+}
+
+.directorate .directorate-heading h2 {
+  font: 500 clamp(2.7rem, 5vw, 5rem) / 1 var(--serif, Georgia);
+  letter-spacing: -0.045em;
+  margin: 0;
+  color: #15171c;
+}
+
+.committee-section {
+  margin-block: 2rem 3.5rem;
+}
+
+.committee-section > h3 {
+  border-top: 1px solid #b5a78c;
+  padding-top: 1rem;
+  margin-bottom: 1.5rem;
+  font: 500 clamp(1.7rem, 3vw, 2.45rem) / 1.15 var(--serif, Georgia, serif);
+  color: #15171c;
+  letter-spacing: -0.02em;
+}
+
+/* Balanced 4-column desktop grid */
+.portrait-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15.75rem, 1fr));
+  gap: clamp(1.1rem, 2vw, 1.65rem);
+  list-style: none;
+  margin: 0;
+  padding: 0.75rem 0 1.25rem;
+}
+
+.organiser-card-item {
+  position: relative;
+  width: 100%;
+}
+
+/* Warm Linen Archival Gallery Card + Floating Obsidian Nameplate (Zero Green) */
+.directorate .delegate-print {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  padding: 0.75rem 0.75rem 0.85rem;
+  border: 1px solid #d1c1a3;
+  border-radius: 16px;
+  background: #fbf7ee;
+  color: #15171c;
+  text-align: left;
+  box-shadow:
+    0 10px 24px rgba(32, 26, 16, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+}
+
+.is-directorate .delegate-print {
+  border-color: #c7a76c;
+  box-shadow:
+    0 12px 28px rgba(32, 26, 16, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* Minimal Archival Mat Header */
+.delegate-mat-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  margin-bottom: 0.55rem;
+  padding-inline: 0.15rem;
+}
+
+.delegate-seat-stamp {
+  font: 700 0.65rem / 1 "Poppins", system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  color: #8b662e;
+}
+
+.delegate-mat-rule {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #cdb891, transparent);
+}
+
+/* Framed Archival Portrait */
+.delegate-image {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 3.9;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #1a1c22;
+}
+
+.delegate-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.directorate-initials {
+  font: italic 3.2rem var(--serif, Georgia);
+  color: #c9a25e;
+}
+
+/* Floating Obsidian & Brass Nameplate Overlapping Bottom of Portrait */
+.delegate-plate {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  margin: -1.6rem 0.5rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: 11px;
+  background: #12141a;
+  border: 1px solid rgba(227, 194, 138, 0.35);
+  border-top: 2px solid #c99b4b;
+  box-shadow: 0 10px 22px rgba(10, 12, 17, 0.22);
+}
+
+.organiser-card-item:has(.delegate-linkedin) .delegate-plate {
+  padding-right: 3.1rem;
+}
+
+.delegate-plate-meta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.portrait-wall small {
+  font: 600 0.64rem / 1.35 "Poppins", system-ui, sans-serif;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #e3c28a;
+  margin-bottom: 0.24rem;
+}
+
+.portrait-wall strong {
+  font: 600 1.08rem / 1.18 var(--serif, Georgia, serif);
+  letter-spacing: -0.01em;
+  color: #fffaf0;
+}
+
+.delegate-linkedin {
+  position: absolute;
+  right: 1.75rem;
+  bottom: 1.55rem;
+  z-index: 4;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(227, 194, 138, 0.45);
+  border-radius: 50%;
+  color: #e3c28a;
+}
+
+@media (hover: hover) {
+  .organiser-card-item:hover .delegate-print {
+    transform: translateY(-6px);
+    border-color: #b68a40;
+    box-shadow: 0 20px 36px rgba(32, 26, 16, 0.14);
+  }
+  .organiser-card-item:hover .delegate-image img {
+    transform: scale(1.05);
+  }
+  .organiser-card-item:hover .delegate-plate {
+    transform: translateY(-4px);
+    border-color: #e3c28a;
+    box-shadow: 0 14px 28px rgba(10, 12, 17, 0.3);
+  }
+  .delegate-linkedin:hover {
+    background: #e3c28a;
+    color: #111318;
+    border-color: #f3d7a4;
+    transform: translateY(-4px);
+  }
+}
+
+.delegate-print:focus-visible,
+.delegate-linkedin:focus-visible {
+  outline: 3px solid #c99b4b;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .delegate-print,
+  .delegate-image img,
+  .delegate-plate,
+  .delegate-linkedin {
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.22s ease,
+      box-shadow 0.28s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+}
+
+@media (max-width: 560px) {
+  .portrait-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  .directorate .delegate-print {
+    padding: 0.55rem 0.55rem 0.65rem;
+  }
+  .delegate-plate {
+    margin: -1.2rem 0.25rem 0;
+    padding: 0.65rem 0.7rem;
+  }
+  .organiser-card-item:has(.delegate-linkedin) .delegate-plate {
+    padding-right: 2.3rem;
+  }
+  .portrait-wall strong {
+    font-size: 0.94rem;
+  }
+  .portrait-wall small {
+    font-size: 0.56rem;
+  }
+  .delegate-linkedin {
+    right: 1.15rem;
+    bottom: 1.15rem;
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+/* Profile Dialog — Warm Ivory & Obsidian/Brass */
+.committee-close {
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 50%;
+}
+
+dialog.committee-dialog {
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  border: 1px solid rgba(184, 146, 86, 0.45);
+  border-radius: 14px;
+  width: min(49rem, 92vw);
+  max-height: 88dvh;
+  overflow: auto;
+  background: #f5efe4;
+  color: #15171c;
+  box-shadow: 0 28px 64px rgba(10, 12, 17, 0.45);
+}
+
+.committee-dialog::backdrop {
+  background: rgba(10, 12, 17, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.committee-profile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+}
+
+.committee-portrait {
+  background: #14161c;
+  min-height: 16rem;
+  display: grid;
+  place-items: center;
+}
+
+.committee-portrait img {
+  width: 100%;
+  height: min(60dvh, 32rem);
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.committee-bio {
+  padding: 3.5rem 1.8rem;
+  align-self: center;
+  overflow-wrap: anywhere;
+}
+
+.committee-bio small {
+  font: 600 0.75rem / 1.4 "Poppins", system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8c6429;
+}
+
+.committee-profile .committee-bio h3 {
+  font: 500 clamp(2rem, 4vw, 3.1rem) / 1.05 var(--serif, Georgia);
+  margin: 0.8rem 0;
+  color: #15171c;
+}
+
+.committee-bio p {
+  font: 500 1rem / 1.5 "Poppins", system-ui, sans-serif;
+  color: #3f434e;
+}
+
+.committee-bio a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 1.25rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: #15171c;
+  color: #e3c28a;
+  font: 600 0.85rem / 1 "Poppins", system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.committee-bio a:hover {
+  background: #252932;
+}
+
+.committee-close {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.8rem;
+  background: #15171c;
+  color: #e3c28a;
+  border: 1px solid rgba(227, 194, 138, 0.4);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .committee-profile {
+    grid-template-columns: 1fr;
+  }
+  .committee-portrait img {
+    height: 45dvh;
+  }
+  .committee-bio {
+    padding: 1.2rem;
+  }
+}

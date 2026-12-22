@@ -1,9 +1,12 @@
+import histories from "@/config/party-histories.json";
+import { BLOC_BRIEFINGS } from "@/config/bloc-briefings";
+import { KineticText } from "@/components/review/KineticText";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { getPartyById } from "@/functions/public";
 import { partySnapshot } from "@/config/party-snapshot";
-import { partyLabel } from "@/components/review/party-data";
+import { partyLabel, partyImage } from "@/components/review/party-data";
 import { PageIntro, ReviewShell } from "@/components/review/ReviewShell";
 import "@/components/review/dossier.css";
 
@@ -24,15 +27,16 @@ function Dossier() {
   const { data, isPending, isError } = useQuery({
     queryKey: ["party", partyId],
     queryFn: () => getPartyById({ data: { id: partyId } }),
-    enabled: !import.meta.env.DEV,
     retry: false,
-    staleTime: 60_000,
+    staleTime: 10_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: "always",
   });
 
-  const party = data !== undefined ? data : archived;
+  const party = data ?? archived;
 
   if (!party) {
-    const loading = !import.meta.env.DEV && isPending;
+    const loading = isPending;
     return (
       <ReviewShell>
         <PageIntro
@@ -59,9 +63,21 @@ function Dossier() {
     .map((item) => item.trim())
     .filter(Boolean);
 
-  const logoSrc = party.logoId
-    ? `/published-material/${party.logoId}.webp`
-    : null;
+  const storedHistory = (histories as Record<string,string>)[party.abbreviation?.trim() || ""];
+  const liveHistory = data?.historyDescription?.trim();
+  const history = liveHistory && liveHistory !== archived?.historyDescription
+    ? liveHistory : storedHistory || party.historyDescription || archived?.historyDescription || "";
+  const paragraphs = history.split(/\r?\n\s*\r?\n/).flatMap(block => {
+    const prose = block.replace(/^Region:[^\n]*\n/i, "").replace(/\s+/g, " ").trim();
+    if (!prose) return [];
+    if (prose.length < 950) return [prose];
+    const sentences = Array.from(new Intl.Segmenter("en", { granularity: "sentence" }).segment(prose), part => part.segment);
+    const groups: string[] = [];
+    for (let i = 0; i < sentences.length; i += 3) groups.push(sentences.slice(i, i + 3).join("").trim());
+    return groups;
+  });
+  const bloc = BLOC_BRIEFINGS.find(entry => entry.classificationMatch === party.classification);
+  const logoSrc = partyImage(party);
 
   return (
     <ReviewShell name="dossier-page-wrap">
@@ -79,7 +95,7 @@ function Dossier() {
               {logoSrc ? (
                 <img src={logoSrc} alt={`${party.name} emblem`} width={120} height={120} />
               ) : (
-                <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#e3c28a" }}>
+                <div style={{ fontSize: "1.5rem", fontWeight: 800, color: "#765437" }}>
                   {party.abbreviation || "YDS"}
                 </div>
               )}
@@ -95,7 +111,7 @@ function Dossier() {
                 )}
               </div>
 
-              <h1 className="dossier-heading">{partyLabel(party)}</h1>
+              <h1 className="dossier-heading"><KineticText>{partyLabel(party)}</KineticText></h1>
 
               <div className="dossier-meta-subtitle">
                 <span>Party Abbreviation: <strong>{party.abbreviation}</strong></span>
@@ -113,28 +129,18 @@ function Dossier() {
         <section className="dossier-main-card">
           <div className="dossier-card-header">
             <span className="summit-label">HISTORICAL CHARTER & BACKGROUND</span>
-            <h2>Party History</h2>
+            <h2>Party history</h2>
             {party.formationDate && !/^0+$/.test(party.formationDate) && (
               <span className="dossier-founded-pill">Formed {party.formationDate}</span>
             )}
           </div>
 
-          <p className="dossier-history-prose">
-            {party.historyDescription || "A complete party charter has yet to be gazetted by the party leadership."}
-          </p>
-
-          {archived && (
-            <div>
-              <a
-                className="dossier-external-link"
-                href={`https://www.ydsnssmjcet.in/parties/${party.id}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Inspect official published profile on YDS <ArrowUpRight size={15} />
-              </a>
-            </div>
-          )}
+          {paragraphs.map((paragraph, index) => (
+              <p key={index} className="dossier-history-prose">
+                {paragraph}
+              </p>
+            ))}
+          {bloc && <Link className="summit-text-link" to="/parties/bloc/$blocKey" params={{blocKey:bloc.key.toLowerCase()}}>Read the {bloc.abbreviation} briefing →</Link>}
         </section>
 
         {/* Sidebar: Platform Priorities & Delegation Allocation */}
@@ -153,7 +159,7 @@ function Dossier() {
                 ))}
               </ul>
             ) : (
-              <p style={{ color: "#8b99a7", fontSize: "0.9rem" }}>
+              <p style={{ color: "#566458", fontSize: "0.9rem" }}>
                 Priorities have yet to be published.
               </p>
             )}

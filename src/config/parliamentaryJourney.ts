@@ -9,9 +9,9 @@ export interface DayCard {
   mpsCount: string;
   badge: string;
   purpose: string;
-  mainActivities: string[];
+  mainActivities: readonly string[];
   parliamentarySignificance: string;
-  takeaways: string[];
+  takeaways: readonly string[];
 }
 
 export interface HouseOfficial {
@@ -34,17 +34,17 @@ export const PARLIAMENTARY_JOURNEY_CONFIG = {
     heading: 'THREE DAYS. ONE PARLIAMENTARY JOURNEY.',
     days: [
       {
-        day: '15 OCTOBER — OATH & GOVERNMENT FORMATION',
+        day: '28 JANUARY — OATH & GOVERNMENT FORMATION',
         summary:
           'The summit begins at the Seminar Hall, Block 4, MJCET, with the oath-taking ceremony. Participants formally assume their parliamentary roles, receive their fictional parties, and take part in the formation of the Government, including the election/selection of the Prime Minister and allocation of Cabinet portfolios.',
       },
       {
-        day: '16 OCTOBER — LOK SABHA',
+        day: '29 JANUARY — LOK SABHA',
         summary:
           'The 75 Lok Sabha MPs assemble for the first legislative session. Proceedings move through Question Hour, Supplementary Questions, Zero Hour and legislative business. The Youth Employment, Skills & Opportunities Bill, 2026 is introduced, debated, amended and put to vote.',
       },
       {
-        day: '17 OCTOBER — RAJYA SABHA',
+        day: '30 JANUARY — RAJYA SABHA',
         summary:
           'The 50 Rajya Sabha MPs consider the same Bill passed by the Lok Sabha. The House debates the legislation, considers amendments and votes on it. If the Houses reach a qualifying disagreement under the YDS rules, a Joint Sitting of all 125 MPs may be convened for final deliberation and voting.',
       },
@@ -57,7 +57,7 @@ export const PARLIAMENTARY_JOURNEY_CONFIG = {
       dayLabel: 'DAY 01',
       title: 'OATH-TAKING & GOVERNMENT FORMATION',
       subtitle: 'Constitutional & Political Formation Stage',
-      date: '15 October 2026',
+      date: '28 January 2027',
       venue: 'Seminar Hall, Block 4, MJCET',
       time: '9:00 AM onwards',
       mpsCount: 'All 125 MPs (25 Fictional Parties)',
@@ -87,7 +87,7 @@ export const PARLIAMENTARY_JOURNEY_CONFIG = {
       dayLabel: 'DAY 02',
       title: 'LOK SABHA SESSION',
       subtitle: 'Direct Legislative Debate & Popular House',
-      date: '16 October 2026',
+      date: '29 January 2027',
       venue: 'Ghulam Ahmed Hall, MJCET',
       time: '9:00 AM – 5:00 PM',
       mpsCount: '75 Lok Sabha MPs',
@@ -118,7 +118,7 @@ export const PARLIAMENTARY_JOURNEY_CONFIG = {
       dayLabel: 'DAY 03',
       title: 'RAJYA SABHA & JOINT SITTING CONTINGENCY',
       subtitle: 'Second Chamber Scrutiny & Deadlock Resolution',
-      date: '17 October 2026',
+      date: '30 January 2027',
       venue: 'Ghulam Ahmed Hall, MJCET',
       time: '9:00 AM – 5:00 PM',
       mpsCount: '50 Rajya Sabha MPs (125 in Joint Sitting)',
@@ -251,7 +251,7 @@ export const PARLIAMENTARY_JOURNEY_CONFIG = {
     continuityNote:
       'The Rajya Sabha does NOT draft or begin with a new bill. It receives the EXACT SAME Youth Employment, Skills & Opportunities Bill, 2026 passed by the Lok Sabha on Day Two, fulfilling bicameral scrutiny.',
     mpsCount: '50 Rajya Sabha MPs',
-    date: '17 October 2026',
+    date: '30 January 2027',
     venue: 'Ghulam Ahmed Hall, MJCET',
     time: '9:00 AM – 5:00 PM',
     flow: [

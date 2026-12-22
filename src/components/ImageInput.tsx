@@ -3,6 +3,9 @@ import { Upload, X } from 'lucide-react';
 
 interface ImageInputProps {
   label?: string;
+  portrait?: boolean;
+  camera?: boolean;
+  onBusyChange?: (busy: boolean) => void;
   /** Called when an image is selected: (base64data, filename, mimeType) */
   onImageSelect: (base64: string, filename: string, mimeType: string) => void;
   currentImageUrl?: string | null;
@@ -15,6 +18,9 @@ interface ImageInputProps {
 
 export function ImageInput({
   label,
+  portrait = false,
+  camera = false,
+  onBusyChange,
   onImageSelect,
   currentImageUrl,
   className = '',
@@ -31,11 +37,13 @@ export function ImageInput({
   const handleFile = async (file: File) => {
     setError('');
     setLoading(true);
+    onBusyChange?.(true);
     try {
       if (file.size > 5 * 1024 * 1024) {
         throw new Error('Image must be smaller than 5 MB');
       }
 
+      if (portrait && !["image/png","image/jpeg","image/webp"].includes(file.type)) throw new Error("Choose a PNG, JPG or WebP portrait.");
       // Check for SVG vs raster
       if (file.type === 'image/svg+xml') {
         const reader = new FileReader();
@@ -104,10 +112,11 @@ export function ImageInput({
 
       // Legacy onChange support
       if (onChange) onChange(compressed.dataUrl);
-    } catch (err: any) {
-      setError(err?.message || 'Failed to process image');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to process image');
     } finally {
       setLoading(false);
+      onBusyChange?.(false);
     }
   };
 
@@ -136,7 +145,7 @@ export function ImageInput({
       {displayUrl ? (
         <div className="flex items-center gap-3 p-3 border rounded-lg bg-card/60">
           <div className="h-14 w-14 rounded-md border bg-background flex items-center justify-center overflow-hidden flex-shrink-0">
-            <img src={displayUrl} alt="Uploaded logo preview" className="max-h-full max-w-full object-contain" />
+            <img src={displayUrl} alt={portrait ? "Portrait preview" : "Uploaded logo preview"} className="max-h-full max-w-full object-contain" />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium text-foreground truncate">Image selected</p>
@@ -167,6 +176,14 @@ export function ImageInput({
         </div>
       ) : (
         <div
+          role="button"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              fileInputRef.current?.click();
+            }
+          }}
           onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
           onDragLeave={() => setIsDragging(false)}
           onDrop={onDrop}
@@ -186,19 +203,20 @@ export function ImageInput({
               )}
             </div>
             <p className="text-xs font-semibold text-foreground">
-              {loading ? 'Processing image…' : 'Click to upload logo or drag & drop'}
+              {loading ? 'Processing image…' : portrait ? 'Choose portrait or drag & drop' : 'Click to upload logo or drag & drop'}
             </p>
-            <p className="text-[11px] text-muted-foreground">PNG, JPG, SVG, WebP — max 5 MB</p>
+            <p className="text-[11px] text-muted-foreground">{portrait ? "PNG, JPG or WebP" : "PNG, JPG, SVG, WebP"} — max 5 MB</p>
           </div>
         </div>
       )}
 
+      {camera && <label className="block mt-2">Take a photo<input type="file" accept="image/*" capture="environment" onChange={onFileChange} className="block" /></label>}
       {error && <p className="text-[11px] text-destructive">{error}</p>}
 
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+        accept={portrait ? "image/png,image/jpeg,image/webp" : "image/png,image/jpeg,image/webp,image/svg+xml"}
         className="hidden"
         onChange={onFileChange}
       />

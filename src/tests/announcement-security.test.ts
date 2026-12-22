@@ -47,16 +47,16 @@ class MockCollection {
     }
 
     if (doc) {
-      if (update.$set) {
-        for (const [path, val] of Object.entries(update.$set)) {
+      if (update['$set']) {
+        for (const [path, val] of Object.entries(update['$set'])) {
           if (path.includes('.')) {
             const parts = path.split('.');
             let curr = doc;
             for (let i = 0; i < parts.length - 1; i++) {
-              curr[parts[i]] = curr[parts[i]] || {};
-              curr = curr[parts[i]];
+              curr[parts[i]!] = curr[parts[i]!] || {};
+              curr = curr[parts[i]!];
             }
-            curr[parts[parts.length - 1]] = val;
+            curr[parts[parts.length - 1]!] = val;
           } else {
             doc[path] = val;
           }
@@ -172,30 +172,31 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
     await settings.insertOne({ key: 'event_announcement', ...DEFAULT_ANNOUNCEMENT });
     doc = await settings.findOne({ key: 'event_announcement' });
     assert.ok(doc, 'Default document was saved');
-    assert.equal(doc.eventStatus, 'POSTPONED');
-    assert.equal(doc.freshRegistrationStatus, 'NOT_OPEN');
-    assert.equal(doc.isVisible, true);
+    assert.equal(doc['eventStatus'], 'POSTPONED');
+    assert.equal(doc['freshRegistrationStatus'], 'NOT_OPEN');
+    assert.equal(doc['isVisible'], true);
   });
 
   await t.test('2. Public endpoint safely strips internal fields', async () => {
     const settings = mockDb.collection('settings');
     const doc = await settings.findOne({ key: 'event_announcement' });
+    assert.ok(doc);
 
     // Emulate getPublicAnnouncement
     const publicData = {
-      eventStatus: doc.eventStatus,
-      freshRegistrationStatus: doc.freshRegistrationStatus,
-      registrationDeadlineOverride: doc.registrationDeadlineOverride,
-      revisedDates: doc.revisedDates,
-      revisedVenue: doc.revisedVenue,
-      isVisible: doc.isVisible,
-      announcement: doc.isVisible && doc.published
+      eventStatus: doc['eventStatus'],
+      freshRegistrationStatus: doc['freshRegistrationStatus'],
+      registrationDeadlineOverride: doc['registrationDeadlineOverride'],
+      revisedDates: doc['revisedDates'],
+      revisedVenue: doc['revisedVenue'],
+      isVisible: doc['isVisible'],
+      announcement: doc['isVisible'] && doc['published']
         ? {
-            title: doc.published.title,
-            bannerMessage: doc.published.bannerMessage,
-            fullBody: doc.published.fullBody,
-            reason: doc.published.reason,
-            publishedAt: doc.published.publishedAt,
+            title: doc['published'].title,
+            bannerMessage: doc['published'].bannerMessage,
+            fullBody: doc['published'].fullBody,
+            reason: doc['published'].reason,
+            publishedAt: doc['published'].publishedAt,
           }
         : null,
     };
@@ -214,10 +215,11 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
   await t.test('3. Server-side registration gating blocks submissions when NOT_OPEN', async () => {
     const settings = mockDb.collection('settings');
     const doc = await settings.findOne({ key: 'event_announcement' });
+    assert.ok(doc);
 
     const checkGate = () => {
-      if (doc.freshRegistrationStatus !== 'OPEN') {
-        if (doc.freshRegistrationStatus === 'NOT_OPEN') {
+      if (doc['freshRegistrationStatus'] !== 'OPEN') {
+        if (doc['freshRegistrationStatus'] === 'NOT_OPEN') {
           throw new Error(
             'REGISTRATION_NOT_OPEN: Fresh registrations have not yet opened. Please check the official website for updates.'
           );
@@ -236,7 +238,8 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
   await t.test('4. Saving a draft does NOT alter published public announcement', async () => {
     const settings = mockDb.collection('settings');
     const before = await settings.findOne({ key: 'event_announcement' });
-    const originalPublishedTitle = before.published.title;
+    assert.ok(before);
+    const originalPublishedTitle = before['published'].title;
 
     // Admin edits draft
     await settings.updateOne(
@@ -251,8 +254,9 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
     );
 
     const after = await settings.findOne({ key: 'event_announcement' });
-    assert.equal(after.draft.title, 'Draft New Title For Testing');
-    assert.equal(after.published.title, originalPublishedTitle, 'Published title must remain unaffected by draft save');
+    assert.ok(after);
+    assert.equal(after['draft'].title, 'Draft New Title For Testing');
+    assert.equal(after['published'].title, originalPublishedTitle, 'Published title must remain unaffected by draft save');
   });
 
   await t.test('5. Publishing announcement updates live version and creates audit log', async () => {
@@ -294,25 +298,27 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
     });
 
     const updated = await settings.findOne({ key: 'event_announcement' });
-    assert.equal(updated.published.title, 'New Confirmed Dates Announced');
-    assert.equal(updated.eventStatus, 'REGISTRATION_OPEN');
-    assert.equal(updated.freshRegistrationStatus, 'OPEN');
+    assert.ok(updated);
+    assert.equal(updated['published'].title, 'New Confirmed Dates Announced');
+    assert.equal(updated['eventStatus'], 'REGISTRATION_OPEN');
+    assert.equal(updated['freshRegistrationStatus'], 'OPEN');
 
     const log = await auditLogs.findOne({ action: 'ANNOUNCEMENT_PUBLISHED' });
     assert.ok(log, 'Audit log was recorded');
-    assert.equal(log.adminEmail, 'admin@mjcollege.ac.in');
+    assert.equal(log['adminEmail'], 'admin@mjcollege.ac.in');
   });
 
   await t.test('6. Registration gate allows submissions when OPEN with valid deadline', async () => {
     const settings = mockDb.collection('settings');
     const doc = await settings.findOne({ key: 'event_announcement' });
+    assert.ok(doc);
 
     const checkGate = () => {
-      if (doc.freshRegistrationStatus !== 'OPEN') {
+      if (doc['freshRegistrationStatus'] !== 'OPEN') {
         throw new Error('REGISTRATION_NOT_OPEN');
       }
-      if (doc.registrationDeadlineOverride) {
-        if (new Date() > new Date(doc.registrationDeadlineOverride)) {
+      if (doc['registrationDeadlineOverride']) {
+        if (new Date() > new Date(doc['registrationDeadlineOverride'])) {
           throw new Error('DEADLINE_PASSED');
         }
       }
@@ -349,7 +355,7 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
 
     const requireAdmin = async (email: string) => {
       const user = await adminUsers.findOne({ email });
-      if (!user || user.status !== 'ACTIVE') {
+      if (!user || user['status'] !== 'ACTIVE') {
         throw new Error('UNAUTHORIZED: Not an authorized admin');
       }
       return user;
@@ -357,7 +363,7 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
 
     const requireSuperAdmin = async (email: string) => {
       const user = await requireAdmin(email);
-      if (user.role !== 'SUPER_ADMIN') {
+      if (user['role'] !== 'SUPER_ADMIN') {
         throw new Error('FORBIDDEN: Super admin access required');
       }
       return user;
@@ -365,7 +371,7 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
 
     // Active regular admin
     const regular = await requireAdmin('admin@mjcollege.ac.in');
-    assert.equal(regular.role, 'ADMIN');
+    assert.equal(regular['role'], 'ADMIN');
 
     // Inactive admin rejected
     await assert.rejects(
@@ -381,7 +387,7 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
 
     // Super admin accepted
     const superAdmin = await requireSuperAdmin('nssmjcet@mjcollege.ac.in');
-    assert.equal(superAdmin.role, 'SUPER_ADMIN');
+    assert.equal(superAdmin['role'], 'SUPER_ADMIN');
   });
 
   await t.test('9. Hiding announcement persists isVisible=false across reloads', async () => {
@@ -392,12 +398,13 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
     );
 
     const doc = await settings.findOne({ key: 'event_announcement' });
-    assert.equal(doc.isVisible, false);
+    assert.ok(doc);
+    assert.equal(doc['isVisible'], false);
 
     // Public view returns null announcement when hidden
     const publicData = {
-      isVisible: doc.isVisible,
-      announcement: doc.isVisible ? doc.published : null,
+      isVisible: doc['isVisible'],
+      announcement: doc['isVisible'] ? doc['published'] : null,
     };
     assert.equal(publicData.announcement, null, 'Public announcement should be null when isVisible is false');
   });
@@ -418,8 +425,9 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
     });
 
     let doc = await settings.findOne({ key: 'event_announcement' });
-    assert.equal(doc.freshRegistrationStatus, 'CLOSED');
-    assert.equal(doc.eventStatus, 'POSTPONED');
+    assert.ok(doc);
+    assert.equal(doc['freshRegistrationStatus'], 'CLOSED');
+    assert.equal(doc['eventStatus'], 'POSTPONED');
 
     // Simulate allowing registrations
     await settings.updateOne(
@@ -433,8 +441,9 @@ test('Announcement Management & Registration Security Test Suite', async (t) => 
     });
 
     doc = await settings.findOne({ key: 'event_announcement' });
-    assert.equal(doc.freshRegistrationStatus, 'OPEN');
-    assert.equal(doc.eventStatus, 'REGISTRATION_OPEN');
+    assert.ok(doc);
+    assert.equal(doc['freshRegistrationStatus'], 'OPEN');
+    assert.equal(doc['eventStatus'], 'REGISTRATION_OPEN');
 
     const log = await auditLogs.findOne({ action: 'REGISTRATION_STOPPED' });
     assert.ok(log, 'Stop registration action was logged in auditLogs');

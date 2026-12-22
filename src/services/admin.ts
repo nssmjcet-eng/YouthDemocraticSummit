@@ -1,4 +1,8 @@
-import { ObjectId } from 'mongodb';
+import { ownerIdentity } from './owner.server';
+import { committeeSections } from "@/config/committee";
+import {requireAdminPermission} from './sansad-auth';
+import { MongoServerError, ObjectId } from 'mongodb';
+import { sponsorCategories, sponsorFields, sponsorId, sponsorMove, sponsorTier, sponsorWebsite, type ManagedSponsor } from '@/config/sponsors';
 import { getMongoDb } from './mongo-client';
 import { requireAdminByToken, requireSuperAdminByToken } from './auth';
 import { YDS_CONFIG } from '@/config/yds';
@@ -14,7 +18,7 @@ export async function getApplications(
     searchQuery?: string;
   },
 ) {
-  await requireAdminByToken(idToken);
+  await requireAdminPermission(idToken,'REGISTRATION_MONITORING');
   const db = await getMongoDb();
 
   const options = typeof filterOrOptions === 'string'
@@ -77,7 +81,7 @@ export async function getApplications(
 }
 
 export async function getApplication(idToken: string, id: string) {
-  await requireAdminByToken(idToken);
+  await requireAdminPermission(idToken,'REGISTRATION_MONITORING');
   const db = await getMongoDb();
   const doc = await db.collection('applications').findOne({ _id: new ObjectId(id) });
   if (!doc) throw new Error('Application not found');
@@ -87,10 +91,10 @@ export async function getApplication(idToken: string, id: string) {
 export async function updateApplicationStatus(
   idToken: string,
   id: string,
-  status: 'ACCEPTED' | 'WAITLISTED' | 'DECLINED' | 'PENDING',
+  status: 'ACCEPTED' | 'SHORTLISTED' | 'WAITLISTED' | 'DECLINED' | 'PENDING',
   adminNotes?: string,
 ) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireSuperAdminByToken(idToken);
   const db = await getMongoDb();
 
   const app = await db.collection('applications').findOne({ _id: new ObjectId(id) });
@@ -104,8 +108,8 @@ export async function updateApplicationStatus(
     details: adminNotes ? `Admin notes: ${adminNotes}` : `Team: "${teamName}" status changed from ${prevStatus} to ${status}`,
   };
 
-  await db.collection('applications').updateOne(
-    { _id: new ObjectId(id) },
+  const updated = await db.collection('applications').updateOne(
+    { _id: new ObjectId(id), ...(status === 'ACCEPTED' ? {status: {$in:['SHORTLISTED','WAITLISTED','ACCEPTED']}} : {}) },
     {
       $set: {
         status,
@@ -117,6 +121,7 @@ export async function updateApplicationStatus(
     },
   );
 
+  if (!updated.matchedCount) throw new Error('Only shortlisted or waitlisted teams can be confirmed as finalists.');
   await db.collection('auditLogs').insertOne({
     collection: 'applications',
     documentId: id,
@@ -134,7 +139,7 @@ export async function updateApplicationStatus(
 }
 
 export async function allocateParty(idToken: string, applicationId: string, partyId: string) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireSuperAdminByToken(idToken);
   const db = await getMongoDb();
 
   const party = await db.collection('parties').findOne({ _id: new ObjectId(partyId) });
@@ -194,7 +199,7 @@ export async function getParties(idToken: string) {
   return docs.map((d) => ({
     id: d._id.toString(),
     ...d,
-    classification: d.classification === 'INC' ? 'I.N.D.I.A' : d.classification,
+    classification: d['classification'] === 'INC' ? 'I.N.D.I.A' : d['classification'],
     _id: undefined,
   }));
 }
@@ -213,7 +218,7 @@ export async function upsertParty(
     formationDate?: string;
   },
 ) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireAdminPermission(idToken,'WEBSITE_MANAGEMENT');
   const db = await getMongoDb();
   const now = new Date().toISOString();
 
@@ -262,7 +267,7 @@ export async function upsertParty(
 }
 
 export async function deleteParty(idToken: string, id: string) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireAdminPermission(idToken,'WEBSITE_MANAGEMENT');
   const db = await getMongoDb();
   const party = await db.collection('parties').findOne({ _id: new ObjectId(id) });
   const partyName = party?.['name'] || id;
@@ -280,72 +285,106 @@ export async function deleteParty(idToken: string, id: string) {
 }
 
 export async function getSponsors(idToken: string) {
-  await requireAdminByToken(idToken);
+  await requireAdminPermission(idToken, "SPONSOR_MANAGEMENT");
   const db = await getMongoDb();
-  const docs = await db.collection('sponsors').find({}).sort({ displayOrder: 1 }).toArray();
-  return docs.map((d) => ({ id: d._id.toString(), ...d, _id: undefined }));
+  const docs = await db.collection<Omit<ManagedSponsor, "id">>("sponsors")
+    .find({}).sort({ displayOrder: 1, _id: 1 }).toArray();
+  return docs.map((d): ManagedSponsor => ({
+    id: d._id.toString(), name: d.name, category: d.category || "Other Sponsor",
+    websiteUrl: d.websiteUrl || null, description: d.description ?? "",
+    logoId: d.logoId || null, displayOrder: d.displayOrder ?? 99, isActive: d.isActive === true,
+  }));
 }
 
-export async function upsertSponsor(
-  idToken: string,
-  sponsorData: {
-    id?: string;
-    name: string;
-    category: string;
-    websiteUrl?: string;
-    description?: string;
-    logoId?: string;
-    displayOrder?: number;
-    isActive?: boolean;
-  },
-) {
-  const admin = await requireAdminByToken(idToken);
+export async function upsertSponsor(idToken: string, input: unknown) {
+  const admin = await requireAdminPermission(idToken, "SPONSOR_MANAGEMENT");
+  const data = sponsorFields.parse(input);
   const db = await getMongoDb();
-  const now = new Date().toISOString();
-
-  const payload = {
-    name: sponsorData.name,
-    category: sponsorData.category,
-    websiteUrl: sponsorData.websiteUrl || null,
-    description: sponsorData.description || null,
-    logoId: sponsorData.logoId || null,
-    displayOrder: sponsorData.displayOrder ?? 99,
-    isActive: sponsorData.isActive !== false,
-    updatedAt: now,
-  };
-
-  if (sponsorData.id) {
-    await db.collection('sponsors').updateOne({ _id: new ObjectId(sponsorData.id) }, { $set: payload });
-    await db.collection('auditLogs').insertOne({
-      collection: 'sponsors',
-      documentId: sponsorData.id,
-      action: `Updated sponsor "${sponsorData.name}"`,
-      adminEmail: admin.email,
-      timestamp: now,
-      details: `Updated sponsor "${sponsorData.name}" (Category: ${sponsorData.category})`,
-    });
-    invalidatePublicDataCache();
-    return { id: sponsorData.id };
-  } else {
-    const result = await db.collection('sponsors').insertOne({ ...payload, createdAt: now });
-    await db.collection('auditLogs').insertOne({
-      collection: 'sponsors',
-      documentId: result.insertedId.toString(),
-      action: `Created sponsor "${sponsorData.name}"`,
-      adminEmail: admin.email,
-      timestamp: now,
-      details: `Added new sponsor "${sponsorData.name}" (Category: ${sponsorData.category})`,
-    });
-    invalidatePublicDataCache();
-    return { id: result.insertedId.toString() };
+  const sponsors = db.collection("sponsors");
+  const id = data.id ? new ObjectId(data.id) : new ObjectId();
+  const previous = data.id ? await sponsors.findOne({ _id: id }) : null;
+  if (data.id && !previous) throw new Error("Sponsor no longer exists.");
+  if (!sponsorCategories.includes(data.category) && previous?.["category"] !== data.category) {
+    throw new Error("Select a sponsorship category.");
   }
+  const key = (name: string) => name.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+  const nameKey = key(data.name);
+  const duplicate = "A sponsor with this name already exists.";
+  // Old documents keep their original fields. Serialize competing new names via a unique index.
+  await sponsors.createIndex({nameKey:1},{unique:true, sparse:true});
+  const earlier = await sponsors.find({nameKey:{$exists:false}, _id:{$ne:id}}, {projection:{name:1}}).toArray();
+  if (earlier.some(s=>key(String(s["name"] || "")) === nameKey)) throw new Error(duplicate);
+  if (data.logoId && data.logoId !== previous?.["logoId"]) {
+    const logo = await db.collection("images.files").findOne({_id:new ObjectId(data.logoId)},{projection:{_id:1}});
+    if (!logo) throw new Error("Upload a valid sponsor logo.");
+  }
+  const now = new Date().toISOString();
+  const payload = {
+    name: data.name, nameKey, category: data.category,
+    websiteUrl: data.websiteUrl === undefined ? previous?.["websiteUrl"] ?? null : sponsorWebsite(data.websiteUrl),
+    description: data.description ?? previous?.["description"] ?? null,
+    logoId: data.logoId === undefined ? previous?.["logoId"] ?? null : data.logoId,
+    displayOrder: data.displayOrder ?? previous?.["displayOrder"] ?? 99,
+    isActive: data.isActive ?? previous?.["isActive"] ?? true, updatedAt: now,
+  };
+  try {
+    if (data.id) {
+      const updated = await sponsors.updateOne({_id:id},{$set:payload});
+      if (!updated.matchedCount) throw new Error("Sponsor no longer exists.");
+    } else {
+      await sponsors.insertOne({ _id:id, ...payload, createdAt:now });
+    }
+  } catch (error) {
+    if (error instanceof MongoServerError && error.code === 11000) throw new Error(duplicate);
+    throw error;
+  }
+  invalidatePublicDataCache();
+  const verb = data.id ? "Updated" : "Created";
+  await db.collection("auditLogs").insertOne({
+    collection:"sponsors", documentId:id.toString(), action:verb+' sponsor "' + data.name + '"',
+    adminEmail:admin.email, timestamp:now, details:data.category + (payload.isActive ? " · visible" : " · hidden"),
+  });
+  return {id:id.toString()};
+}
+
+export async function moveSponsor(idToken: string, input: unknown) {
+  const admin = await requireAdminPermission(idToken, "SPONSOR_MANAGEMENT");
+  const {id, direction} = sponsorMove.parse(input);
+  const db = await getMongoDb();
+  const sponsors = db.collection<Omit<ManagedSponsor,"id">>("sponsors");
+  await db.client.withSession(session=>session.withTransaction(async()=>{
+    const docs = await sponsors.find({}, { session, projection:{category:1,displayOrder:1} })
+      .sort({displayOrder:1,_id:1}).toArray();
+    const current = docs.find(d=>d._id.toString()===id);
+    if (!current) throw new Error("Sponsor no longer exists.");
+    const tier = sponsorTier(current.category || "");
+    const group = docs.filter(d=>sponsorTier(d.category || "")===tier)
+      .sort((a,b)=>(a.displayOrder??99)-(b.displayOrder??99)||a._id.toString().localeCompare(b._id.toString(),"en"));
+    const from = group.indexOf(current);
+    const to = from + (direction==="up" ? -1 : 1);
+    if (!group[to]) throw new Error("Refresh the sponsor order and try again.");
+    group.splice(from,1);
+    group.splice(to,0,current);
+    const now = new Date().toISOString();
+    await sponsors.bulkWrite(group.map((record,i)=>({updateOne:{
+      filter:{_id:record._id},update:{$set:{displayOrder:i+1,updatedAt:now}}
+    }})), {session});
+    await db.collection("auditLogs").insertOne({
+      collection:"sponsors", documentId:id, action:"Reordered sponsor", adminEmail:admin.email,
+      timestamp:now, details:tier+" · position "+(to+1),
+    },{session});
+  }));
+  invalidatePublicDataCache();
+  return {success:true};
 }
 
 export async function deleteSponsor(idToken: string, id: string) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireAdminPermission(idToken,'SPONSOR_MANAGEMENT');
   const db = await getMongoDb();
+  sponsorId.parse(id);
   const sponsor = await db.collection('sponsors').findOne({ _id: new ObjectId(id) });
-  const sponsorName = sponsor?.['name'] || id;
+  if (!sponsor) throw new Error('Sponsor no longer exists.');
+  const sponsorName = sponsor['name'] || id;
   await db.collection('sponsors').deleteOne({ _id: new ObjectId(id) });
   await db.collection('auditLogs').insertOne({
     collection: 'sponsors',
@@ -363,24 +402,37 @@ export async function getResultsStatus(idToken: string) {
   await requireAdminByToken(idToken);
   const db = await getMongoDb();
   const doc = await db.collection('settings').findOne({ key: 'results' });
-  return { released: doc?.['released'] === true, updatedAt: (doc?.['updatedAt'] as string) || null };
+  return { stage: doc?.['stage'] || 'final', released: doc?.['released'] === true, updatedAt: (doc?.['updatedAt'] as string) || null };
 }
 
-export async function setResultsStatus(idToken: string, released: boolean) {
+export async function setResultsStatus(idToken: string, released: boolean, stage: "shortlist" | "final" = "final") {
   const admin = await requireSuperAdminByToken(idToken);
   const db = await getMongoDb();
   const now = new Date().toISOString();
 
+  if (stage !== "shortlist" && stage !== "final") throw new Error("Unknown publication stage");
+  const records = released ? await db.collection("applications")
+    .find({ status: stage === "final" ? "ACCEPTED" : {$in:["SHORTLISTED","WAITLISTED","ACCEPTED"]} },
+      {projection:{status:1,temporaryTeamName:1,"teamLeader.fullName":1,"teamLeader.collegeName":1,"members.fullName":1,assignedPartyName:1}})
+    .sort({temporaryTeamName:1}).toArray() : [];
+  if (released && !records.length) throw new Error("Select teams before publishing this list.");
+  const publishedTeams = records.map(team => ({
+    selection: stage === "final" ? "finalist" : team['status'] === "WAITLISTED" ? "waitlisted" : "shortlisted",
+    id: team._id.toString(), teamName:team['temporaryTeamName'], collegeName:team['teamLeader']?.collegeName || "",
+    leaderName: team['teamLeader']?.fullName || "",
+    memberNames:[team['teamLeader']?.fullName,...(team['members'] || []).map((member:{fullName?:string})=>member.fullName)].filter(Boolean),
+    assignedPartyName:stage === "final" ? team['assignedPartyName'] || null : null
+  }));
   await db.collection('settings').updateOne(
     { key: 'results' },
-    { $set: { key: 'results', released, updatedAt: now, updatedBy: admin.email } },
+    { $set: { key: 'results', released, stage, publishedTeams, updatedAt: now, updatedBy: admin.email } },
     { upsert: true },
   );
 
   await db.collection('auditLogs').insertOne({
     collection: 'settings',
     documentId: 'results',
-    action: released ? 'Results released to public' : 'Results hidden from public',
+    action: released ? `Published ${stage} results` : 'Results hidden from public',
     adminEmail: admin.email,
     timestamp: now,
   });
@@ -390,13 +442,13 @@ export async function setResultsStatus(idToken: string, released: boolean) {
 }
 
 export async function getAdminUsers(idToken: string) {
-  await requireAdminByToken(idToken);
+  await requireSuperAdminByToken(idToken);
   const db = await getMongoDb();
   const docs = await db.collection('adminUsers').find({}).sort({ addedAt: -1 }).toArray();
   return docs.map((d) => ({
     id: d._id.toString(),
     email: d['email'] as string,
-    role: d['role'] as string,
+    role: ownerIdentity.matches(d['email']) ? 'SUPER_ADMIN' : 'ADMIN',
     status: d['status'] as string,
     addedBy: d['addedBy'] as string,
     addedAt: d['addedAt'] as string,
@@ -411,10 +463,9 @@ export async function addAdminUser(idToken: string, email: string, role?: 'ADMIN
 
   const cleanEmail = email.trim().toLowerCase();
   
-  let finalRole = role || 'ADMIN';
-  if (cleanEmail === YDS_CONFIG.SUPER_ADMIN_EMAIL.toLowerCase()) {
-    finalRole = 'SUPER_ADMIN';
-  }
+  const isOwner = ownerIdentity.matches(cleanEmail);
+  if (role === 'SUPER_ADMIN' && !isOwner) throw new Error('The super admin role is reserved for the summit account.');
+  const finalRole = isOwner ? 'SUPER_ADMIN' : 'ADMIN';
 
   const existing = await db.collection('adminUsers').findOne({ email: cleanEmail });
 
@@ -460,7 +511,7 @@ export async function removeAdminUser(idToken: string, email: string) {
   const superAdmin = await requireSuperAdminByToken(idToken);
   const cleanEmail = email.trim().toLowerCase();
 
-  if (cleanEmail === YDS_CONFIG.SUPER_ADMIN_EMAIL.toLowerCase()) {
+  if (ownerIdentity.matches(cleanEmail)) {
     throw new Error('FORBIDDEN: Cannot remove the super admin account');
   }
 
@@ -498,10 +549,11 @@ export async function getStats(idToken: string) {
   await requireAdminByToken(idToken);
   const db = await getMongoDb();
 
-  const [total, pending, accepted, waitlisted, declined, partiesWithTeam, totalSponsors] = await Promise.all([
+  const [total, pending, accepted, shortlisted, waitlisted, declined, partiesWithTeam, totalSponsors] = await Promise.all([
     db.collection('applications').countDocuments(),
     db.collection('applications').countDocuments({ status: 'PENDING' }),
     db.collection('applications').countDocuments({ status: 'ACCEPTED' }),
+    db.collection('applications').countDocuments({ status: 'SHORTLISTED' }),
     db.collection('applications').countDocuments({ status: 'WAITLISTED' }),
     db.collection('applications').countDocuments({ status: 'DECLINED' }),
     db.collection('parties').countDocuments({ assignedTeamId: { $ne: null } }),
@@ -514,6 +566,7 @@ export async function getStats(idToken: string) {
     accepted,
     waitlisted,
     declined,
+    shortlisted,
     partiesAllocated: partiesWithTeam,
     partiesRemaining: YDS_CONFIG.totalParties - partiesWithTeam,
     activeSponsors: totalSponsors,
@@ -538,16 +591,19 @@ export async function upsertOrganiser(
     photoId?: string;
     displayOrder?: number;
     isActive?: boolean;
+    committeeGroup?: string;
     linkedinUrl?: string;
   },
 ) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireAdminPermission(idToken,'WEBSITE_MANAGEMENT');
   const db = await getMongoDb();
   const now = new Date().toISOString();
+  if (data.committeeGroup !== undefined && !Object.hasOwn(committeeSections, data.committeeGroup)) throw Error("Choose a valid committee section.");
   const payload = {
+    ...(data.committeeGroup !== undefined ? { committeeGroup: data.committeeGroup } : {}),
     name: data.name,
     designation: data.designation,
-    photoId: data.photoId || null,
+    ...(data.photoId !== undefined ? { photoId: data.photoId || null } : {}),
     displayOrder: data.displayOrder ?? 99,
     isActive: data.isActive !== false,
     linkedinUrl: data.linkedinUrl || null,
@@ -580,7 +636,7 @@ export async function upsertOrganiser(
 }
 
 export async function deleteOrganiser(idToken: string, id: string) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireAdminPermission(idToken,'WEBSITE_MANAGEMENT');
   const db = await getMongoDb();
   const organiser = await db.collection('organisers').findOne({ _id: new ObjectId(id) });
   const name = organiser?.['name'] || id;
@@ -615,16 +671,19 @@ export async function upsertCoOrganiser(
     photoId?: string;
     displayOrder?: number;
     isActive?: boolean;
+    committeeGroup?: string;
     linkedinUrl?: string;
   },
 ) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireAdminPermission(idToken,'WEBSITE_MANAGEMENT');
   const db = await getMongoDb();
   const now = new Date().toISOString();
+  if (data.committeeGroup !== undefined && !Object.hasOwn(committeeSections, data.committeeGroup)) throw Error("Choose a valid committee section.");
   const payload = {
+    ...(data.committeeGroup !== undefined ? { committeeGroup: data.committeeGroup } : {}),
     name: data.name,
     designation: data.designation,
-    photoId: data.photoId || null,
+    ...(data.photoId !== undefined ? { photoId: data.photoId || null } : {}),
     displayOrder: data.displayOrder ?? 99,
     isActive: data.isActive !== false,
     linkedinUrl: data.linkedinUrl || null,
@@ -657,7 +716,7 @@ export async function upsertCoOrganiser(
 }
 
 export async function deleteCoOrganiser(idToken: string, id: string) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireAdminPermission(idToken,'WEBSITE_MANAGEMENT');
   const db = await getMongoDb();
   const coOrg = await db.collection('coOrganisers').findOne({ _id: new ObjectId(id) });
   const name = coOrg?.['name'] || id;
@@ -679,7 +738,7 @@ export async function deleteCoOrganiser(idToken: string, id: string) {
 export async function getDevelopers(idToken: string) {
   await requireAdminByToken(idToken);
   const db = await getMongoDb();
-  const docs = await db.collection('developers').find({}).sort({ displayOrder: 1 }).toArray();
+  const docs = await db.collection<{name:string; photoId?:string; githubUrl?:string; linkedinUrl?:string; displayOrder:number}>('developers').find({}).sort({ displayOrder: 1 }).toArray();
   return docs.map((d) => ({ id: d._id.toString(), ...d, _id: undefined }));
 }
 
@@ -687,15 +746,16 @@ export async function upsertDeveloper(
   idToken: string,
   data: {
     id: string;
+    photoId?: string;
     githubUrl?: string;
     linkedinUrl?: string;
   },
 ) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireAdminPermission(idToken,'WEBSITE_MANAGEMENT');
   const db = await getMongoDb();
   await db.collection('developers').updateOne(
     { _id: new ObjectId(data.id) },
-    { $set: { githubUrl: data.githubUrl || null, linkedinUrl: data.linkedinUrl || null, updatedAt: new Date().toISOString() } },
+    { $set: { ...(data.photoId ? {photoId:data.photoId} : {}), githubUrl: data.githubUrl || null, linkedinUrl: data.linkedinUrl || null, updatedAt: new Date().toISOString() } },
   );
   await db.collection('auditLogs').insertOne({
     collection: 'developers',
@@ -715,24 +775,25 @@ export async function getDbStats(idToken: string) {
   await requireAdminByToken(idToken);
   const db = await getMongoDb();
   try {
-    const stats = await db.command({ dbStats: 1, scale: 1024 * 1024 });
-    const dataSize = Math.round((stats.dataSize as number) || 0);
-    const storageSize = Math.round((stats.storageSize as number) || 0);
-    const indexSize = Math.round((stats.indexSize as number) || 0);
-    const totalMB = Math.round((stats.totalSize as number) || storageSize + indexSize);
-    const FREE_TIER_LIMIT_MB = 512;
-    const usedPct = Math.round((totalMB / FREE_TIER_LIMIT_MB) * 100);
+    const stats = await db.command({ dbStats: 1 });
+    const mb = (bytes: number) => Number((bytes / (1024 * 1024)).toFixed(2));
+    const dataSize = mb(stats['dataSize']);
+    const storageSize = mb(stats['storageSize']);
+    const indexSize = mb(stats['indexSize']);
+    const totalMB = mb(stats['totalSize'] ?? stats['storageSize'] + stats['indexSize']);
+    const freeTierLimitMB = 512;
+    const usedPct = Number((totalMB / freeTierLimitMB * 100).toFixed(2));
     const level = usedPct < 70 ? 'normal' : usedPct < 90 ? 'warning' : 'critical';
-    return { dataSize, storageSize, indexSize, totalMB, freeTierLimitMB: FREE_TIER_LIMIT_MB, usedPct, level };
+    return { dataSize, storageSize, indexSize, totalMB, freeTierLimitMB, usedPct, level };
   } catch {
-    return { dataSize: 0, storageSize: 0, indexSize: 0, totalMB: 0, freeTierLimitMB: 512, usedPct: 0, level: 'normal' as const };
+    throw new Error('Storage metrics are unavailable. Check the MongoDB connection and database statistics permission.');
   }
 }
 
 // ── Data Export ───────────────────────────────────────────────────────────────
 
 export async function exportAllData(idToken: string) {
-  await requireAdminByToken(idToken);
+  await requireSuperAdminByToken(idToken);
   const db = await getMongoDb();
 
   const serialize = (docs: any[]) =>
@@ -766,7 +827,7 @@ export async function exportAllData(idToken: string) {
 // ── Master Compendium & Application Export System ─────────────────────────────
 
 export interface CompendiumOptions {
-  statusFilter?: string; // 'ALL' | 'ACCEPTED' | 'WAITLISTED' | 'DECLINED' | 'PENDING'
+  statusFilter?: string; // 'ALL' | 'ACCEPTED' | 'SHORTLISTED' | 'WAITLISTED' | 'DECLINED' | 'PENDING'
   collegeFilter?: string;
   dateRange?: string; // 'ALL' | 'TODAY' | '7DAYS' | '30DAYS' | 'CUSTOM'
   customDateFrom?: string;
@@ -913,7 +974,7 @@ function mapToCompendiumTeam(doc: any, index: number) {
 }
 
 export async function getCompendium(idToken: string, options: CompendiumOptions = {}) {
-  await requireAdminByToken(idToken);
+  await requireAdminPermission(idToken,'PARLIAMENTARY_REPORTS');
   const db = await getMongoDb();
 
   const filter = buildCompendiumQuery(options);
@@ -1003,8 +1064,8 @@ export async function getCompendium(idToken: string, options: CompendiumOptions 
       waitlistedTeams,
       notSelectedTeams,
       pendingTeams,
-      totalParticipants: statsDoc.totalParticipants,
-      incompleteCount: statsDoc.incompleteCount,
+      totalParticipants: statsDoc['totalParticipants'],
+      incompleteCount: statsDoc['incompleteCount'],
     },
     colleges,
     teams,
@@ -1028,7 +1089,7 @@ export async function exportCompendium(
     includePartyAllocation?: boolean;
   },
 ) {
-  const admin = await requireAdminByToken(idToken);
+  const admin = await requireSuperAdminByToken(idToken);
   const db = await getMongoDb();
 
   const filter = buildCompendiumQuery(options);
@@ -1100,4 +1161,20 @@ export async function clearAllApplications(idToken: string): Promise<{ deletedCo
     details: `Deleted all ${result.deletedCount} application documents from the database.`,
   });
   return { deletedCount: result.deletedCount ?? 0 };
+}
+
+export async function deleteApplicationResponse(idToken: string, id: string) {
+  const admin = await requireSuperAdminByToken(idToken);
+  if (!ObjectId.isValid(id)) throw new Error('Invalid application reference.');
+  const db = await getMongoDb();
+  return db.client.withSession(session => session.withTransaction(async () => {
+    const deleted = await db.collection('applications').findOneAndDelete(
+      { _id: new ObjectId(id), status: { $in: ['PENDING','DECLINED'] }, assignedPartyId: null },
+      {session, projection:{applicationId:1}}
+    );
+    if (!deleted) throw new Error('Only pending or declined responses without a party allocation can be removed individually.');
+    await db.collection('auditLogs').insertOne({collection:'applications', documentId:id, action:'DELETE_APPLICATION',
+      adminEmail:admin.email, timestamp:new Date().toISOString(), details:'Removed response '+deleted['applicationId']}, {session});
+    return {success:true};
+  }));
 }

@@ -471,17 +471,6 @@
   }
 }
 
-/* Keep the chamber frame continuous under the navigation at the handoff. */
-.summit-home > .summit-header {
-  margin-bottom: -72px;
-}
-
-@media (max-width: 640px) {
-  .summit-home > .summit-header {
-    margin-bottom: -60px;
-  }
-}
-
 /* ======================================================== */
 /* BILL JOURNEY & PARLIAMENTARY SEAT LIGHTS                 */
 /* ======================================================== */
@@ -845,3 +834,38 @@
   }
 }
 
+
+.summit-home .intro-copy { left: 5%; bottom: 12%; text-shadow: 0 1px 4px #0009; right: 5%; }
+.summit-home .intro-copy h1 { font-size: clamp(3.5rem,8.5vw,9rem); letter-spacing: -.055em; margin: .16em 0 .22em; line-height: .85; }
+.intro-copy h1 em { color: #f1d3a1; }
+.scene[data-stage=opening] .intro-copy h1 { pointer-events: auto; }
+.scene:not([data-stage=arrival]) .arrival-copy { visibility: hidden; }
+.summit-entry-actions { inset: 0 0 auto; padding: .85rem 5%; background: #14211be8; border-bottom: 1px solid #d1b68760; }
+.summit-entry-actions > .entrance-masthead {
+  font: 500 1.9rem/1 var(--serif); letter-spacing: -.05em; color: #f4efdf;
+  background: transparent; border: 0; min-height: auto; padding: 0; margin-right: auto; cursor: default;
+}
+.entrance-masthead span { color: #b99b6a; font-style: italic; }
+.summit-entry-actions > .entrance-skip { background: transparent; color: #fff6e7; border: 0; }
+.summit-entry-actions > .entrance-skip:hover { text-decoration: underline; }
+.summit-entry-actions > a { background: #e4d2ad; border: 0; color: #192821; }
+.summit-bento-section { color: #23362b; background: #f1ecdf; --type-accent: #55705b; }
+.summit-bento-section .summit-label { color: #50654f; }
+.summit-bento-section .bento-headline { color: inherit; font: 500 clamp(2.8rem,5.6vw,6rem)/.98 var(--serif); letter-spacing: -.045em; }
+.summit-programme-facts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1.5rem; margin: 0; }
+.summit-programme-facts div { border-top: 1px solid #a6b09e; padding-top: .85rem; }
+.summit-programme-facts dt { text-transform: uppercase; letter-spacing: .14em; font-size: .68rem; font-weight: 650; color: #536556; margin-bottom: .75rem; }
+.summit-programme-facts dd { margin: 0; font: 500 clamp(1.65rem,2.6vw,2.75rem)/1.08 var(--serif); }
+.summit-bento-section .bento-cta-row { justify-content: start; margin-top: 2.1rem; }
+.summit-bento-section .bento-primary-cta { background: #243f35; color: white; border-color: #243f35; border-radius: 1px; }
+.summit-bento-section .postponed-glow-banner { background: #243f35; box-shadow: none; }
+.summit-bento-section .postponed-indicator { box-shadow: none; }
+.summit-home .preview-placard-card:hover, .summit-home .journey-step-btn.is-active { box-shadow: none; }
+@media (max-width: 700px) {
+  .summit-programme-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .summit-entry-actions { padding: .65rem 4%; }
+  .summit-home .intro-copy h1 { font-size: clamp(3rem,10.7vw,5.5rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .summit-home .scene .arrival-copy { visibility: visible; }
+}

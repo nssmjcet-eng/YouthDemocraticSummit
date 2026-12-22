@@ -1,8 +1,15 @@
+import dns from 'node:dns';
 import { MongoClient, Db, GridFSBucket } from 'mongodb';
 
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/yds2026';
-const MONGODB_DB_NAME = process.env.MONGODB_DB_NAME || 'yds2026';
-const SUPER_ADMIN_EMAIL = 'nssmjcet@mjcollege.ac.in';
+const MONGODB_URI = process.env['MONGODB_URI'] || 'mongodb://127.0.0.1:27017/yds2026';
+const MONGODB_DB_NAME = process.env['MONGODB_DB_NAME'] || 'yds2026';
+
+try {
+  dns.setDefaultResultOrder('ipv4first');
+} catch {
+  // ignore in non-Node runtimes
+}
+
 
 declare global {
   // eslint-disable-next-line no-var
@@ -13,6 +20,7 @@ declare global {
   var _ydsGridFsBucket: GridFSBucket | undefined;
   // eslint-disable-next-line no-var
   var _ydsInitialized: boolean | undefined;
+  var _ydsConnection: Promise<Db> | undefined;
 }
 
 export async function getMongoDb(): Promise<Db> {
@@ -20,25 +28,54 @@ export async function getMongoDb(): Promise<Db> {
     return globalThis._ydsMongoDb;
   }
 
-  if (!globalThis._ydsMongoClient) {
-    const newClient = new MongoClient(MONGODB_URI, {
-      connectTimeoutMS: 5000,
-      serverSelectionTimeoutMS: 5000,
-      maxPoolSize: 10,
+  if (!globalThis._ydsConnection) {
+    globalThis._ydsConnection = connectDatabase().catch(error => {
+      globalThis._ydsConnection = undefined;
+      throw error;
     });
+  }
+  return globalThis._ydsConnection;
+}
+
+async function connectDatabase(): Promise<Db> {
+  if (!globalThis._ydsMongoClient) {
+    const createClient = () =>
+      new MongoClient(MONGODB_URI, {
+        connectTimeoutMS: 10000,
+        serverSelectionTimeoutMS: 10000,
+        maxPoolSize: 10,
+      });
+
+    let newClient = createClient();
     try {
       await newClient.connect();
       globalThis._ydsMongoClient = newClient;
       console.log('[MongoDB] Connected to database successfully (connection cached on globalThis)');
     } catch (err: any) {
-      globalThis._ydsMongoClient = undefined;
-      console.error('[MongoDB] Connection error:', err?.message || err);
-      if (MONGODB_URI.includes('127.0.0.1') || MONGODB_URI.includes('localhost')) {
-        throw new Error(
-          'MongoDB is not reachable at 127.0.0.1:27017. Please ensure your local MongoDB service is running, or set MONGODB_URI in your .env file to a MongoDB Atlas cluster URI (mongodb+srv://...).'
-        );
+      const msg = String(err?.message || err);
+      if (MONGODB_URI.startsWith('mongodb+srv://') && /querySrv|ETIMEOUT|EREFUSED|ESERVFAIL/i.test(msg)) {
+        try {
+          dns.setServers(['8.8.8.8', '1.1.1.1']);
+          await newClient.close().catch(() => {});
+          newClient = createClient();
+          await newClient.connect();
+          globalThis._ydsMongoClient = newClient;
+          console.log('[MongoDB] Connected to database using fallback DNS (8.8.8.8/1.1.1.1)');
+        } catch (retryErr: any) {
+          globalThis._ydsMongoClient = undefined;
+          console.error('[MongoDB] Connection error (after DNS fallback):', retryErr?.message || retryErr);
+          throw new Error(`Database connection failed: ${retryErr?.message || 'Unknown error'}`);
+        }
+      } else {
+        globalThis._ydsMongoClient = undefined;
+        console.error('[MongoDB] Connection error:', msg);
+        if (MONGODB_URI.includes('127.0.0.1') || MONGODB_URI.includes('localhost')) {
+          throw new Error(
+            'MongoDB is not reachable at 127.0.0.1:27017. Please ensure your local MongoDB service is running, or set MONGODB_URI in your .env file to a MongoDB Atlas cluster URI (mongodb+srv://...).'
+          );
+        }
+        throw new Error(`Database connection failed: ${err?.message || 'Unknown error'}`);
       }
-      throw new Error(`Database connection failed: ${err?.message || 'Unknown error'}`);
     }
   }
 
@@ -47,10 +84,9 @@ export async function getMongoDb(): Promise<Db> {
   globalThis._ydsGridFsBucket = new GridFSBucket(db, { bucketName: 'images' });
 
   if (!globalThis._ydsInitialized) {
-    globalThis._ydsInitialized = true;
     await ensureIndexes(db);
-    await seedSuperAdmin(db);
     await seedDevelopers(db);
+    globalThis._ydsInitialized = true;
   }
 
   return db;
@@ -91,29 +127,10 @@ async function ensureIndexes(database: Db): Promise<void> {
     await database.collection('developers').createIndex({ displayOrder: 1 });
     await database.collection('auditLogs').createIndex({ timestamp: -1 });
     await database.collection('images.files').createIndex({ 'metadata.sha256': 1 });
+    const { ensureSansadIndexes } = await import('./sansad-db');
+    await ensureSansadIndexes(database);
   } catch (err) {
     console.warn('[MongoDB] Index creation warning:', err);
-  }
-}
-
-async function seedSuperAdmin(database: Db): Promise<void> {
-  try {
-    const col = database.collection('adminUsers');
-    const existing = await col.findOne({ email: SUPER_ADMIN_EMAIL });
-    if (!existing) {
-      await col.insertOne({
-        email: SUPER_ADMIN_EMAIL,
-        role: 'SUPER_ADMIN',
-        status: 'ACTIVE',
-        addedBy: 'system',
-        addedAt: new Date().toISOString(),
-        firebaseUid: null,
-        lastLoginAt: null,
-      });
-      console.log('[MongoDB] Seeded default super admin:', SUPER_ADMIN_EMAIL);
-    }
-  } catch (err) {
-    console.warn('[MongoDB] Super admin seeding warning:', err);
   }
 }
 
@@ -127,16 +144,18 @@ async function seedDevelopers(database: Db): Promise<void> {
         {
           name: 'Shaik Adnan Hyder',
           githubUrl: null,
-          linkedinUrl: null,
+          linkedinUrl: 'https://www.linkedin.com/in/shaik-adnan-hyder/',
+          photoId: '6b0f1abf1fa9da77807adebb',
           displayOrder: 1,
           createdAt: now,
           updatedAt: now,
         },
         {
-          name: 'Mirza Zohair Ali Baig',
+          name: 'Muhammad Meraj Uddin',
           githubUrl: null,
-          linkedinUrl: null,
-          displayOrder: 2,
+          linkedinUrl: 'https://www.linkedin.com/in/mohammed-meraj-uddin-0751a6396',
+          photoId: '6b0f1957e7968b4dc7ba1154',
+          displayOrder: 3,
           createdAt: now,
           updatedAt: now,
         },

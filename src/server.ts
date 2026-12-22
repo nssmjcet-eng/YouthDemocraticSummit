@@ -1,4 +1,5 @@
 import "./lib/error-capture";
+import { publicHome } from "./lib/public-home.server";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
@@ -64,6 +65,7 @@ async function handleImageRequest(request: Request): Promise<Response | null> {
       status: 200,
       headers: {
         "Content-Type": result.contentType,
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
         "Content-Length": String(result.length),
         "Cache-Control": "public, max-age=86400, stale-while-revalidate=3600",
       },
@@ -74,16 +76,31 @@ async function handleImageRequest(request: Request): Promise<Response | null> {
   }
 }
 
+function withSecurityHeaders(response: Response): Response {
+  const headers = new Headers(response.headers);
+  if (!headers.has("X-Content-Type-Options")) headers.set("X-Content-Type-Options", "nosniff");
+  if (!headers.has("X-Frame-Options")) headers.set("X-Frame-Options", "DENY");
+  if (!headers.has("Referrer-Policy")) headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  if (!headers.has("Permissions-Policy")) {
+    headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       // Intercept /api/images/:id before TanStack SSR
       const imageResponse = await handleImageRequest(request);
-      if (imageResponse) return imageResponse;
+      if (imageResponse) return withSecurityHeaders(imageResponse);
 
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      const response = await publicHome(request, (input) => handler.fetch(input, env, ctx));
+      return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

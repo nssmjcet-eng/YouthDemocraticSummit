@@ -1,8 +1,12 @@
 // Public credits and the organiser portrait shown on the YDS website in November 2026.
-export const developerSnapshot = [
-  { id: "adnan", name: "Shaik Adnan Hyder", githubUrl: null, linkedinUrl: null },
-  { id: "zohair", name: "Mirza Zohair Ali Baig", githubUrl: null, linkedinUrl: null },
-];
+export const developerSnapshot: Array<{
+  id: string;
+  name: string;
+  role?: string | null;
+  githubUrl: string | null;
+  linkedinUrl: string | null;
+  photoId?: string | null;
+}> = [];
 
 export const organiserSnapshot = {
   id: "ayan",

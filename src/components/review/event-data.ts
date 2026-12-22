@@ -1,42 +1,72 @@
-import { useQuery } from "@tanstack/react-query";
+import {defaultEvent} from '@/config/official-event';
+import { YDS_CONFIG } from "@/config/yds";
+import {useEffect} from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getPublicAnnouncement } from "@/functions/announcement";
-import { getPublicData } from "@/functions/public";
+import { getPublicData, getPublication } from "@/functions/public";
 import { isRegistrationOpen, POSTPONEMENT } from "@/config/event";
 
 export function useEvent() {
-  const { data } = useQuery({
+  const { data, isPending, isError } = useQuery({
     queryKey: ["event-announcement"],
     queryFn: () => getPublicAnnouncement(),
-    enabled: !import.meta.env.DEV,
-    staleTime: 60_000,
+    staleTime: 15_000,
+    refetchInterval: 60_000,
     retry: false,
   });
 
-  // Official event notice has been cleared by organizers on ydsnssmjcet.in
-  // The summit is scheduled, registration is active, and confirmed dates are October 15-17, 2026.
   const isPostponed = Boolean(data?.eventStatus === "POSTPONED" && data?.isVisible === true);
 
   return {
+    info:data?.officialInfo ?? defaultEvent,
     record: data ?? {
       eventStatus: "SCHEDULED",
       freshRegistrationStatus: "OPEN",
       registrationDeadlineOverride: null,
-      revisedDates: "15th, 16th & 17th October 2026",
-      revisedVenue: "MJCET Campus Auditorium, Hyderabad",
+      revisedDates: YDS_CONFIG.dates,
+      revisedVenue: YDS_CONFIG.venue,
     },
-    open: true,
+    loading: isPending,
+    unavailable: isError,
+    open: isRegistrationOpen(data),
     postponed: isPostponed,
     title: isPostponed ? (data?.announcement?.title ?? POSTPONEMENT.title) : "Confirmed Summit Details",
     message: isPostponed ? (data?.announcement?.bannerMessage ?? POSTPONEMENT.message) : "",
   };
 }
 
+export function usePublication() {
+  const client = useQueryClient();
+  useEffect(() => {
+    function refresh(event: StorageEvent) {
+      if (event.key === 'yds-publication-updated') void client.invalidateQueries({queryKey:['result-publication']});
+    }
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, [client]);
+  return useQuery({
+    queryKey: ['result-publication'],
+    queryFn: () => getPublication(),
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: 'always',
+  });
+}
+
 export function usePublicRecords() {
+  const client = useQueryClient();
+  useEffect(() => {
+    const refresh = (event: StorageEvent) => {
+      if (event.key === 'yds-sponsors-updated') void client.invalidateQueries({ queryKey: ['public-data'] });
+    };
+    window.addEventListener('storage', refresh);
+    return () => window.removeEventListener('storage', refresh);
+  }, [client]);
   return useQuery({
     queryKey: ["public-data"],
     queryFn: () => getPublicData(),
-    enabled: !import.meta.env.DEV,
-    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: "always",
+    staleTime: 10_000,
     retry: false,
   });
 }

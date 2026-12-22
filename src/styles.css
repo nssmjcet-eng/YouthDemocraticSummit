@@ -72,13 +72,29 @@
 .exterior-layer { z-index: 5; opacity: var(--exterior-opacity); transform: scale(var(--exterior-scale)); }
 .exterior-layer img, .chamber-layer img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .entrance-layer { z-index: 4; opacity: var(--entrance-opacity); transform: scale(var(--entrance-scale)); aspect-ratio: 1920/1088; left: 50%; top: 50%; right: auto; bottom: auto; width: max(100vw, 176.47svh); height: auto; translate: -50% -50%; }
-.entrance-frame { position: absolute; width: 100%; height: 100%; inset: 0; z-index: 4; display: block; }
-.doorway-depth { position: absolute; z-index: 1; left: 39.17%; top: 15.9%; width: 21.72%; height: 67.3%; background: var(--deep); overflow: hidden; }
-.doorway-depth img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; filter: brightness(.68); }
-.doorway-depth::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 38px 18px oklch(.11 .012 55 / .6); pointer-events: none; }
-.doors { position: absolute; z-index: 3; left: 39.17%; top: 15.9%; width: 21.72%; height: 67.3%; perspective: 950px; display: flex; transform-style: preserve-3d; }
+/* The jamb and both moving leaves sample the same 1920 × 1088 entrance plate.
+   Its opening starts at (752, 173) and measures 417 × 731 pixels. */
+.entrance-layer {
+  background: url("./assets/parliament-entrance.jpg") center / 100% 100% no-repeat;
+}
+.entrance-layer :is(.doorway-depth, .doors) {
+  left: calc(100% * 752 / 1920);
+  top: calc(100% * 173 / 1088);
+  width: calc(100% * 417 / 1920);
+  height: calc(100% * 731 / 1088);
+}
+.doorway-depth { position: absolute; z-index: 1; background: var(--deep); overflow: hidden; }
+.doorway-depth img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.doors { position: absolute; z-index: 3; perspective: 950px; display: flex; transform-style: preserve-3d; }
 .door-half { height: 100%; width: 50%; transform-style: preserve-3d; backface-visibility: hidden; position: relative; }
-.door-half img { display: block; height: 100%; width: 100%; object-fit: fill; }
+.door-half {
+  background-image: url("./assets/parliament-entrance.jpg");
+  background-repeat: no-repeat;
+  background-size: calc(100% * 1920 / 208.5) calc(100% * 1088 / 731);
+  background-position-y: calc(100% * 173 / (1088 - 731));
+}
+.door-left { background-position-x: calc(100% * 752 / (1920 - 208.5)); }
+.door-right { background-position-x: calc(100% * 960.5 / (1920 - 208.5)); }
 .door-left { transform-origin: 0 50%; transform: rotateY(calc(-1 * var(--door-angle))); }
 .door-right { transform-origin: 100% 50%; transform: rotateY(var(--door-angle)); }
 .door-half::after { content: ''; position: absolute; inset: 0; background: oklch(.1 .015 50 / var(--door-shade)); pointer-events: none; }
@@ -88,8 +104,6 @@
 .chamber-layer { z-index: 1; opacity: var(--chamber-opacity); transform: scale(var(--chamber-scale)); }
 .vestibule-layer { z-index: 2; opacity: var(--vestibule-opacity); transform: scale(var(--vestibule-scale)); }
 .vestibule-layer img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 55%; }
-.chamber-layer::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, oklch(.11 .021 244 / .45), transparent 64%); }
-.scene-shade { position: absolute; z-index: 7; inset: 0; pointer-events: none; background: linear-gradient(0deg, oklch(.1 .018 240 / .55), transparent 43%); }
 .intro-copy, .entrance-copy, .arrival-copy { position: absolute; z-index: 9; color: var(--ivory); pointer-events: none; }
 .intro-copy { opacity: var(--intro-opacity); bottom: 13%; left: max(56px, calc((100vw - 1360px)/2)); transform: translateY(calc((1 - var(--intro-opacity)) * -65px)); text-shadow: 0 2px 20px oklch(.14 .02 240 / .35); }
 .intro-copy h1 { font: 500 clamp(6rem, 11vw, 11rem)/.77 var(--serif); letter-spacing: 0; margin: 26px 0; }
@@ -1249,6 +1263,17 @@
   border: 1px solid var(--border);
   border-radius: 2px;
 }
+.admin-page.yds-admin-container {
+  color-scheme: light; --foreground:#172e28; --deep:#172e28; --ivory:#f7f4ec;
+  --background:#faf8f2; --card:#fffdf8; --muted:#e6e9df; --muted-foreground:#4e6056;
+  --primary:#285541; --primary-foreground:white; --gold:#84531e; --border:#b6c1b6;
+  --secondary:#e7eae1; --accent:#dae4d8; --destructive:#a32935;
+  background:var(--background); color:var(--foreground); max-width:100%;
+  padding:clamp(20px,4vw,64px) max(20px,calc((100% - 1240px)/2));
+}
+.yds-admin-container .yds-nav-btn.active {background:var(--deep);color:white;border-color:var(--deep)}
+.yds-admin-container .yds-badge {background:#e0e8dd;color:#243b2c}
+.yds-admin-container :focus-visible {outline:2px solid #946028;outline-offset:2px}
 .yds-filter-tab {
   background: transparent;
   border: 1px solid var(--border);
@@ -4236,4 +4261,32 @@
   color: var(--muted-foreground);
   opacity: 0.8;
   margin: 0;
+}
+
+.rehearsal-indicator { padding:.35rem 1rem; background:#e5c49b; color:#26342b; text-align:center; font:600 .78rem/1.4 system-ui,sans-serif; }
+
+.officer-page .declaration-head {padding-block:2rem;background:#19382f;color:#fff4df}
+.officer-page .declaration-head h1 {font-size:clamp(2rem,4vw,3.6rem);color:inherit}
+.officer-page .summit-content h2,.sansad-guide h3 {font-size:1.25rem;line-height:1.3;font-weight:650;letter-spacing:normal}
+.officer-page .summit-content {padding-block:1.5rem}
+.officer-nav {display:flex;flex-wrap:wrap;gap:.5rem;border-bottom:1px solid #aaa998;padding-bottom:.7rem}
+.officer-nav button,.sansad-guide button {padding:.6rem .9rem;border:1px solid #52685a;border-radius:.25rem}
+.officer-nav button[aria-pressed=true],.sansad-guide button {background:#244739;color:white}
+.sansad-guide {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1.5rem;border-block:1px solid #c8c7b5;padding:1rem 0}
+.sansad-guide p {margin:.4rem 0 .75rem;line-height:1.5}
+.sansad-guide a {text-decoration:underline;font-weight:600}
+
+.journey .intro-copy .hero-publication-link {display:inline-block;position:relative;pointer-events:auto;color:#fff7e7;background:#1d3d31;border-bottom:2px solid #e2ba80;padding:.45em .8em;font-weight:600}
+
+/* Let tall form dialogs scroll from their first field on phones and short tablets. */
+@media (max-width: 768px), (max-height: 600px) {
+  .yds-admin-container .fixed.inset-0:has(> .w-full) {
+    align-items: flex-start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: 1rem;
+  }
+  .yds-admin-container .fixed.inset-0 > .w-full { margin-block: auto; min-width: 0; }
+  .yds-admin-container .overflow-x-auto { max-width: 100%; overscroll-behavior-x: contain; }
+  .yds-admin-container :is(input:not([type=checkbox], [type=radio]), select, textarea) { font-size: 1rem; }
 }

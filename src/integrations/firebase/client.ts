@@ -1,5 +1,5 @@
 import { initializeApp, getApps, type FirebaseOptions } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { connectAuthEmulator, getAuth, GoogleAuthProvider } from "firebase/auth";
 
 const env = import.meta.env;
 const firebaseConfig: FirebaseOptions = {};
@@ -21,6 +21,17 @@ for (const key of Object.keys(fields) as Array<keyof typeof fields>) {
 const app = firebaseConfig.apiKey ? (getApps()[0] ?? initializeApp(firebaseConfig)) : null;
 
 export const firebaseAuth = app ? getAuth(app) : null;
+function makeParticipantAuth() {
+  if (env['VITE_YDS_REHEARSAL'] !== "true" || typeof window === "undefined") return firebaseAuth;
+  const name = "mp-rehearsal";
+  const participantApp = getApps().find(item => item.name === name) ?? initializeApp({
+    projectId:"demo-yds-rehearsal", apiKey:"demo-rehearsal-key", appId:"demo-yds-participants"
+  },name);
+  const auth = getAuth(participantApp);
+  if (!auth.emulatorConfig) connectAuthEmulator(auth, "http://127.0.0.1:9099", {disableWarnings:true});
+  return auth;
+}
+export const participantAuth = makeParticipantAuth();
 export const googleProvider = new GoogleAuthProvider();
 
 if (app && typeof window !== "undefined") {

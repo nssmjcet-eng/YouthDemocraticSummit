@@ -1,8 +1,19 @@
+.structure-page {
+  --paper: #f3efe4;
+  --ink: #243a2d;
+  --brass: #ab663b;
+  --bright-brass: #73552d;
+  --rule: rgba(36, 58, 45, 0.16);
+  --secondary-ink: #526052;
+  background: #f3efe4;
+  color: #243a2d;
+}
 .order-index {
   z-index: 20;
   position: sticky;
   top: 72px;
-  background: #09131d;
+  background: #ede7d9;
+  border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
 }
 .order-index .summit-width {
@@ -18,34 +29,37 @@
   font-weight: 700;
   padding-inline: 0.35rem;
   font-size: 0.86rem;
+  color: #243a2d;
 }
 .order-index a:is(:hover, :focus-visible) {
   text-decoration: underline;
-  text-decoration-color: #8e6230;
+  text-decoration-color: #ab663b;
 }
 .bill-section {
-  background: var(--deep);
-  color: var(--ivory);
-  padding-block: clamp(3rem, 7vw, 6rem);
+  background: #faf6ea;
+  color: #243a2d;
+  padding-block: clamp(3rem, 6vw, 5rem);
+  border-bottom: 1px solid var(--rule);
 }
 .bill-section .summit-label {
-  color: var(--bright-brass);
+  color: #73552d;
 }
 .bill-section h2 {
-  font: 500 clamp(3.1rem, 7vw, 7rem)/0.9 var(--serif);
+  font: 500 clamp(2.8rem, 6vw, 5.5rem)/0.95 var(--serif);
   margin: 0.7rem 0 1rem;
+  color: #1c2e22;
 }
 .bill-section h2 em {
-  color: var(--bright-brass);
+  color: #ab663b;
   font-weight: 400;
 }
 .bill-section h2 + p {
-  color: #e3d9c5;
-  font-size: 0.86rem;
-  letter-spacing: 0.075em;
+  color: #425644;
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
 }
 .bill-map {
-  margin-block: 2.5rem 1.25rem;
+  margin-block: 2.2rem 1.25rem;
 }
 .bill-track {
   height: 42px;
@@ -58,7 +72,7 @@
   top: 50%;
   left: 0;
   right: 0;
-  border-top: 1px dashed #b29460;
+  border-top: 1px dashed #ab663b;
 }
 .bill-track span {
   position: absolute;
@@ -69,9 +83,10 @@
   place-items: center;
   width: 42px;
   height: 42px;
-  color: var(--deep);
-  background: var(--bright-brass);
+  color: #faf6ea;
+  background: #243a2d;
   border-radius: 50%;
+  transition: left 0.3s ease;
 }
 .bill-stages {
   display: grid;
@@ -79,32 +94,34 @@
   text-align: center;
 }
 .bill-stages button {
-  color: #f0e5d2;
-  border-bottom: 1px solid #9c865d88;
-  min-height: 52px;
+  color: #425644;
+  border-bottom: 2px solid rgba(36, 58, 45, 0.16);
+  min-height: 48px;
   padding: 0.4rem;
   cursor: pointer;
+  font-weight: 600;
 }
 .bill-stages button[aria-pressed="true"],
 .bill-stages button:hover {
-  border-bottom-color: var(--bright-brass);
-  color: var(--bright-brass);
-  background: #e3c28a13;
+  border-bottom-color: #ab663b;
+  color: #1c2e22;
+  background: rgba(171, 102, 59, 0.08);
 }
 .bill-paper {
-  background: #0f1f2e;
-  color: var(--ink);
-  padding: clamp(1.2rem, 4vw, 2.6rem);
-  border-left: 5px solid var(--brass);
-  min-height: 13rem;
+  background: #f3efe4;
+  color: #243a2d;
+  padding: clamp(1.2rem, 3.5vw, 2.4rem);
+  border-left: 4px solid #ab663b;
+  min-height: 11rem;
 }
 .bill-paper .summit-label {
-  color: #e3c28a;
+  color: #73552d;
 }
 .bill-paper h3,
 .order-paper h3 {
-  font: 500 clamp(2rem, 4.4vw, 3.75rem)/0.95 var(--serif);
-  margin: 0.55rem 0 0.8rem;
+  font: 500 clamp(1.85rem, 3.8vw, 3.1rem)/1 var(--serif);
+  margin: 0.45rem 0 0.8rem;
+  color: #1c2e22;
 }
 .bill-paper p:not(.summit-label) {
   max-width: 70ch;
@@ -112,38 +129,47 @@
 .bill-paper a {
   display: inline-block;
   margin-top: 0.9rem;
+  color: #73552d;
+  text-decoration: underline;
+  font-weight: 600;
 }
 .order-section {
   scroll-margin-top: 190px;
+  padding-bottom: clamp(3rem, 6vw, 5rem);
 }
 .order-notice {
-  margin: 1.15rem 0;
-  max-width: 65ch;
-  color: var(--secondary-ink);
+  margin: 1.5rem 0;
+  max-width: 72ch;
+  color: #526052;
+  font-size: 0.92rem;
 }
 .order-paper {
   border-top: 1px solid var(--rule);
-  margin-top: 1.65rem;
+  margin-top: 2rem;
   display: grid;
-  grid-template-columns: minmax(114px, 0.45fr) 1.55fr;
-  scroll-margin-top: 188px;
+  grid-template-columns: minmax(160px, 0.42fr) 1.58fr;
+  scroll-margin-top: 140px;
+  background: #faf6ea;
+  border-bottom: 3px solid #ab663b;
 }
 .order-margin {
-  padding: 1.4rem clamp(0.7rem, 3vw, 2rem);
-  background: #091420;
-  border-left: 3px solid var(--brass);
+  padding: 1.5rem clamp(0.9rem, 2.5vw, 1.8rem);
+  background: #ede7d9;
+  border-left: 4px solid #243a2d;
 }
 .order-margin p {
-  margin-top: 0.4rem;
+  margin-top: 0.5rem;
+  color: #425644;
 }
 .order-proceedings {
-  padding: clamp(1rem, 3vw, 2rem);
-  background: #0d1a24;
+  padding: clamp(1.2rem, 3vw, 2.2rem);
+  background: #faf6ea;
 }
 .order-meta {
   font-weight: 700;
   margin-bottom: 1.25rem;
-  color: #e3c28a;
+  color: #73552d;
+  font-size: 0.9rem;
 }
 .order-proceedings ol,
 .order-detail ol {
@@ -152,7 +178,7 @@
 }
 .order-proceedings li,
 .order-detail li {
-  padding: 0.48rem 0.4rem;
+  padding: 0.65rem 0.4rem;
   border-top: 1px solid var(--rule);
 }
 .order-detail {
@@ -165,18 +191,25 @@
   cursor: pointer;
   padding-block: 0.65rem;
   font-weight: 700;
+  color: #1c2e22;
 }
 .order-detail summary:hover {
   text-decoration: underline;
+  text-decoration-color: #ab663b;
 }
 .order-detail p {
   margin-bottom: 0.65rem;
 }
 .order-disclaimer {
-  margin-top: 2rem;
-  color: var(--secondary-ink);
+  margin-top: 2.5rem;
+  padding: 1.25rem 1.5rem;
+  background: #ede7d9;
+  border-left: 3px solid #ab663b;
+  color: #425644;
+  font-size: 0.85rem;
+  line-height: 1.6;
 }
-@media (max-width: 660px) {
+@media (max-width: 720px) {
   .order-index {
     position: static;
   }
@@ -188,13 +221,68 @@
     grid-template-columns: 1fr;
     scroll-margin-top: 78px;
   }
-  .order-margin {
+}
+
+/* Keep the day's running order beside long speeches and procedural notes. */
+.structure-page section.order-paper .order-margin {
+ position:sticky;top:9rem;background:#18382e;color:#fff4dd;padding:clamp(1rem,2vw,1.6rem);
+ border-top:3px solid #b7915b;align-self:start;min-width:0;
+}
+.structure-page section.order-paper .order-margin .summit-label{color:#f3cca1}
+.structure-page section.order-paper .order-margin .day-hours{color:white;font:500 clamp(1.1rem,1.6vw,1.6rem)/1.25 var(--serif,Georgia)}
+.structure-page section.order-paper .order-margin p{color:#f0ebdb}
+.programme-session-index{margin-top:1rem;border-top:1px solid #64766a;padding-top:.8rem}
+.programme-session-index label{font:700 .69rem/1.5 system-ui;text-transform:uppercase;letter-spacing:.12em;color:#eed1a8}
+.programme-index-rows{display:grid;max-height:clamp(5rem,calc(100dvh - 25rem),26rem);overflow:auto;margin-top:.4rem;scrollbar-width:thin;scrollbar-color:#819387 #18382e}
+.programme-index-rows button{display:grid;grid-template-columns:4.1rem 1fr;align-items:baseline;gap:.5rem;text-align:left;color:#fff8e9;border-top:1px solid #496354;padding:.65rem .3rem;font-size:.85rem;line-height:1.35;cursor:pointer}
+.programme-index-rows button span{font-size:.73rem;color:#eed1a8;font-variant-numeric:tabular-nums}
+.programme-index-rows button:is(:hover,:focus-visible,[aria-current]){background:#315442}
+.programme-session-index select{display:none}
+.structure-page .order-proceedings .session-agenda>li{scroll-margin-top:9.5rem}
+.structure-page .order-proceedings .session-agenda>li:focus-visible{outline:2px solid #987143;outline-offset:4px}
+@media(max-width:760px),(max-height:610px){.structure-page section.order-paper .order-margin{position:static}.programme-index-rows{display:none}.programme-session-index select{display:block;width:100%;min-height:44px;color:#21392f;background:#faf6ea;margin-top:.35rem;padding:.4rem}}
+
+.structure-page .order-index a[aria-current] {
+  background: #203d32;
+  color: #faf4e5;
+}
+.structure-page .order-index a { border-radius: .25rem; padding-inline: .6rem; }
+.structure-page #bill { scroll-margin-top: 9rem; }
+.structure-page .programme-session-index select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+@media (max-width: 900px) {
+  .structure-page .order-index { position: static; }
+  .structure-page .order-index .summit-width { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .structure-page .order-index .summit-width a {
     display: flex;
+    font-size: .9rem;
+    line-height: 1.35;
+    padding: .78rem .65rem;
+    border: 1px solid #a59c80;
     align-items: center;
-    gap: 1rem;
-    padding: 0.65rem 0.9rem;
+    min-height: 48px;
+    text-decoration: none;
   }
-  .order-margin p {
-    margin-top: 0;
+  .structure-page .order-index a:first-child { grid-column: 1 / -1; }
+  .structure-page #bill, .structure-page section.order-paper,
+  .structure-page .order-proceedings .session-agenda > li { scroll-margin-top: 5rem; }
+  .structure-page .bill-stages { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .structure-page .bill-stages button {
+    font-size: clamp(.8rem,3.6vw,1rem);
+    line-height: 1.35;
+    padding: .7rem .2rem;
+    text-wrap: balance;
   }
+  .structure-page .bill-section { padding-block: 2.25rem; }
+  .structure-page .bill-section .summit-label { line-height: 1.45; font-size: .78rem; }
+  .structure-page .bill-paper { padding: 1rem; }
+  .structure-page section.order-paper { grid-template-columns: minmax(0,1fr); gap: 1.5rem; }
+  .structure-page section.order-paper .order-margin { position: static; width: 100%; }
+  .structure-page .programme-index-rows { display: none; }
+  .structure-page .programme-session-index select {
+    display: block; width: 100%; margin-top: .45rem; min-height: 48px; border-radius: .25rem;
+    color: #223c31; background: #faf6eb; font-size: 1rem; padding-inline: .65rem;
+  }
+  .structure-page .order-proceedings h3 { font-size: clamp(1.6rem,6vw,2.2rem); text-wrap: balance; }
+  .structure-page .session-agenda li > strong { line-height: 1.35; }
+  .structure-page .order-detail summary { padding-block: .8rem; min-height: 44px; line-height: 1.45; }
 }

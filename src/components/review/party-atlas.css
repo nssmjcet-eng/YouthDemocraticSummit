@@ -1,0 +1,230 @@
+.party-atlas {
+  margin-block: 3rem;
+  border-block: 1px solid #a9ad9b;
+  padding-block: 1.5rem;
+  color: #18372b;
+}
+.party-atlas header,
+.atlas-actions,
+.atlas-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.party-atlas h2 {
+  font: 500 clamp(2.3rem, 4vw, 4rem)/1.08 var(--serif);
+  margin-bottom: 0.4rem;
+}
+.party-atlas label,
+.atlas-directory small {
+  display: block;
+  font-size: 0.82rem;
+}
+.party-atlas select,
+.atlas-actions button {
+  display: block;
+  border: 1px solid #949e8c;
+  padding: 0.45rem 0.7rem;
+  background: #faf7ef;
+  color: #243c30;
+}
+.party-atlas-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 4rem);
+  margin-top: 1.5rem;
+}
+.party-atlas figure {
+  margin: 0;
+  background: #ede9db;
+  padding: clamp(0.65rem, 2vw, 1.5rem);
+}
+.party-atlas svg {
+  width: 100%;
+  display: block;
+}
+.party-atlas svg g {
+  cursor: pointer;
+}
+.party-atlas svg text {
+  font: 650 13px system-ui;
+  pointer-events: none;
+}
+.party-atlas svg g:is(:focus-visible, [aria-pressed="true"], :hover) rect:first-of-type {
+  stroke: #151e16;
+  stroke-width: 3px;
+}
+.party-atlas figcaption,
+.atlas-key {
+  font-size: 0.78rem;
+  margin-top: 0.6rem;
+}
+.atlas-key,
+.atlas-actions {
+  justify-content: flex-start;
+}
+.atlas-key span:before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  background: var(--swatch);
+  margin-right: 0.4em;
+}
+.atlas-actions button[aria-pressed="true"] {
+  background: #1e4133;
+  color: white;
+}
+.atlas-directory h3 {
+  font: 500 1.8rem var(--serif);
+  margin: 0.65rem 0;
+}
+.atlas-directory h3 small {
+  display: inline;
+}
+.atlas-directory ul {
+  max-height: 23rem;
+  overflow: auto;
+  padding: 0;
+  list-style: none;
+}
+.atlas-directory li a {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.65rem 0.2rem;
+  border-top: 1px solid #c9cebd;
+}
+.atlas-directory li a > span:last-child {
+  margin-left: auto;
+}
+.atlas-directory li img {
+  width: 2.3rem;
+  height: 2.3rem;
+  object-fit: contain;
+}
+.atlas-directory li strong {
+  font-size: 0.9rem;
+}
+.atlas-directory small {
+  color: #495e50;
+}
+@media (max-width: 760px) {
+  .party-atlas-layout {
+    grid-template-columns: 1fr;
+  }
+  .atlas-directory ul {
+    max-height: 19rem;
+  }
+}
+
+.party-atlas svg {
+  height: clamp(20rem, 43vw, 35rem);
+}
+.party-atlas svg path {
+  stroke: #fff8e8;
+  stroke-width: 1.1;
+  transition: fill 0.18s;
+}
+.party-atlas svg g:is(:hover, :focus-visible, [aria-pressed="true"]) path {
+  stroke: #172820;
+  stroke-width: 2.5;
+  filter: brightness(1.18);
+}
+.party-atlas figcaption a {
+  text-decoration: underline;
+}
+.atlas-directory label select {
+  width: 100%;
+  margin-top: 0.3rem;
+}
+
+.atlas-emblem {
+  cursor: pointer;
+}
+.atlas-emblem:is(:hover, :focus-visible) circle {
+  stroke: #14291e;
+  stroke-width: 3px;
+}
+.party-atlas .atlas-national > text {
+  font: 600 17px var(--serif, Georgia);
+  fill: #203d30;
+}
+.atlas-emblem image {
+  pointer-events: none;
+}
+
+.atlas-profile {
+  align-self: center;
+  padding: clamp(1rem, 3vw, 3rem) 0;
+  color: #17372b;
+  border-block: 1px solid #aaa18b;
+}
+.atlas-profile-crest {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.atlas-profile-crest img {
+  width: clamp(4rem, 7vw, 7rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.atlas-profile-crest span,
+.atlas-platform h4 {
+  font: 700 0.72rem/1.5 system-ui;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.party-atlas .atlas-profile h3 {
+  font: 500 clamp(2rem, 3.6vw, 4rem)/1.04 var(--serif, Georgia);
+  letter-spacing: -0.035em;
+  margin: 0.9rem 0;
+  text-wrap: balance;
+}
+.atlas-profile-region {
+  color: #4b6053;
+}
+.atlas-platform {
+  margin: 1.5rem 0;
+}
+.atlas-platform h4 {
+  margin-bottom: 0.35rem;
+}
+.atlas-profile-body > a {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  font-weight: 650;
+}
+.atlas-profile nav {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+}
+.atlas-profile button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid #8a9789;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.atlas-emblem[aria-pressed="true"] circle {
+  stroke: #17271c;
+  stroke-width: 3.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-profile-body {
+    animation: atlas-profile-in 0.25s ease-out;
+  }
+  @keyframes atlas-profile-in {
+    from {
+      opacity: 0.35;
+      transform: translateY(5px);
+    }
+  }
+}

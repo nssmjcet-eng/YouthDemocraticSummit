@@ -1,3 +1,5 @@
+import { z } from 'zod';
+import { officialEventSchema } from '@/config/official-event';
 import { createServerFn } from '@tanstack/react-start';
 
 // ── Public endpoint (no auth) ─────────────────────────────────────────────────
@@ -74,3 +76,7 @@ export const adminQuickToggleRegistration = createServerFn({ method: 'POST' })
     const { quickToggleRegistration } = await import('@/services/announcement');
     return quickToggleRegistration(data.idToken, data.allow);
   });
+
+export const updateOfficialEvent = createServerFn({method:'POST'})
+  .validator(z.object({idToken:z.string(), info:officialEventSchema}))
+  .handler(async ({data}) => (await import('@/services/announcement')).saveOfficialEvent(data.idToken,data.info));

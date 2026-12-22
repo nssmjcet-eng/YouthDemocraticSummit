@@ -1,0 +1,171 @@
+.house-home {
+  background: #eee8dc;
+  color: #222b25;
+}
+.house-home .viewing-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 1rem 5%;
+  border-bottom: 1px solid #c9bea6;
+  color: #294536;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.viewing-tip svg { flex: none; }
+.house-home a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.89rem;
+  font-weight: 650;
+}
+.house-host a,
+.house-heading > a {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+.house-clock {
+  background: #ede6d6;
+  border-bottom: 1px solid #abb3a6;
+}
+.clock-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-block: clamp(2rem, 4.3vw, 4.5rem);
+}
+.clock-layout h2 {
+  font: 550 clamp(1.9rem, 3.5vw, 3.5rem)/1 var(--serif);
+  margin: 0.5rem 0;
+}
+.clock-date {
+  font-size: 0.83rem;
+  color: #48574c;
+}
+.clock-units {
+  display: flex;
+  align-items: start;
+  gap: clamp(0.6rem, 2.7vw, 3rem);
+  font-variant-numeric: tabular-nums;
+}
+.clock-units > div {
+  border-left: 1px solid #a2aa9a;
+  padding-left: clamp(0.55rem, 1.8vw, 2rem);
+  display: grid;
+}
+.clock-units strong {
+  font:
+    550 clamp(2.6rem, 6.3vw, 6.3rem)/1 "DM Sans",
+    sans-serif;
+  letter-spacing: -0.065em;
+}
+.clock-units span {
+  font:
+    700 0.64rem/1.4 "DM Sans",
+    sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-top: 0.35rem;
+}
+.house-host {
+  padding-block: clamp(3.2rem, 6vw, 6.5rem);
+}
+.house-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: 1.7rem;
+}
+.house-heading h2,
+.house-host h2 {
+  font: 550 clamp(3.2rem, 6.7vw, 7rem)/0.95 var(--serif);
+  letter-spacing: -0.055em;
+  margin: 0.6rem 0 0;
+}
+.house-heading > p {
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+.house-host > .summit-width {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  gap: 2rem;
+  align-items: center;
+}
+.house-host img {
+  width: 88px;
+}
+.house-host h2 {
+  font-size: clamp(2.2rem, 4vw, 4rem);
+  margin-bottom: 0.65rem;
+}
+.house-host p {
+  max-width: 64ch;
+}
+.house-notice {
+  padding: 1.4rem 0;
+  background: #eed4b4;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .clock-units strong {
+    animation: summit-rise 0.32s ease-out;
+  }
+
+}
+@media (max-width: 720px) {
+  .clock-layout,
+  .house-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+  .clock-units {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .house-host > .summit-width {
+    grid-template-columns: 54px 1fr;
+    gap: 1rem;
+  }
+  .house-host a {
+    grid-column: 2;
+  }
+}
+
+ .home-broadcast-gate {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  margin: 0;
+  min-width: 0;
+  min-height: clamp(13rem, 18vw, 18rem);
+  background: #18342b;
+  border-bottom: 3px solid #b28a55;
+}
+.home-broadcast-gate img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  z-index: -2;
+}
+.home-broadcast-gate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, #0b211bf5, #10282099 40%, transparent 85%);
+}
+.home-broadcast-gate figcaption {padding: clamp(1rem, 2vw, 1.75rem); display: grid; gap: .3rem;}
+.home-broadcast-gate span {color: #f2d9b3; font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;}
+.home-broadcast-gate strong {color: white; font: 500 clamp(1.6rem, 2.6vw, 2.5rem)/1.1 var(--serif, Georgia);}

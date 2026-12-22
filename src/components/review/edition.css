@@ -1,0 +1,314 @@
+/* Public edition */
+.summit-shell,
+.summit-home {
+  --brass: #b58f65;
+  --bright-brass: #edbd95;
+}
+.summit-header .summit-header-inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1.25rem;
+}
+.summit-header .summit-header-right {
+  gap: 1.15rem;
+}
+.summit-shell .summit-intro {
+  background: #e8e5d9;
+  padding: clamp(2rem, 4vw, 4rem) 0;
+  color: #25332c;
+}
+.summit-shell .summit-intro .summit-width {
+  padding: 0;
+  border: 0;
+}
+.edition-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  border-block: 1px solid #9aa394;
+  padding: 0.55rem 0;
+}
+.edition-line > span:last-child {
+  font:
+    600 0.65rem/1.3 "DM Sans",
+    sans-serif;
+  letter-spacing: 0.14em;
+  color: #536655;
+}
+.edition-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(210px, 0.7fr);
+  align-items: end;
+  gap: 3rem;
+  padding-block: clamp(1.5rem, 3vw, 3rem) 0.5rem;
+}
+.summit-shell .edition-title h1 {
+  margin: 0;
+  font: 560 clamp(3.5rem, 7.6vw, 8.4rem)/0.9 var(--serif);
+  letter-spacing: -0.063em;
+}
+.summit-shell .edition-title p {
+  font-size: clamp(0.96rem, 1.15vw, 1.12rem);
+  margin: 0;
+  line-height: 1.5;
+  border-left: 2px solid #ab744e;
+  padding-left: 1rem;
+}
+.summit-shell .edition-title em {
+  color: #536f5a;
+  font-weight: 430;
+}
+.summit-home .journey {
+  height: 300svh;
+}
+.summit-home .journey-counter {
+  right: 5%;
+}
+.summit-home .scene .intro-copy {
+  bottom: 12%;
+}
+.summit-home .intro-copy h1 {
+  font-size: clamp(3.2rem, 8vw, 9rem);
+}
+.summit-home .intro-copy em {
+  color: #efbb92;
+}
+.summit-home .scene .journey-counter span:first-child,
+.summit-home .scene .journey-counter span:last-child {
+  display: none;
+}
+.summit-home .journey-counter .counter-track {
+  width: clamp(70px, 12vw, 170px);
+}
+.summit-home .summit-entry-actions {
+  background: #18251eea;
+}
+.structure-page #site-main,
+.organisers-page #site-main,
+.sponsors-page #site-main,
+.results-page #site-main,
+.gallery-page #site-main,
+.chamber-page #site-main,
+.dossier-page-wrap #site-main {
+  background: #f3eee3;
+  color: #28332b;
+}
+.summit-shell .summit-content > h2,
+.organisers-page .organiser-section-header h2 {
+  font: 550 clamp(2.35rem, 4.3vw, 4.6rem)/1.03 var(--serif);
+  letter-spacing: -0.045em;
+}
+.structure-page .order-index {
+  background: #223b2f;
+}
+.structure-page .order-paper {
+  border-color: #b2b9a9;
+}
+.structure-page .order-margin {
+  background: #244335;
+  color: #f8ebd6;
+  border-left: 0;
+}
+.structure-page .order-margin .summit-label {
+  color: #e4b789;
+}
+.structure-page .order-proceedings {
+  background: #fffaf0;
+  color: #26382d;
+}
+.structure-page .order-meta,
+.structure-page .order-notice,
+.structure-page .order-disclaimer {
+  color: #546554;
+}
+.structure-page .order-proceedings li,
+.structure-page .order-detail {
+  border-color: #c1c8b9;
+}
+.structure-page .bill-section {
+  background: #1d3027;
+  color: #f6eddb;
+}
+.structure-page .bill-paper {
+  background: #f3ecdc;
+  color: #26392c;
+}
+.structure-page .bill-paper .summit-label {
+  color: #615842;
+}
+.results-page .result-notice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.55rem;
+  align-items: start;
+  background: #e6e8db;
+  border: 0;
+  border-top: 2px solid #5d7760;
+  padding: clamp(1.35rem, 3.7vw, 3.7rem);
+}
+.results-page .result-notice .notice-icon {
+  width: 2.2rem;
+  height: 2.2rem;
+  color: #50694e;
+}
+.results-page .result-notice h2 {
+  font: 550 clamp(2.1rem, 3.9vw, 4.3rem)/0.99 var(--serif);
+  max-width: 20ch;
+  letter-spacing: -0.04em;
+  margin: 0 0 0.8rem;
+}
+.results-page .result-notice p {
+  max-width: 58ch;
+  margin-bottom: 0.9rem;
+  color: #415242;
+}
+.results-search {
+  display: grid;
+  gap: 0.45rem;
+  font-weight: 600;
+  font-size: 0.82rem;
+  margin: 1.2rem 0;
+}
+.results-search input {
+  width: min(100%, 34rem);
+  padding: 0.8rem;
+  background: #fffcf4;
+  border: 1px solid #879580;
+  color: #24362c;
+}
+.sponsors-page .partner-roll {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 1rem;
+}
+.sponsors-page .partner-roll article {
+  border: 0;
+  border-top: 3px solid #b98b60;
+  border-radius: 0;
+  background: #e4e6d8;
+  padding: clamp(1.3rem, 3.5vw, 3rem);
+  color: #28392b;
+}
+.sponsors-page .partner-roll .summit-label {
+  color: #5f664e;
+}
+.sponsors-page .partner-roll h3 {
+  font: 550 clamp(1.8rem, 3vw, 3rem)/1.05 var(--serif);
+  color: #213e2b;
+}
+.sponsors-page .summit-empty {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #a8b09d;
+  padding-left: 0;
+}
+.organisers-page .organiser-section-header {
+  text-align: left;
+  max-width: 70ch;
+  margin-inline: 0;
+}
+.organisers-page .organiser-section-header h2 {
+  color: #253a2c;
+}
+.organisers-page .organiser-section-desc {
+  color: #526052;
+}
+.gallery-plates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding-block: clamp(2rem, 5vw, 5rem);
+}
+.gallery-plates button {
+  text-align: left;
+  overflow: hidden;
+}
+.gallery-plates button img {
+  width: 100%;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  transition: filter 0.25s;
+}
+.gallery-plates button:hover img {
+  filter: contrast(1.08);
+}
+.gallery-plates button span,
+.gallery-view > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 0;
+  gap: 1rem;
+}
+.gallery-plates button span {
+  font: 550 1.6rem var(--serif);
+  border-bottom: 1px solid #98a28d;
+}
+.gallery-view {
+  padding: 1rem;
+  margin: auto;
+  width: min(960px, 94vw);
+  max-height: 94svh;
+  background: #1c2821;
+  color: #f1e7d2;
+  border: 1px solid #a7b69e;
+}
+.gallery-view::backdrop {
+  background: #111a15cf;
+}
+.gallery-view img {
+  max-height: 75svh;
+  width: 100%;
+  object-fit: contain;
+}
+.registration-page .registration-cover {
+  border-top: 3px solid #c28c60;
+}
+.registration-page .registration-cover-photo {
+  clip-path: polygon(10% 0, 100% 0, 100% 100%, 0 100%);
+}
+.registration-page .registration-cover-photo figcaption {
+  left: 12%;
+}
+.registration-page .application-steps li[aria-current] {
+  border-color: #a66744;
+}
+.registration-page .roster-sheet {
+  border-top-color: #d59c70;
+}
+@media (max-width: 940px) {
+  .summit-header .summit-header-right > .summit-header-link:not(:first-child) {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .edition-title {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+  .summit-shell .edition-title p {
+    max-width: 60ch;
+  }
+  .summit-header .summit-header-inner {
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0.5rem;
+  }
+  .gallery-plates {
+    grid-template-columns: 1fr;
+  }
+  .registration-page .registration-cover-photo {
+    clip-path: none;
+  }
+  .results-page .result-notice {
+    grid-template-columns: 1fr;
+  }
+  .summit-home .journey {
+    height: 245svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .summit-home .journey {
+    height: 100svh;
+  }
+}

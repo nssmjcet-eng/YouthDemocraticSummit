@@ -6,6 +6,11 @@ export const getPublicData = createServerFn({ method: 'GET' }).handler(async () 
   return fetchPublicData();
 });
 
+export const getPublication = createServerFn({ method: 'POST' }).handler(async () => {
+  const { fetchPublication } = await import('@/services/public');
+  return fetchPublication();
+});
+
 export const submitTeamApplication = createServerFn({ method: 'POST' })
   .validator(registrationSchema)
   .handler(async ({ data }) => {
@@ -27,3 +32,10 @@ export const getPartyById = createServerFn({ method: 'GET' })
     return fetchPartyById(data.id);
   });
 
+
+export const getMyRegistrationStatus = createServerFn({ method: 'POST' })
+  .validator((data: { idToken: string }) => data)
+  .handler(async ({ data }) => {
+    const { hasVerifiedRegistration } = await import('@/services/public');
+    return hasVerifiedRegistration(data.idToken);
+  });

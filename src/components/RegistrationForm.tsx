@@ -5,23 +5,10 @@ import { submitTeamApplication } from '@/functions/public';
 import { YDS_CONFIG } from '@/config/yds';
 import type { MemberDetail, TeamLeader } from '@/types/yds';
 
-const YEAR_OPTIONS = [
-  '1st Year',
-  '2nd Year',
-  '3rd Year',
-  '4th Year',
-  'Postgraduate',
-  'Others',
-] as const;
+import { yearOptions as YEAR_OPTIONS, strongestAreas as STRONGEST_AREAS_OPTIONS } from '@/config/registration';
 
-const STRONGEST_AREAS_OPTIONS = [
-  'Public Speaking',
-  'Parliamentary Debate',
-  'Research',
-  'Policy Formulation',
-  'Crisis Management & Negotiation',
-  'Leadership & Strategy',
-] as const;
+type Strength = typeof STRONGEST_AREAS_OPTIONS[number];
+type Year = typeof YEAR_OPTIONS[number];
 
 export function RegistrationForm() {
   // Step 1: Temporary Team & Contact Email
@@ -29,7 +16,7 @@ export function RegistrationForm() {
   const [applicantEmail, setApplicantEmail] = useState('');
 
   // Step 2: Team Leader
-  const [leader, setLeader] = useState<TeamLeader>({
+  const [leader, setLeader] = useState<TeamLeader & { yearOfStudy: Year }>({
     fullName: '',
     email: '',
     contactNumber: '',
@@ -50,16 +37,12 @@ export function RegistrationForm() {
   // Step 4: Experience
   const [hasNssMjcetMun, setHasNssMjcetMun] = useState<boolean | null>(null);
   const [munEventDetails, setMunEventDetails] = useState('');
-  const [strongestAreas, setStrongestAreas] = useState<string[]>([]);
+  const [strongestAreas, setStrongestAreas] = useState<Strength[]>([]);
 
   // Step 5: Political Agenda
   const [politicalAgenda, setPoliticalAgenda] = useState('');
 
-  // Step 6: Recommendation
-  const [hasRecommendation, setHasRecommendation] = useState<boolean | null>(null);
-  const [recommenderName, setRecommenderName] = useState('');
-
-  // Step 7: Declarations
+  // Step 6: Declarations
   const [teamDeclaration, setTeamDeclaration] = useState(false);
   const [teamLeaderConfirmation, setTeamLeaderConfirmation] = useState(false);
 
@@ -78,7 +61,7 @@ export function RegistrationForm() {
     });
   };
 
-  const toggleStrongestArea = (area: string) => {
+  const toggleStrongestArea = (area: Strength) => {
     setStrongestAreas((prev) =>
       prev.includes(area) ? prev.filter((a) => a !== area) : [...prev, area]
     );
@@ -89,26 +72,26 @@ export function RegistrationForm() {
 
     // Temp Team Name
     if (!temporaryTeamName.trim()) {
-      err.temporaryTeamName = 'Temporary team name is required.';
+      err['temporaryTeamName'] = 'Temporary team name is required.';
     }
 
     // Applicant Email
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!applicantEmail.trim() || !emailRegex.test(applicantEmail.trim())) {
-      err.applicantEmail = 'A valid application email is required.';
+      err['applicantEmail'] = 'A valid application email is required.';
     }
 
     // Team Leader
-    if (!leader.fullName.trim()) err.leaderName = 'Team Leader full name is required.';
+    if (!leader.fullName.trim()) err['leaderName'] = 'Team Leader full name is required.';
     if (!leader.email.trim() || !emailRegex.test(leader.email.trim())) {
-      err.leaderEmail = 'A valid Team Leader email is required.';
+      err['leaderEmail'] = 'A valid Team Leader email is required.';
     }
     if (!leader.contactNumber.trim() || leader.contactNumber.trim().length < 8) {
-      err.leaderPhone = 'A valid contact number is required.';
+      err['leaderPhone'] = 'A valid contact number is required.';
     }
-    if (!leader.collegeName.trim()) err.leaderCollege = 'College name is required.';
+    if (!leader.collegeName.trim()) err['leaderCollege'] = 'College name is required.';
     if (leader.yearOfStudy === 'Others' && !leader.yearOfStudyOther?.trim()) {
-      err.leaderYearOther = 'Please specify your year/category.';
+      err['leaderYearOther'] = 'Please specify your year/category.';
     }
 
     // Members 2 to 5
@@ -124,36 +107,30 @@ export function RegistrationForm() {
 
     // Experience
     if (hasNssMjcetMun === null) {
-      err.hasNssMjcetMun = 'Please select Yes or No regarding MUN experience.';
+      err['hasNssMjcetMun'] = 'Please select Yes or No regarding MUN experience.';
     }
     if (strongestAreas.length === 0) {
-      err.strongestAreas = "Please select at least one of your team's strongest areas.";
+      err['strongestAreas'] = "Please select at least one of your team's strongest areas.";
     }
 
     // Political agenda
     if (!politicalAgenda.trim()) {
-      err.politicalAgenda = "Please provide your team's political agenda.";
+      err['politicalAgenda'] = "Please provide your team's political agenda.";
     } else {
       const words = politicalAgenda.trim().split(/\s+/).length;
       if (words < 30) {
-        err.politicalAgenda = 'Please provide a comprehensive response (at least 30 words, 200–300 recommended).';
+        err['politicalAgenda'] = 'Please provide a comprehensive response (at least 30 words, 200–300 recommended).';
       }
     }
 
-    // Recommendation
-    if (hasRecommendation === null) {
-      err.hasRecommendation = 'Please select Yes or No for the recommendation question.';
-    }
-    if (hasRecommendation === true && !recommenderName.trim()) {
-      err.recommenderName = 'Please provide the recommender’s name.';
-    }
+
 
     // Declarations
     if (!teamDeclaration) {
-      err.teamDeclaration = 'Please confirm the Team Declaration before submitting.';
+      err['teamDeclaration'] = 'Please confirm the Team Declaration before submitting.';
     }
     if (!teamLeaderConfirmation) {
-      err.teamLeaderConfirmation = 'Please confirm Team Leader verification before submitting.';
+      err['teamLeaderConfirmation'] = 'Please confirm Team Leader verification before submitting.';
     }
 
     setErrors(err);
@@ -205,10 +182,6 @@ export function RegistrationForm() {
             strongestAreas,
           },
           politicalAgenda: politicalAgenda.trim(),
-          recommendation: {
-            hasRecommendation: Boolean(hasRecommendation),
-            recommenderName: hasRecommendation ? recommenderName.trim() : undefined,
-          },
           declarations: {
             teamDeclaration,
             teamLeaderConfirmation,
@@ -346,7 +319,7 @@ export function RegistrationForm() {
               maxLength={120}
               required
             />
-            {errors.temporaryTeamName && <small>{errors.temporaryTeamName}</small>}
+            {errors['temporaryTeamName'] && <small>{errors['temporaryTeamName']}</small>}
           </div>
 
           <div className="form-field form-wide">
@@ -365,7 +338,7 @@ export function RegistrationForm() {
             <span className="text-[11px] text-muted-foreground mt-1">
               Only one application per email address will be accepted. All official correspondence will be sent here.
             </span>
-            {errors.applicantEmail && <small>{errors.applicantEmail}</small>}
+            {errors['applicantEmail'] && <small>{errors['applicantEmail']}</small>}
           </div>
         </div>
       </div>
@@ -394,7 +367,7 @@ export function RegistrationForm() {
               maxLength={100}
               required
             />
-            {errors.leaderName && <small>{errors.leaderName}</small>}
+            {errors['leaderName'] && <small>{errors['leaderName']}</small>}
           </div>
 
           <div className="form-field">
@@ -410,7 +383,7 @@ export function RegistrationForm() {
               maxLength={150}
               required
             />
-            {errors.leaderEmail && <small>{errors.leaderEmail}</small>}
+            {errors['leaderEmail'] && <small>{errors['leaderEmail']}</small>}
           </div>
 
           <div className="form-field">
@@ -426,7 +399,7 @@ export function RegistrationForm() {
               maxLength={15}
               required
             />
-            {errors.leaderPhone && <small>{errors.leaderPhone}</small>}
+            {errors['leaderPhone'] && <small>{errors['leaderPhone']}</small>}
           </div>
 
           <div className="form-field">
@@ -442,7 +415,7 @@ export function RegistrationForm() {
               maxLength={150}
               required
             />
-            {errors.leaderCollege && <small>{errors.leaderCollege}</small>}
+            {errors['leaderCollege'] && <small>{errors['leaderCollege']}</small>}
           </div>
 
           <div className="form-field">
@@ -467,7 +440,7 @@ export function RegistrationForm() {
               id="field-leaderYear"
               className="yds-select"
               value={leader.yearOfStudy}
-              onChange={(e) => setLeader({ ...leader, yearOfStudy: e.target.value })}
+              onChange={(e) => setLeader({ ...leader, yearOfStudy: e.target.value as Year })}
             >
               {YEAR_OPTIONS.map((yr) => (
                 <option key={yr} value={yr}>
@@ -491,7 +464,7 @@ export function RegistrationForm() {
                 maxLength={100}
                 required
               />
-              {errors.leaderYearOther && <small>{errors.leaderYearOther}</small>}
+              {errors['leaderYearOther'] && <small>{errors['leaderYearOther']}</small>}
             </div>
           )}
         </div>
@@ -615,7 +588,7 @@ export function RegistrationForm() {
               <span>No</span>
             </label>
           </div>
-          {errors.hasNssMjcetMun && <small>{errors.hasNssMjcetMun}</small>}
+          {errors['hasNssMjcetMun'] && <small>{errors['hasNssMjcetMun']}</small>}
         </div>
 
         {hasNssMjcetMun === true && (
@@ -653,7 +626,7 @@ export function RegistrationForm() {
               </label>
             ))}
           </div>
-          {errors.strongestAreas && <small>{errors.strongestAreas}</small>}
+          {errors['strongestAreas'] && <small>{errors['strongestAreas']}</small>}
         </div>
       </div>
 
@@ -722,75 +695,14 @@ export function RegistrationForm() {
             maxLength={4000}
             required
           />
-          {errors.politicalAgenda && <small>{errors.politicalAgenda}</small>}
+          {errors['politicalAgenda'] && <small>{errors['politicalAgenda']}</small>}
         </div>
       </div>
 
-      {/* SECTION 6: RECOMMENDATION */}
+      {/* SECTION 6: DECLARATIONS */}
       <div className="yds-form-section">
         <div className="yds-section-title">
           <span className="step-num">06</span>
-          <div>
-            <h3>Recommendation Question</h3>
-            <p>NSS MJCET MUN community network</p>
-          </div>
-        </div>
-
-        <div className="form-field form-wide">
-          <label>
-            Has your team been recommended by a participant, Chairperson, Secretariat member or organiser from an NSS MJCET MUN? <span>*</span>
-          </label>
-          <div className="yds-instruction-box my-2">
-            <span className="text-xs text-muted-foreground">
-              Verified recommendations may receive additional consideration during the selection process. Recommendation does not guarantee selection.
-            </span>
-          </div>
-          <div className="yds-radio-group">
-            <label className="yds-radio-label">
-              <input
-                type="radio"
-                name="hasRecommendation"
-                checked={hasRecommendation === true}
-                onChange={() => setHasRecommendation(true)}
-              />
-              <span>Yes</span>
-            </label>
-            <label className="yds-radio-label">
-              <input
-                type="radio"
-                name="hasRecommendation"
-                checked={hasRecommendation === false}
-                onChange={() => setHasRecommendation(false)}
-              />
-              <span>No</span>
-            </label>
-          </div>
-          {errors.hasRecommendation && <small>{errors.hasRecommendation}</small>}
-        </div>
-
-        {hasRecommendation === true && (
-          <div className="form-field form-wide mt-3">
-            <label htmlFor="field-recommenderName">
-              If yes, please provide their name. <span>*</span>
-            </label>
-            <input
-              id="field-recommenderName"
-              type="text"
-              value={recommenderName}
-              onChange={(e) => setRecommenderName(e.target.value)}
-              placeholder="Name of participant, Chairperson, Secretariat member or organiser"
-              maxLength={150}
-              required
-            />
-            {errors.recommenderName && <small>{errors.recommenderName}</small>}
-          </div>
-        )}
-      </div>
-
-      {/* SECTION 7: DECLARATIONS */}
-      <div className="yds-form-section">
-        <div className="yds-section-title">
-          <span className="step-num">07</span>
           <div>
             <h3>Declarations & Confirmations</h3>
             <p>Mandatory agreement before submission</p>
@@ -810,7 +722,7 @@ export function RegistrationForm() {
               <strong>Team Declaration: *</strong> We confirm that all information provided in this application is accurate and complete. We understand that submission of this application does not guarantee selection, and that final team selection and fictional party allocation rests entirely with the YDS Organising Committee.
             </span>
           </label>
-          {errors.teamDeclaration && <small className="block text-destructive text-xs">{errors.teamDeclaration}</small>}
+          {errors['teamDeclaration'] && <small className="block text-destructive text-xs">{errors['teamDeclaration']}</small>}
 
           <label className="yds-checkbox-banner" htmlFor="field-teamLeaderConfirmation">
             <input
@@ -824,8 +736,8 @@ export function RegistrationForm() {
               <strong>Team Leader Confirmation: *</strong> I confirm that I have obtained the consent of all five members before submitting this application on their behalf.
             </span>
           </label>
-          {errors.teamLeaderConfirmation && (
-            <small className="block text-destructive text-xs">{errors.teamLeaderConfirmation}</small>
+          {errors['teamLeaderConfirmation'] && (
+            <small className="block text-destructive text-xs">{errors['teamLeaderConfirmation']}</small>
           )}
         </div>
       </div>

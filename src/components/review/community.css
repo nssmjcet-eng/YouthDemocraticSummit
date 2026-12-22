@@ -184,7 +184,7 @@
 /* ======================================================== */
 .dev-spotlight-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
   gap: 2.75rem;
   margin-bottom: 4rem;
 }
@@ -203,37 +203,7 @@
 
 .dev-spotlight-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(245, 158, 11, 0.15);
-}
-
-/* Dynamic Spotlight Glow following cursor */
-.dev-spotlight-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(450px circle at var(--mouse-x) var(--mouse-y), rgba(245, 158, 11, 0.15) 0%, rgba(56, 189, 248, 0.05) 50%, transparent 80%);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 1;
-}
-
-.dev-spotlight-card:hover .dev-spotlight-glow {
-  opacity: 1;
-}
-
-/* Dynamic Chromatic Border following cursor */
-.dev-spotlight-border {
-  position: absolute;
-  inset: 0;
-  border-radius: 16px;
-  background: radial-gradient(350px circle at var(--mouse-x) var(--mouse-y), #f59e0b 0%, #38bdf8 40%, rgba(227, 194, 138, 0.1) 80%, transparent 100%);
-  pointer-events: none;
-  opacity: 0.35;
-  transition: opacity 0.3s ease;
-}
-
-.dev-spotlight-card:hover .dev-spotlight-border {
-  opacity: 1;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
 }
 
 .dev-card-inner {
@@ -246,54 +216,6 @@
   gap: 1.5rem;
   z-index: 2;
   height: 100%;
-}
-
-/* Header Row */
-.dev-header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid rgba(175, 137, 80, 0.2);
-  padding-bottom: 1rem;
-}
-
-.dev-guild-badge {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-family: 'Poppins', monospace;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: #af8950;
-}
-
-.dev-pulse-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 10px #10b981;
-  animation: pulse-dot 2s infinite;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
-}
-
-.dev-version-pill {
-  font-family: monospace;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #8b99a7;
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  background: rgba(255, 255, 255, 0.04);
-  padding: 0.2rem 0.55rem;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* Identity Block */
@@ -600,7 +522,7 @@
 .organiser-portrait-card:hover {
   transform: translateY(-4px);
   border-color: #f59e0b;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 20px rgba(245, 158, 11, 0.15);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
 }
 
 .organiser-portrait-media {

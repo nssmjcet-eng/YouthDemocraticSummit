@@ -1,9 +1,9 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { HomePayoff } from "./HomePayoff";
 import { SummitFooter, SummitHeader } from "./ReviewShell";
-import { CustomCursor } from "./CustomCursor";
-import { CursorZoom } from "./CursorZoom";
+
+import { usePublication, useEvent } from "./event-data";
 
 const legacyRoutes = {
   parties: "/parties",
@@ -23,13 +23,13 @@ const structureAnchors: Record<string, string> = {
 };
 
 export function HomeRoute({ entrance }: { entrance: ReactNode }) {
+  const {data} = usePublication();
+  const event = useEvent();
+  const declared = data?.resultsReleased;
+  const announcement = data?.resultStage==="shortlist"?"Shortlist and waitlist declared":"Final results declared";
   const hash = useRouterState({ select: (state) => state.location.hash });
   const navigate = useNavigate();
   const [skipped, setSkipped] = useState(false);
-  const [inside, setInside] = useState(false);
-  const entranceRef = useRef<HTMLDivElement>(null);
-  const focusChamber = useRef(false);
-
   useEffect(() => {
     if (hash && hash !== "top") setSkipped(true);
     if (hash && Object.hasOwn(legacyRoutes, hash)) {
@@ -43,51 +43,14 @@ export function HomeRoute({ entrance }: { entrance: ReactNode }) {
     }
   }, [hash, navigate]);
 
-  useEffect(() => {
-    const node = entranceRef.current;
-    if (!node || skipped) return;
-    const observer = new IntersectionObserver(([entry]) =>
-      setInside(entry?.isIntersecting === false),
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [skipped]);
-
-  useEffect(() => {
-    if (skipped && focusChamber.current) {
-      focusChamber.current = false;
-      window.scrollTo({ top: 0, behavior: "instant" });
-      document.getElementById("schedule")?.focus({ preventScroll: true });
-    }
-  }, [skipped]);
-
   return (
     <div className="summit-home" id="site-top">
-      <CustomCursor />
-      {!skipped && (
-        <>
-          <div className="summit-entry-actions" hidden={inside}>
-            <button
-              type="button"
-              onClick={() => {
-                focusChamber.current = true;
-                setSkipped(true);
-              }}
-            >
-              Skip entrance
-            </button>
-            <Link to="/register">
-              Registration
-            </Link>
-          </div>
-          <div ref={entranceRef}>{entrance}</div>
-        </>
-      )}
+      {declared && <Link className="declaration-ribbon" to="/results">{announcement} · View the roll ↗</Link>}
+      {!skipped && entrance}
       <SummitHeader />
       <main id="site-main">
-        <CursorZoom>
-          <HomePayoff isSkipped={skipped} />
-        </CursorZoom>
+        {!declared && event.open && <Link className="declaration-ribbon" to="/register">Team registration is open · Apply now ↗</Link>}
+        <HomePayoff isSkipped={skipped} />
       </main>
       <SummitFooter />
     </div>
