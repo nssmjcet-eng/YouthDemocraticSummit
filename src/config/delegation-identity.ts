@@ -9,7 +9,7 @@ export type Roster = {
   members?: Person[];
 };
 export const duplicateNotice =
-  "A registration has already been recorded for this email or delegate. Contact the organisers for assistance.";
+  "A name, phone number or email on this team is already registered. If two people share a name, please contact the organisers.";
 export function identityKeys(roster: Roster, validate = false): string[] {
   const keys = new Set<string>();
   for (const person of [roster.teamLeader, ...(roster.members ?? [])]) {

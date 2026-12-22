@@ -263,6 +263,14 @@ li[aria-current] .step-num {
   background: #f4dfd8;
   margin-bottom: 1rem;
 }
+.application-server-alert a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
 .application-nav-actions {
   border-top: 1px solid var(--hairline);
   margin-top: 1.65rem;

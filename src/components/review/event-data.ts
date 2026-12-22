@@ -1,10 +1,11 @@
 import {defaultEvent} from '@/config/official-event';
 import { YDS_CONFIG } from "@/config/yds";
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
+import { useLocation } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getPublicAnnouncement } from "@/functions/announcement";
 import { getPublicData, getPublication } from "@/functions/public";
-import { isRegistrationOpen, POSTPONEMENT } from "@/config/event";
+import { isRegistrationOpen, POSTPONEMENT, registrationDeadline } from "@/config/event";
 
 export function useEvent() {
   const { data, isPending, isError } = useQuery({
@@ -15,6 +16,20 @@ export function useEvent() {
     retry: false,
   });
 
+  // A scheduled boundary can pass without any change to the fetched document.
+  const [, updateClock] = useState(0);
+  useEffect(() => {
+    if (!data || data.freshRegistrationStatus !== "OPEN") return;
+    const now = Date.now();
+    const timers = [data.officialInfo?.opensAt, registrationDeadline(data)].map(value => {
+      const delay = value ? Date.parse(value) - now + 1 : 0;
+      if (delay > 0 && delay < 2_147_483_647) {
+        return window.setTimeout(() => updateClock(count => count + 1), delay);
+      }
+      return undefined;
+    });
+    return () => timers.forEach(timer => window.clearTimeout(timer));
+  }, [data]);
   const isPostponed = Boolean(data?.eventStatus === "POSTPONED" && data?.isVisible === true);
 
   return {
@@ -36,6 +51,7 @@ export function useEvent() {
 }
 
 export function usePublication() {
+  const resultsPage = useLocation({select: location => location.pathname === "/results"});
   const client = useQueryClient();
   useEffect(() => {
     function refresh(event: StorageEvent) {
@@ -47,7 +63,8 @@ export function usePublication() {
   return useQuery({
     queryKey: ['result-publication'],
     queryFn: () => getPublication(),
-    refetchInterval: 15_000,
+    staleTime: 10_000,
+    refetchInterval: resultsPage ? 15_000 : 180_000,
     refetchOnWindowFocus: 'always',
   });
 }
@@ -64,8 +81,8 @@ export function usePublicRecords() {
   return useQuery({
     queryKey: ["public-data"],
     queryFn: () => getPublicData(),
-    refetchInterval: 60_000,
-    refetchOnWindowFocus: "always",
+    refetchInterval: 180_000,
+    refetchOnWindowFocus: true,
     staleTime: 10_000,
     retry: false,
   });

@@ -1,6 +1,8 @@
+import { isRegistrationOpen } from '@/config/event';
+import { EventControls } from '@/components/EventControls';
 import { SponsorManager } from '@/components/SponsorManager';
 import { committeeSections } from "@/config/committee";
-import { OfficialEventEditor } from '@/components/OfficialEventEditor';
+import { OfficialEventEditor, istInput } from '@/components/OfficialEventEditor';
 import { defaultEvent } from '@/config/official-event';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
@@ -84,6 +86,7 @@ import {
   adminHideAnnouncement,
   adminShowAnnouncement,
   adminQuickToggleRegistration,
+  adminCompleteEvent,
 } from '@/functions/announcement';
 import type { TeamApplicationPayload } from '@/types/yds';
 import { AdminSansadModule } from '@/components/sansad/AdminSansadModule';
@@ -257,7 +260,7 @@ function AdminPanel() {
   // Populate form when announcement data arrives
   useEffect(() => {
     if (announcementQuery.data && !announcementFormLoaded) {
-      const d = announcementQuery.data;
+      const d = { ...announcementQuery.data, ...announcementQuery.data.draftSettings };
       setAnnouncementForm({
         title: d.draft?.title ?? '',
         bannerMessage: d.draft?.bannerMessage ?? '',
@@ -280,32 +283,27 @@ function AdminPanel() {
 
   const [isTogglingReg, setIsTogglingReg] = useState(false);
 
-  const handleQuickToggleRegistration = async (allow: boolean) => {
-    const actionLabel = allow
-      ? 'OPEN registrations for public team applications'
-      : 'STOP taking registrations and display the official notice when users click Register';
-    if (!confirm(`Are you sure you want to ${actionLabel}?`)) return;
-
+  const updateIntake = async (action: 'open' | 'close' | 'complete') => {
     setIsTogglingReg(true);
     setAnnouncementMsg('');
     try {
-      const tok = await getIdToken() || '';
-      await adminQuickToggleRegistration({ data: { idToken: tok, allow } });
-      await queryClient.invalidateQueries({ queryKey: ['admin-announcement'] });
-      await queryClient.invalidateQueries({ queryKey: ['event-announcement'] });
-      setAnnouncementMsg(
-        allow
-          ? '✅ Registrations are now OPEN on the website.'
-          : '🛑 Registrations have been STOPPED. When visitors click Register Now, the official notice will open.'
-      );
+      const idToken = await getIdToken() || '';
+      if (action === 'complete') {
+        await adminCompleteEvent({ data: { idToken, confirm: 'COMPLETED' } });
+      } else {
+        await adminQuickToggleRegistration({ data: { idToken, allow: action === 'open' } });
+      }
+      await Promise.all(['admin-announcement', 'event-announcement'].map(key =>
+        queryClient.invalidateQueries({ queryKey: [key] })));
+      setAnnouncementMsg(action === 'complete' ? 'Event completed. Registration is closed.' :
+        action === 'open' ? 'Registration enabled for the scheduled dates.' : 'Registration closed.');
       setAnnouncementFormLoaded(false);
-    } catch (err: any) {
-      setAnnouncementMsg(`❌ Error: ${err?.message || err}`);
+    } catch {
+      setAnnouncementMsg('Unable to update the event. Refresh to check its current status.');
     } finally {
       setIsTogglingReg(false);
     }
   };
-
 
   // ── Applications (Server-side paginated & filtered) ──────────────────────
   const registrationsQuery = useQuery({
@@ -756,7 +754,8 @@ function AdminPanel() {
     await queryClient.cancelQueries();
     queryClient.clear();
     if (firebaseAuth) await fbSignOut(firebaseAuth);
-    navigate({ to: '/auth', replace: true });
+    await fetch('/staff-entry', { method: 'POST', headers: { 'x-yds-entry': 'close' } }).catch(() => undefined);
+    window.location.replace('/');
   };
 
   const applications: RegistrationRow[] = useMemo(() => registrationsQuery.data?.applications ?? [], [registrationsQuery.data]);
@@ -2300,50 +2299,11 @@ function AdminPanel() {
             </div>
           )}
 
-          {announcementQuery.data && !isSuperAdmin && <p>Registration is {announcementQuery.data.freshRegistrationStatus.toLowerCase()}. The super admin manages event settings.</p>}
+          {announcementQuery.data && !isSuperAdmin && <p>Registration is {isRegistrationOpen(announcementQuery.data) ? "open" : "closed"}. The super admin manages event settings.</p>}
           {announcementQuery.data && isSuperAdmin && (
             <>
-              <OfficialEventEditor info={announcementQuery.data.officialInfo ?? defaultEvent}/>
-              {/* Master Registration Intake Control Card */}
-              <div className="yds-card p-6 border-gold/60 bg-card space-y-4 shadow-sm">
-                <div className="flex items-center justify-between flex-wrap gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2.5 flex-wrap">
-                      <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-                        <Shield size={18} className="text-gold" />
-                        Website Registration Intake
-                      </h3>
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-bold border ${announcementQuery.data.freshRegistrationStatus === 'OPEN' ? 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/40' : 'bg-destructive/15 text-destructive border-destructive/40'}`}>
-                        {announcementQuery.data.freshRegistrationStatus === 'OPEN' ? '● REGISTRATIONS ACCEPTED (OPEN)' : '■ REGISTRATIONS STOPPED (CLOSED)'}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground max-w-2xl">
-                      Control whether the public website accepts registrations. When stopped, any visitor clicking &quot;Register Now&quot; or &quot;Register Team&quot; on the website immediately opens the official notice configured below.
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <Button
-                      variant={announcementQuery.data.freshRegistrationStatus === 'OPEN' ? 'default' : 'outline'}
-                      size="sm"
-                      disabled={isTogglingReg}
-                      className={announcementQuery.data.freshRegistrationStatus === 'OPEN' ? 'bg-green-600 hover:bg-green-700 text-white font-bold' : 'border-green-600/40 text-green-700 hover:bg-green-500/10'}
-                      onClick={() => handleQuickToggleRegistration(true)}
-                    >
-                      🟢 Allow Registrations (Open)
-                    </Button>
-                    <Button
-                      variant={announcementQuery.data.freshRegistrationStatus !== 'OPEN' ? 'default' : 'outline'}
-                      size="sm"
-                      disabled={isTogglingReg}
-                      className={announcementQuery.data.freshRegistrationStatus !== 'OPEN' ? 'bg-destructive hover:bg-destructive/90 text-white font-bold' : 'border-destructive/40 text-destructive hover:bg-destructive/10'}
-                      onClick={() => handleQuickToggleRegistration(false)}
-                    >
-                      🛑 Stop Taking Registrations (Close &amp; Show Notice)
-                    </Button>
-                  </div>
-                </div>
-              </div>
+              <OfficialEventEditor info={announcementQuery.data.officialInfo ?? defaultEvent} onSaved={() => setAnnouncementFormLoaded(false)}/>
+              <EventControls record={announcementQuery.data} pending={isTogglingReg} onChange={updateIntake} />
 
               {/* Current published status */}
               <div className="yds-card p-5 space-y-3">
@@ -2392,7 +2352,12 @@ function AdminPanel() {
                     <select
                       className="yds-search-input w-full"
                       value={announcementForm.eventStatus}
-                      onChange={(e) => setAnnouncementForm((f) => ({ ...f, eventStatus: e.target.value as any }))}
+                      onChange={(e) => {
+                        const eventStatus = e.target.value as typeof announcementForm.eventStatus;
+                        setAnnouncementForm((f) => ({ ...f, eventStatus,
+                          freshRegistrationStatus: eventStatus === 'REGISTRATION_OPEN' ? 'OPEN' :
+                            ['COMPLETED','REGISTRATION_CLOSED','CANCELLED'].includes(eventStatus) ? 'CLOSED' : f.freshRegistrationStatus }));
+                      }}
                     >
                       <option value="SCHEDULED">Scheduled</option>
                       <option value="POSTPONED">Postponed</option>
@@ -2406,7 +2371,8 @@ function AdminPanel() {
                     <label className="text-xs font-semibold text-muted-foreground uppercase block mb-1">Fresh Registration Status</label>
                     <select
                       className="yds-search-input w-full"
-                      value={announcementForm.freshRegistrationStatus}
+                      disabled={announcementForm.eventStatus === 'COMPLETED'}
+                      value={announcementForm.eventStatus === 'COMPLETED' ? 'CLOSED' : announcementForm.freshRegistrationStatus}
                       onChange={(e) => setAnnouncementForm((f) => ({ ...f, freshRegistrationStatus: e.target.value as any }))}
                     >
                       <option value="NOT_OPEN">Not Open</option>
@@ -2439,12 +2405,12 @@ function AdminPanel() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-muted-foreground uppercase block mb-1">Registration Deadline Override <span className="text-muted-foreground/60">(optional — ISO date)</span></label>
+                  <label className="text-xs font-semibold text-muted-foreground uppercase block mb-1">Registration Deadline Override <span className="text-muted-foreground/60">(optional, IST)</span></label>
                   <input
                     className="yds-search-input w-full"
                     type="datetime-local"
-                    value={announcementForm.registrationDeadlineOverride}
-                    onChange={(e) => setAnnouncementForm((f) => ({ ...f, registrationDeadlineOverride: e.target.value }))}
+                    value={istInput(announcementForm.registrationDeadlineOverride)}
+                    onChange={(e) => setAnnouncementForm((f) => ({ ...f, registrationDeadlineOverride: e.target.value ? e.target.value + ':00+05:30' : '' }))}
                   />
                 </div>
 
@@ -2644,20 +2610,9 @@ function AdminPanel() {
                 )}
               </div>
 
-              {/* Danger zone: Registration toggle summary */}
-              <div className="yds-card p-5 border-amber-500/30 space-y-2">
-                <h4 className="font-semibold text-sm flex items-center gap-2">
-                  <AlertTriangle size={15} className="text-amber-500" /> Registration Gate Status
-                </h4>
-                <p className="text-xs text-muted-foreground">
-                  Server-side enforcement is active. All registration submissions are validated against the current Fresh Registration Status on the backend — frontend form access alone is not sufficient.
-                </p>
-                <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded text-sm font-bold border ${announcementForm.freshRegistrationStatus === 'OPEN' ? 'bg-green-500/10 text-green-700 border-green-500/30' : 'bg-muted text-muted-foreground border-border'}`}>
-                  {announcementForm.freshRegistrationStatus === 'OPEN'
-                    ? '✅ Registrations are OPEN — the form will accept submissions after publishing'
-                    : '🔒 Registrations are CLOSED — all submission attempts will be rejected on the server'}
-                </div>
-              </div>
+              <p className="text-sm text-muted-foreground">
+                Saving a draft leaves the public site unchanged. Publishing applies the selected status and dates.
+              </p>
             </>
           )}
         </section>

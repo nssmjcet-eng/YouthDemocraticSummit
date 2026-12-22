@@ -70,8 +70,12 @@ export const adminShowAnnouncement = createServerFn({ method: 'POST' })
     return showAnnouncement(data.idToken);
   });
 
+export const adminCompleteEvent = createServerFn({ method: 'POST' })
+  .validator(z.object({ idToken: z.string().min(1), confirm: z.literal('COMPLETED') }))
+  .handler(async ({data}) => (await import('@/services/announcement')).completeEvent(data.idToken));
+
 export const adminQuickToggleRegistration = createServerFn({ method: 'POST' })
-  .validator((data: { idToken: string; allow: boolean }) => data)
+  .validator(z.object({idToken: z.string().min(1), allow: z.boolean()}))
   .handler(async ({ data }) => {
     const { quickToggleRegistration } = await import('@/services/announcement');
     return quickToggleRegistration(data.idToken, data.allow);

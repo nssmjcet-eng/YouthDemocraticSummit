@@ -1,3 +1,4 @@
+import { requireStaffEntry } from '@/lib/staff-entry';
 import { adminTabSearch } from '@/config/admin-navigation';
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -7,6 +8,8 @@ import { checkAdminSession } from "@/functions/auth";
 import logo from "@/assets/nss-logo.png";
 
 export const Route = createFileRoute("/auth")({
+  ssr: false,
+  beforeLoad: requireStaffEntry,
   validateSearch: adminTabSearch,
   head: () => ({
     meta: [

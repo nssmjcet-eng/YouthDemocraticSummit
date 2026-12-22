@@ -1,4 +1,5 @@
 import "./lib/error-capture";
+import { staffEntry } from "./lib/staff-entry.server";
 import { publicHome } from "./lib/public-home.server";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
@@ -94,12 +95,18 @@ function withSecurityHeaders(response: Response): Response {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const entry = staffEntry(request);
+      if (entry) return withSecurityHeaders(entry);
       // Intercept /api/images/:id before TanStack SSR
       const imageResponse = await handleImageRequest(request);
       if (imageResponse) return withSecurityHeaders(imageResponse);
 
       const handler = await getServerEntry();
       const response = await publicHome(request, (input) => handler.fetch(input, env, ctx));
+      if (/^\/(admin|auth)\/?$/i.test(new URL(request.url).pathname)) {
+        response.headers.set('Cache-Control', 'private, no-store');
+        response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+      }
       return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);

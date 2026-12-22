@@ -1,3 +1,4 @@
+import { requireStaffEntry } from '@/lib/staff-entry';
 import { adminTabSearch } from '@/config/admin-navigation';
 import { createFileRoute, Outlet, redirect } from '@tanstack/react-router';
 import { firebaseAuth } from '@/integrations/firebase/client';
@@ -15,6 +16,7 @@ let lastSession: { value: DashboardSession; checkedAt: number } | undefined;
 export const Route = createFileRoute('/_authenticated')({
   ssr: false,
   beforeLoad: async ({ location, cause }) => {
+    if (cause !== "stay") await requireStaffEntry();
     const search = adminTabSearch({ tab: new URLSearchParams(location.searchStr).get('tab') });
     const auth = firebaseAuth;
     if (!auth) throw redirect({ to: '/auth', search });

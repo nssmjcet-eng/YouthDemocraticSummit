@@ -8,10 +8,11 @@ const times = [
   ['opensAt','Registration opens (optional)'], ['deadline','Registration closes'],
   ['resultsAt','Selection announcement'], ['startsAt','First sitting'], ['endsAt','Last sitting'],
 ] as const;
-function istInput(value:string|null) {
-  return value ? new Date(Date.parse(value)+330*60_000).toISOString().slice(0,16) : '';
+export function istInput(value:string|null) {
+  if (!value || !Number.isFinite(Date.parse(value))) return '';
+  return new Date(Date.parse(value)+330*60_000).toISOString().slice(0,16);
 }
-export function OfficialEventEditor({info}:{info:OfficialEvent}) {
+export function OfficialEventEditor({info,onSaved}:{info:OfficialEvent;onSaved?:()=>void}) {
   const cache=useQueryClient();
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
@@ -32,6 +33,7 @@ export function OfficialEventEditor({info}:{info:OfficialEvent}) {
       if(!user) throw new Error('Sign in again to edit the event.');
       await updateOfficialEvent({data:{idToken:await user.getIdToken(),info:parsed.data}});
       await Promise.all(['admin-announcement','event-announcement','public-data'].map(key=>cache.invalidateQueries({queryKey:[key]})));
+      onSaved?.();
       setMessage('Official event details saved.');
     }catch(e){setMessage(e instanceof Error?e.message:'Event settings could not be saved.');}
     finally{setBusy(false);}

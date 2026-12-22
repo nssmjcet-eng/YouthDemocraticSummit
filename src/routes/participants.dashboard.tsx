@@ -19,7 +19,6 @@ import { participantAuth as firebaseAuth } from '@/integrations/firebase/client'
 import {
   getParticipantDashboard,
   participantCastVote,
-  participantHeartbeat,
   participantRecordLogout,
   participantRequestToSpeak,
   participantSubmitAmendment,
@@ -79,7 +78,7 @@ function ParticipantDashboardPage() {
     return () => unsub();
   }, [navigate]);
 
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
     queryKey: ['participant-dashboard', idToken],
     queryFn: async () => {
       if (!firebaseAuth?.currentUser) throw new Error('Not signed in');
@@ -87,26 +86,11 @@ function ParticipantDashboardPage() {
       return getParticipantDashboard({ data: { idToken: freshToken } });
     },
     enabled: authReady && Boolean(idToken),
-    refetchInterval: 4000,
+    refetchInterval: query => query.state.data?.openDivision ? 4_000 : 10_000,
     refetchIntervalInBackground: false,
     retry: false,
   });
 
-  useEffect(() => {
-    if (!idToken) return;
-    const sendBeat = async () => {
-      try {
-        if (!firebaseAuth?.currentUser) return;
-        const freshToken = await firebaseAuth.currentUser.getIdToken();
-        await participantHeartbeat({ data: { idToken: freshToken } });
-      } catch {
-        // Ignore transient network errors
-      }
-    };
-    void sendBeat();
-    const timer = setInterval(sendBeat, 25_000);
-    return () => clearInterval(timer);
-  }, [idToken]);
 
   async function handleLogout() {
     if (firebaseAuth?.currentUser) {
@@ -392,7 +376,9 @@ function ParticipantDashboardPage() {
 
           {!data.openDivision ? (
             <p className="text-sm text-[#526052]">
-              No electronic division is currently open in your House.
+              No electronic division is currently open in your House.{' '}
+              <button type="button" disabled={isFetching} className="min-h-11 font-semibold underline"
+                onClick={() => void refetch()}>{isFetching ? 'Checking…' : 'Check for a vote'}</button>
             </p>
           ) : data.openDivision.myVote ? (
             <div className="p-5 rounded-lg bg-[#1f5c3e]/10 border border-[#1f5c3e]/35 space-y-2">

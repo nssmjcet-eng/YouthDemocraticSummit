@@ -5,7 +5,7 @@ import { ReviewShell } from "@/components/review/ReviewShell";
 import chamber from "@/assets/parliament-chamber.jpg";
 import { KineticText } from "@/components/review/KineticText";
 import { TeamApplication } from "@/components/review/TeamApplication";
-import { useEvent } from "@/components/review/event-data";
+import { useEvent, usePublication } from "@/components/review/event-data";
 import { eventDate, registrationDeadline } from "@/config/event";
 import { YDS_CONFIG } from "@/config/yds";
 
@@ -28,17 +28,18 @@ function DeadlineClock({deadline}:{deadline:string}){
 function Register() {
   const { test } = Route.useSearch();
   const event = useEvent();
+  const released = usePublication().data?.resultsReleased;
   const isTest = import.meta.env.DEV && test === true;
   const { teamSize, lsPerTeam, rsPerTeam } = YDS_CONFIG;
 
   let noticeTitle = event.postponed ? event.title : "Registration is closed.";
   let noticeText = event.postponed
     ? event.message
-    : "Selection decisions and party allocations are published by the organising committee.";
+    : "The organising team is not accepting new applications at this time.";
   const opensAt = event.info.opensAt;
-  if (opensAt && Date.parse(opensAt) > Date.now() && ["SCHEDULED", "REGISTRATION_OPEN"].includes(event.record.eventStatus)) {
+  if (event.record.freshRegistrationStatus === "OPEN" && opensAt && Date.parse(opensAt) > Date.now() && ["SCHEDULED", "REGISTRATION_OPEN"].includes(event.record.eventStatus)) {
     noticeTitle = "Registration opens soon.";
-    noticeText = "Team applications open on " + eventDate(opensAt) + ". Please return on that date to apply.";
+    noticeText = "Team applications open on " + eventDate(opensAt) + " at " + new Date(opensAt).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kolkata"}) + " IST.";
   }
   if (event.loading) {
     noticeTitle = "Checking registration status…";
@@ -105,9 +106,9 @@ function Register() {
           <section className="registration-notice" aria-live="polite">
             <h2>{noticeTitle}</h2>
             {noticeText && <p>{noticeText}</p>}
-            <Link className="summit-button summit-button-gold" to="/results">
+            {released ? <Link className="summit-button summit-button-gold" to="/results">
               View results and allocations <ArrowRight size={16} />
-            </Link>
+            </Link> : <a className="summit-button summit-button-gold" href={"mailto:" + event.info.contact}>Contact the organising team</a>}
           </section>
         )}
       </div>

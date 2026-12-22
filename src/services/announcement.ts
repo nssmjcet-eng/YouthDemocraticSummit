@@ -20,6 +20,8 @@ export type FreshRegistrationStatus = 'NOT_OPEN' | 'OPEN' | 'CLOSED';
 
 export interface AnnouncementRecord {
   officialInfo?: OfficialEvent;
+  draftSettings?: Pick<AnnouncementRecord, 'eventStatus' | 'freshRegistrationStatus' |
+    'registrationDeadlineOverride' | 'revisedDates' | 'revisedVenue'>;
   eventStatus: EventStatus;
   freshRegistrationStatus: FreshRegistrationStatus;
   registrationDeadlineOverride: string | null; // ISO string or null
@@ -80,6 +82,7 @@ async function getAnnouncementDoc(): Promise<AnnouncementRecord> {
   const pubObj = (d['published'] as any) || null;
 
   return {
+    ...(doc?.['draftSettings'] ? {draftSettings: doc['draftSettings']} : {}),
     officialInfo:info.success ? info.data : defaultEvent,
     eventStatus: (d['eventStatus'] as any) || DEFAULT_ANNOUNCEMENT.eventStatus,
     freshRegistrationStatus: (d['freshRegistrationStatus'] as any) || DEFAULT_ANNOUNCEMENT.freshRegistrationStatus,
@@ -173,11 +176,13 @@ export async function saveDraftAnnouncement(
         'draft.bannerMessage': draft.bannerMessage,
         'draft.fullBody': draft.fullBody,
         'draft.reason': draft.reason,
-        eventStatus: draft.eventStatus,
-        freshRegistrationStatus: draft.freshRegistrationStatus,
-        registrationDeadlineOverride: draft.registrationDeadlineOverride ?? null,
-        revisedDates: draft.revisedDates ?? null,
-        revisedVenue: draft.revisedVenue ?? null,
+        draftSettings: {
+          eventStatus: draft.eventStatus,
+          freshRegistrationStatus: draft.freshRegistrationStatus,
+          registrationDeadlineOverride: draft.registrationDeadlineOverride ?? null,
+          revisedDates: draft.revisedDates ?? null,
+          revisedVenue: draft.revisedVenue ?? null,
+        },
         updatedBy: admin.email,
         updatedAt: now,
       },
@@ -217,6 +222,7 @@ export async function publishAnnouncement(
   const db = await getMongoDb();
   const now = new Date().toISOString();
 
+  const freshStatus = draft.eventStatus === 'COMPLETED' ? 'CLOSED' : draft.freshRegistrationStatus;
   const publishedRecord = {
     title: draft.title,
     bannerMessage: draft.bannerMessage,
@@ -237,7 +243,7 @@ export async function publishAnnouncement(
         'draft.reason': draft.reason,
         published: publishedRecord,
         eventStatus: draft.eventStatus,
-        freshRegistrationStatus: draft.freshRegistrationStatus,
+        freshRegistrationStatus: freshStatus,
         registrationDeadlineOverride: draft.registrationDeadlineOverride ?? null,
         revisedDates: draft.revisedDates ?? null,
         revisedVenue: draft.revisedVenue ?? null,
@@ -245,6 +251,7 @@ export async function publishAnnouncement(
         updatedBy: admin.email,
         updatedAt: now,
       },
+      $unset: { draftSettings: '' },
     },
     { upsert: true },
   );
@@ -255,7 +262,7 @@ export async function publishAnnouncement(
     action: 'ANNOUNCEMENT_PUBLISHED',
     adminEmail: admin.email,
     timestamp: now,
-    details: `Announcement published. Status: ${draft.eventStatus}, Registration: ${draft.freshRegistrationStatus}, Title: "${draft.title}"`,
+    details: `Announcement published. Status: ${draft.eventStatus}, Registration: ${freshStatus}, Title: "${draft.title}"`,
   });
 
   invalidatePublicDataCache();
@@ -347,19 +354,25 @@ export async function quickToggleRegistration(idToken: string, allow: boolean) {
   const newFreshStatus: FreshRegistrationStatus = allow ? 'OPEN' : 'CLOSED';
   const newEventStatus: EventStatus = allow ? 'REGISTRATION_OPEN' : 'REGISTRATION_CLOSED';
 
-  await db.collection('settings').updateOne(
-    await announcementTarget(db),
+  const existing = await currentAnnouncement(db);
+  const target = { key: ANNOUNCEMENT_KEY, _id: existing?._id ?? new ObjectId('000000000000000000000001') };
+  // A stale tab must never reopen an event completed in another tab.
+  const updated = await db.collection('settings').updateOne(
+    { ...target, eventStatus: { $nin: ['COMPLETED', 'CANCELLED', 'POSTPONED'] } },
     {
       $set: {
         freshRegistrationStatus: newFreshStatus,
         eventStatus: newEventStatus,
-        isVisible: true,
         updatedBy: admin.email,
         updatedAt: now,
       },
+      $unset: { draftSettings: '' },
     },
-    { upsert: true },
+    { upsert: !existing },
   );
+  if (!updated.matchedCount && !updated.upsertedCount) {
+    throw new Error('Review the current event status before changing registrations.');
+  }
 
   await db.collection('auditLogs').insertOne({
     collection: 'settings',
@@ -377,13 +390,33 @@ export async function quickToggleRegistration(idToken: string, allow: boolean) {
 }
 
 
+export async function completeEvent(idToken: string) {
+  const actor = await requireSuperAdminByToken(idToken);
+  const db = await getMongoDb();
+  const now = new Date().toISOString();
+  await db.collection('settings').updateOne(await announcementTarget(db), {
+    $set: {
+      eventStatus: 'COMPLETED', freshRegistrationStatus: 'CLOSED',
+      isVisible: false, updatedBy: actor.email, updatedAt: now,
+    },
+    $unset: { draftSettings: '' },
+  }, { upsert: true });
+  invalidatePublicDataCache();
+  await db.collection('auditLogs').insertOne({
+    collection: 'settings', documentId: ANNOUNCEMENT_KEY, action: 'EVENT_COMPLETED',
+    adminEmail: actor.email, timestamp: now,
+    details: 'Summit marked complete. Registration closed. Previous announcement hidden.',
+  });
+  return { success: true };
+}
+
 export async function saveOfficialEvent(idToken:string,input:OfficialEvent) {
   const actor=await requireSuperAdminByToken(idToken);
   const info=officialEventSchema.parse(input);
   const db=await getMongoDb();
   const now=new Date().toISOString();
   const target=await announcementTarget(db);
-  await db.collection('settings').updateOne(target,{$set:{
+  await db.collection('settings').updateOne(target,{$unset:{draftSettings:""},$set:{
     officialInfo:info,revisedVenue:info.venue,revisedDates:eventRange(info),registrationDeadlineOverride:info.deadline,
     updatedAt:now,updatedBy:actor.email
   }},{upsert:true});

@@ -89,6 +89,23 @@ interface MemoryBucket {
 }
 
 const memoryBuckets = new Map<string, MemoryBucket>();
+const indexTasks = new WeakMap<Db, Promise<unknown>>();
+
+function ensureRateIndexes(db: Db) {
+  let pending = indexTasks.get(db);
+  if (!pending) {
+    const collection = db.collection('rateLimits');
+    pending = Promise.all([
+      collection.createIndex({ key: 1 }, { unique: true }),
+      collection.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+    ]).catch(error => {
+      indexTasks.delete(db);
+      throw error;
+    });
+    indexTasks.set(db, pending);
+  }
+  return pending;
+}
 
 export function clearMemoryRateLimits() {
   memoryBuckets.clear();
@@ -125,21 +142,25 @@ export async function enforceRateLimit(params: {
 
   if (db) {
     try {
-      const expiresAt = new Date(now + windowMs);
+      await ensureRateIndexes(db);
+      // Expired rows can still exist until Mongo's next TTL sweep. Reset in
+      // place so every Vercel instance counts against the same window.
+      const active = { $gt: ['$expiresAt', new Date(now)] };
       const doc = await db.collection('rateLimits').findOneAndUpdate(
-        { key, expiresAt: { $gt: new Date(now) } },
-        {
-          $inc: { count: 1 },
-          $setOnInsert: { key, expiresAt },
-        },
+        { key },
+        [{ $set: {
+          count: { $cond: [active, { $add: ['$count', 1] }, 1] },
+          expiresAt: { $cond: [active, '$expiresAt', new Date(now + windowMs)] },
+        } }],
         { upsert: true, returnDocument: 'after' }
       );
-      const dbCount = (doc as any)?.count ?? bucket.count;
-      if (dbCount > maxRequests) {
+      if (doc) {
+        const count = Number(doc['count']);
         return {
-          allowed: false,
-          remaining: 0,
-          retryAfterSec: Math.max(1, Math.ceil(windowMs / 1000)),
+          allowed: count <= maxRequests,
+          remaining: Math.max(0, maxRequests - count),
+          retryAfterSec: count <= maxRequests ? 0 :
+            Math.max(1, Math.ceil((doc['expiresAt'].getTime() - now) / 1000)),
         };
       }
     } catch {

@@ -173,7 +173,7 @@ export function SummitHeader() {
               ))}
             </nav>
           </div>
-          <footer className="directory-contact"><Link className="directory-cta" to={event.open && !released ? "/register" : "/results"}>{event.open && !released ? "Register now ↗" : "View results ↗"}</Link>
+          <footer className="directory-contact"><Link className="directory-cta" to={released ? "/results" : "/register"}>{released ? "View results ↗" : event.open ? "Register now ↗" : "Registration ↗"}</Link>
             <a href="mailto:nssmjcet@mjcollege.ac.in">nssmjcet@mjcollege.ac.in</a>
             <div>
               <a href="https://www.nssmjcet.in/" target="_blank" rel="noreferrer">

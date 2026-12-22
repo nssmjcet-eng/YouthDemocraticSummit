@@ -1,6 +1,7 @@
 import { getMongoDb } from './mongo-client';
 import {
   getAdminContextByToken,
+  recordParticipantActivity,
   requireAdminPermission,
   requireParticipantByToken,
   requirePresidingOfficer,
@@ -70,6 +71,9 @@ export async function getParticipantDashboardState(idToken: string) {
         .sort({ createdAt: -1 })
         .limit(20)
         .toArray(),
+      // Reuse the authenticated dashboard refresh for presence. A transient
+      // presence write failure must not hide the voting controls.
+      recordParticipantActivity(db, mp.participantId).catch(() => undefined),
     ]);
 
   let openDivision: any = null;

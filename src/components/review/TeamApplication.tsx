@@ -104,6 +104,13 @@ export function TeamApplication({ local }: { local: boolean }) {
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState("");
+  const alertRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (serverError) {
+      alertRef.current?.focus({preventScroll:true});
+      alertRef.current?.scrollIntoView({block:"center"});
+    }
+  }, [serverError]);
   const [alreadyRegistered, setAlreadyRegistered] = useState(false);
   useEffect(() => {
     if (local || !firebaseAuth) return;
@@ -305,6 +312,7 @@ export function TeamApplication({ local }: { local: boolean }) {
       const saved = local
         ? await submitLocalApplication({ data: payload.data })
         : await submitTeamApplication({ data: payload.data });
+      if ("issue" in saved) throw new Error(saved.issue);
       if (!saved.applicationId) throw new Error("Missing application reference");
       if(!local)try{localStorage.setItem("yds-2026-application-receipt",JSON.stringify({id:saved.applicationId,team:draft.temporaryTeamName}));}catch { /* Receipt is still shown. */ }
       setReceipt(saved.applicationId);
@@ -314,6 +322,8 @@ export function TeamApplication({ local }: { local: boolean }) {
       setServerError(
         message.includes("DUPLICATE")
           ? duplicateNotice
+          : message.includes("RATE_LIMITED")
+            ? "Too many attempts. Wait a minute and submit again. Your entries are still here."
           : message.includes("REGISTRATION_")
             ? "Official public registration is currently closed."
             : "The application could not be saved. Your entries are preserved. Try submitting again.",
@@ -363,7 +373,7 @@ export function TeamApplication({ local }: { local: boolean }) {
     <section className="dispatch-confirmation" role="status">
       <div><h2>Your registration has been recorded.</h2>
       <p>The shortlist and waitlist are due on {resultsDay}.</p>
-      <Link to="/results">View results ↗</Link></div>
+      <a href={"mailto:" + event.info.contact + "?subject=YDS%20registration%20help"}>Contact the organising team</a></div>
     </section>
   );
   if (receipt) {
@@ -467,7 +477,7 @@ export function TeamApplication({ local }: { local: boolean }) {
             )}
 
             {serverError && (
-              <div className="application-alert application-server-alert" role="alert">
+              <div ref={alertRef} tabIndex={-1} className="application-alert application-server-alert" role="alert">
                 <p>{serverError}</p>
                 <a href={`mailto:${event.info.contact}?subject=YDS%20registration%20help`}>
                   Contact the organising team ↗

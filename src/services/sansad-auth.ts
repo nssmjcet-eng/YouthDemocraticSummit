@@ -314,7 +314,17 @@ export async function recordParticipantLogout(idToken: string) {
 export async function heartbeatParticipantPresence(idToken: string) {
   const db = await getMongoDb();
   const ctx = await requireParticipantByToken(idToken, { dbOverride: db });
-  const pid = ctx.participant.participantId;
+  const nowMs = await recordParticipantActivity(db, ctx.participant.participantId);
+  return {
+    ok: true,
+    serverTime: nowMs,
+    stateVersion: ctx.settings.stateVersion,
+    houseAccessMode: ctx.settings.houseAccessMode,
+    canVote: ctx.canVoteInActiveMode,
+  };
+}
+
+export async function recordParticipantActivity(db: Db, pid: string) {
   const nowMs = Date.now();
   const lastWrite = heartbeatThrottle.get(pid) || 0;
 
@@ -327,13 +337,7 @@ export async function heartbeatParticipantPresence(idToken: string) {
     );
   }
 
-  return {
-    ok: true,
-    serverTime: nowMs,
-    stateVersion: ctx.settings.stateVersion,
-    houseAccessMode: ctx.settings.houseAccessMode,
-    canVote: ctx.canVoteInActiveMode,
-  };
+  return nowMs;
 }
 
 // ── Credential Generation & Management ──

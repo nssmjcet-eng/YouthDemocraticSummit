@@ -166,11 +166,15 @@ export async function fetchPartyById(id: string) {
 }
 
 
-export async function submitRegistration(data: RegistrationRequest) {
+export async function submitRegistration(data: RegistrationRequest, clientAddress?: string) {
   await enforceRegistrationOpen();
 
   const db = await getMongoDb();
 
+  // Allow a burst from a shared college network while bounding rotating emails.
+  if (clientAddress) {
+    await requireRateLimit({ db, key: 'registration-ip:' + hashIdentifier(clientAddress), maxRequests: 60, windowMs: 60_000 });
+  }
   const cleanLeaderEmail = data.teamLeader.email.trim().toLowerCase();
   await requireRateLimit({db, key:'registration:'+hashIdentifier(cleanLeaderEmail), maxRequests:12, windowMs:60_000});
   const applicationObjectId = new ObjectId(createHash('sha256').update(cleanLeaderEmail).digest('hex').slice(0, 24));

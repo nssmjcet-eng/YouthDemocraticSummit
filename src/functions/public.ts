@@ -15,7 +15,20 @@ export const submitTeamApplication = createServerFn({ method: 'POST' })
   .validator(registrationSchema)
   .handler(async ({ data }) => {
     const { submitRegistration } = await import('@/services/public');
-    return submitRegistration(data);
+    const { getRequestHeader } = await import('@tanstack/react-start/server');
+    const { isIP } = await import('node:net');
+    const address = process.env['VERCEL'] === '1' ? getRequestHeader('x-vercel-forwarded-for') : undefined;
+    try {
+      return await submitRegistration(data, address && isIP(address) ? address : undefined);
+    } catch (error) {
+      // Return safe error categories even when production masks server exceptions.
+      if (error instanceof Error) {
+        if (error.message.startsWith('DUPLICATE:')) return { issue: 'DUPLICATE' } as const;
+        if (error.message.startsWith('REGISTRATION_')) return { issue: 'REGISTRATION_CLOSED' } as const;
+        if (error.message.startsWith('RATE_LIMITED:')) return { issue: 'RATE_LIMITED' } as const;
+      }
+      throw error;
+    }
   });
 
 export const uploadImage = createServerFn({ method: 'POST' })

@@ -189,6 +189,12 @@ export function RegistrationForm() {
         },
       });
 
+      if ("issue" in result) {
+        setServerError(result.issue === "DUPLICATE"
+          ? "A team member is already registered. Contact the organising team for assistance."
+          : result.issue === "RATE_LIMITED" ? "Wait a minute before trying again." : "Registration is closed.");
+        return;
+      }
       setSubmittedAppId(result.applicationId);
       setSubmittedTeamName(temporaryTeamName.trim());
     } catch (err: any) {

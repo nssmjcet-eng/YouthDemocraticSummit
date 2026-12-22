@@ -18,7 +18,7 @@ import "../sansad/sansad.css";
 
 export function HomePayoff({ isSkipped }: { isSkipped: boolean }) {
   const event = useEvent();
-  const { data: live } = useQuery({queryKey:['sansad-home-preview'], queryFn:()=>getSansadPreview(), staleTime:30000, refetchInterval:60000});
+  const { data: live } = useQuery({queryKey:['sansad-home-preview'], queryFn:()=>getSansadPreview(), staleTime:30000, refetchInterval:180000});
   return (
     <div className="house-home" id="chamber">
       {event.postponed && (

@@ -10,7 +10,7 @@ import "@/components/sansad/digital.css";
 
 export const Route = createFileRoute("/sansad-live")({ component: Channel });
 function Channel() {
-  const broadcast = useBroadcast();
+  const broadcast = useBroadcast(true);
   const path = useLocation().pathname;
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -80,6 +80,8 @@ function Channel() {
               </Link>
             ))}
             <Link to="/sansad-live/guide">Visitor guide</Link>
+            <button className="min-h-11 text-left" type="button" disabled={broadcast.isFetching}
+              onClick={() => void broadcast.refetch()}>{broadcast.isFetching ? 'Updating…' : 'Refresh proceedings'}</button>
           </nav>
         </details>
         <Link className="channel-brand" to="/sansad-live">

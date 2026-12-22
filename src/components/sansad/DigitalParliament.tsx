@@ -24,14 +24,14 @@ export const experiences = [
     detail: "Read the declared tally and the outcome of each parliamentary division.",
   },
 ] as const;
-export function useBroadcast() {
+export function useBroadcast(poll = false) {
   return useQuery({
     queryKey: ["sansad-live-public"],
     queryFn: () => getSansadLivePublic(),
-    // Refresh live proceedings every 15 seconds and inactive feeds every minute.
-    staleTime: 12_000,
-    refetchInterval: (query) =>
-      query.state.data?.publicVisibility === "LIVE" ? 15_000 : 60_000,
+    // The route owns one timer. Nested views subscribe to the same query.
+    staleTime: 20_000,
+    refetchInterval: (query) => !poll ? false :
+      query.state.data?.publicVisibility === "LIVE" ? 30_000 : 60_000,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
   });

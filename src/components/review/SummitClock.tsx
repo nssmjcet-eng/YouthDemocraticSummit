@@ -32,7 +32,8 @@ export function SummitClock() {
       observer.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [event.info.countdown]);
+  }, [event.info.countdown, event.record.eventStatus]);
+  if (event.record.eventStatus === "COMPLETED") return null;
   const opens = Date.parse(event.info.startsAt),
     closes = Date.parse(event.info.endsAt);
   const inSession = now !== null && now >= opens;

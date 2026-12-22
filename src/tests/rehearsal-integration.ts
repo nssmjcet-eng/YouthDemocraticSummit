@@ -19,7 +19,7 @@ import { setParticipantPortalStatus, setHouseAccessConfiguration, setSansadPubli
 
 import { createVotingMotion, transitionMotionToReadyOrApproved, openElectronicDivision, submitElectronicVote, closeElectronicDivision, verifyAndDeclareDivision, saveAwardShortlist, upsertEvaluationScore } from '../services/sansad-divisions';
 
-import { getPresidingConsoleState, getAdminCommandCentreState } from '../services/sansad-dashboards';
+import { getPresidingConsoleState, getAdminCommandCentreState, getParticipantDashboardState } from '../services/sansad-dashboards';
 import { groupSponsors } from '../config/sponsors';
 import { getSponsors, moveSponsor, upsertSponsor, deleteSponsor, getApplications, getStats, setResultsStatus } from '../services/admin';
 import { fetchPublicData, fetchPublication } from '../services/public';
@@ -149,6 +149,12 @@ try {
   const token=(await signin.json()).idToken;
 
   assert.equal((await recordParticipantLogin(token)).participantId,id);
+  await db.collection('participants').updateOne({participantId:id},{$unset:{lastActiveAt:''}});
+  const dashboard = await getParticipantDashboardState(token);
+  assert.equal(dashboard.participant.participantId, id);
+  assert.ok(dashboard.openDivision);
+  const present = await db.collection('participants').findOne({participantId:id});
+  assert.ok(present?.['lastActiveAt']);
 
   await assert.rejects(requireParticipantByToken(token,{targetHouse:'RAJYA_SABHA'}),/FORBIDDEN/);
 
@@ -357,6 +363,10 @@ try {
     }
 
   }
+
+  setAdminVerifier();
+  const { rehearseIntake } = await import('./intake-rehearsal');
+  await rehearseIntake(db, owner, staff);
 
 } finally {
 
