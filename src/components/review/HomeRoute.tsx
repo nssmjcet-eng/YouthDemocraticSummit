@@ -1,3 +1,4 @@
+import { EventCompletedNotice } from "./EventCompletedNotice";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { HomePayoff } from "./HomePayoff";
@@ -49,6 +50,7 @@ export function HomeRoute({ entrance }: { entrance: ReactNode }) {
       {!skipped && entrance}
       <SummitHeader />
       <main id="site-main">
+        <EventCompletedNotice />
         {!declared && event.open && <Link className="declaration-ribbon" to="/register">Team registration is open · Apply now ↗</Link>}
         <HomePayoff isSkipped={skipped} />
       </main>

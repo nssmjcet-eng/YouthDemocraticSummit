@@ -1,3 +1,4 @@
+import { EventCompletedNotice } from "./EventCompletedNotice";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -203,6 +204,7 @@ export function ReviewShell({ children, name = "" }: { children: ReactNode; name
       </a>
       <SummitHeader />
       <main id="site-main" tabIndex={-1}>
+        <EventCompletedNotice />
         {children}
       </main>
       <SummitFooter />
