@@ -1,7 +1,7 @@
 import { CalendarClock, CheckCircle2, Flag } from "lucide-react";
 import { isRegistrationOpen, registrationDeadline, type EventRecord } from "@/config/event";
 
-type Action = "open" | "close" | "complete";
+type Action = "open" | "close" | "complete" | "reopen";
 
 function localTime(value: string) {
   return (
@@ -52,6 +52,14 @@ export function EventControls({
       )
     )
       void onChange("complete");
+  };
+  const reopen = () => {
+    if (
+      window.confirm(
+        "Revert the summit from Completed back to Scheduled? Registration will remain closed until you choose to open it.",
+      )
+    )
+      void onChange("reopen");
   };
   return (
     <section
@@ -107,7 +115,16 @@ export function EventControls({
               : "Close registration and display “The summit has concluded.” across the public site. Results remain unchanged."}
           </p>
         </div>
-        {!completed && (
+        {completed ? (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={reopen}
+            className="min-h-11 rounded-full border border-[#f2d3a1]/70 bg-transparent px-5 py-2 text-sm font-bold text-[#f2d3a1] hover:bg-[#f2d3a1]/15 disabled:opacity-50"
+          >
+            Revert to scheduled
+          </button>
+        ) : (
           <button
             type="button"
             disabled={pending}

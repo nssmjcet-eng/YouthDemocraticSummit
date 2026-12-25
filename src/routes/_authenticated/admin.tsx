@@ -87,6 +87,7 @@ import {
   adminShowAnnouncement,
   adminQuickToggleRegistration,
   adminCompleteEvent,
+  adminReopenEvent,
 } from '@/functions/announcement';
 import type { TeamApplicationPayload } from '@/types/yds';
 import { AdminSansadModule } from '@/components/sansad/AdminSansadModule';
@@ -290,13 +291,22 @@ function AdminPanel() {
       const idToken = await getIdToken() || '';
       if (action === 'complete') {
         await adminCompleteEvent({ data: { idToken, confirm: 'COMPLETED' } });
+      } else if (action === 'reopen') {
+        await adminReopenEvent({ data: { idToken, confirm: 'REOPEN' } });
       } else {
         await adminQuickToggleRegistration({ data: { idToken, allow: action === 'open' } });
       }
       await Promise.all(['admin-announcement', 'event-announcement'].map(key =>
         queryClient.invalidateQueries({ queryKey: [key] })));
-      setAnnouncementMsg(action === 'complete' ? 'Event completed. Registration is closed.' :
-        action === 'open' ? 'Registration enabled for the scheduled dates.' : 'Registration closed.');
+      setAnnouncementMsg(
+        action === 'complete'
+          ? 'Event completed. Registration is closed.'
+          : action === 'reopen'
+            ? 'Event reverted to Scheduled. Registration remains closed until you open it.'
+            : action === 'open'
+              ? 'Registration enabled for the scheduled dates.'
+              : 'Registration closed.'
+      );
       setAnnouncementFormLoaded(false);
     } catch {
       setAnnouncementMsg('Unable to update the event. Refresh to check its current status.');

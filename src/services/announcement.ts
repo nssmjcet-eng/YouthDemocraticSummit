@@ -410,6 +410,32 @@ export async function completeEvent(idToken: string) {
   return { success: true };
 }
 
+export async function reopenEvent(idToken: string) {
+  const actor = await requireSuperAdminByToken(idToken);
+  const db = await getMongoDb();
+  const now = new Date().toISOString();
+  await db.collection('settings').updateOne(await announcementTarget(db), {
+    $set: {
+      eventStatus: 'SCHEDULED',
+      freshRegistrationStatus: 'CLOSED',
+      isVisible: false,
+      updatedBy: actor.email,
+      updatedAt: now,
+    },
+    $unset: { draftSettings: '' },
+  }, { upsert: true });
+  invalidatePublicDataCache();
+  await db.collection('auditLogs').insertOne({
+    collection: 'settings',
+    documentId: ANNOUNCEMENT_KEY,
+    action: 'EVENT_REOPENED',
+    adminEmail: actor.email,
+    timestamp: now,
+    details: 'Summit reverted from COMPLETED back to SCHEDULED. Registration remains closed until reopened.',
+  });
+  return { success: true };
+}
+
 export async function saveOfficialEvent(idToken:string,input:OfficialEvent) {
   const actor=await requireSuperAdminByToken(idToken);
   const info=officialEventSchema.parse(input);

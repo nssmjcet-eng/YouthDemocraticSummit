@@ -1,6 +1,6 @@
 import { committeeSections } from "@/config/committee";
 import { useRef, useState } from "react";
-import { Linkedin } from "lucide-react";
+import { ArrowUpRight, Linkedin } from "lucide-react";
 import { organiserSnapshot } from "@/config/published-community";
 import "./directorate.css";
 import { PortraitCollection } from "./PortraitCollection";
@@ -156,6 +156,12 @@ export function CommitteeGallery({
             </ul>
           </section>
         ))}
+        <p className="nss-team-credit">
+          <span>Also made possible by the dedicated hands of</span>{" "}
+          <a href="https://www.nssmjcet.in/team" target="_blank" rel="noreferrer">
+            Team NSS MJCET <ArrowUpRight size={20} aria-hidden="true" />
+          </a>
+        </p>
       </PortraitCollection>
       <dialog
         className="committee-dialog"

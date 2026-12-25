@@ -357,3 +357,45 @@ dialog.committee-dialog {
     padding: 1.2rem;
   }
 }
+
+/* Centered Editorial Team NSS MJCET Credit */
+.nss-team-credit {
+  margin: 2.75rem auto 0.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(181, 167, 140, 0.55);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  text-align: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.55rem;
+  font: italic 500 clamp(1.25rem, 2.2vw, 1.7rem) / 1.35 var(--serif, Georgia, serif);
+  letter-spacing: -0.015em;
+  color: #3b352a;
+}
+
+.nss-team-credit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-style: normal;
+  font-weight: 700;
+  color: #9e6b21;
+  text-decoration: none;
+  border-bottom: 2px solid rgba(196, 147, 71, 0.55);
+  padding-bottom: 0.08em;
+  transition: color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.nss-team-credit a svg {
+  transition: transform 0.22s ease;
+}
+
+.nss-team-credit a:hover {
+  color: #15171c;
+  border-bottom-color: #15171c;
+}
+
+.nss-team-credit a:hover svg {
+  transform: translate(2px, -2px);
+}

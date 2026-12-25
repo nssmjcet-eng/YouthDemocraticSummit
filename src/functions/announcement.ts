@@ -74,6 +74,10 @@ export const adminCompleteEvent = createServerFn({ method: 'POST' })
   .validator(z.object({ idToken: z.string().min(1), confirm: z.literal('COMPLETED') }))
   .handler(async ({data}) => (await import('@/services/announcement')).completeEvent(data.idToken));
 
+export const adminReopenEvent = createServerFn({ method: 'POST' })
+  .validator(z.object({ idToken: z.string().min(1), confirm: z.literal('REOPEN') }))
+  .handler(async ({data}) => (await import('@/services/announcement')).reopenEvent(data.idToken));
+
 export const adminQuickToggleRegistration = createServerFn({ method: 'POST' })
   .validator(z.object({idToken: z.string().min(1), allow: z.boolean()}))
   .handler(async ({ data }) => {
