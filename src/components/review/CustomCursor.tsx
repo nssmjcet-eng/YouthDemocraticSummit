@@ -40,7 +40,7 @@ export function CustomCursor() {
         !(target instanceof Element) ||
         !target.closest(".summit-home, .summit-shell") ||
         target.closest(
-          ".portrait-collection,dialog[open],input,textarea,select,[contenteditable=true]",
+          "dialog[open],input,textarea,select,[contenteditable=true]",
         )
       ) {
         hide();
